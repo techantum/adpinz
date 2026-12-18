@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: adpinz-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: adpinz
+      POSTGRES_PASSWORD: adpinz
+      POSTGRES_DB: adpinz
+    ports:
+      - "5434:5432"
+    volumes:
+      - adpinz_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U adpinz -d adpinz"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  adpinz_pg:

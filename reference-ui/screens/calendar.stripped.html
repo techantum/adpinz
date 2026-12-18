@@ -1,0 +1,857 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adpinz — Availability &amp; Booking Calendar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1bb953a040dd4db===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'adpinz-yellow': '#FFC400',
+        'adpinz-yellow-hover': '#F2B900',
+        'adpinz-yellow-soft': '#FFF9E2',
+        'adpinz-yellow-tint': '#FEF3C7',
+        'on-adpinz-yellow': '#171717',
+        'sidebar-bg': '#111317',
+        'sidebar-surface': '#1B1E24',
+        'sidebar-text': '#E5E7EB',
+        'sidebar-muted': '#9CA3AF',
+        'sidebar-border': '#262A33',
+        'canvas-bg': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F9FAFB',
+        'on-surface': '#171717',
+        'on-surface-muted': '#667085',
+        'border': '#E5E7EB',
+        'border-subtle': '#F2F4F7',
+        'success': '#12883E',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#166534',
+        'info': '#3473DB',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E40AF',
+        'purple': '#8B5CF6',
+        'purple-bg': '#EDE9FE',
+        'on-purple-bg': '#5B21B6',
+        'warning-bg': '#FEF3C7',
+        'on-warning-bg': '#92400E',
+        'danger': '#DC2626',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'button-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'caption': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style id="adpinz-craft">
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: #FFC400 !important;
+      box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.22) !important;
+      outline: none !important;
+    }
+    button:active, a[class*="bg-adpinz-yellow"]:active {
+      transform: translateY(0.5px);
+    }
+    table thead th {
+      letter-spacing: 0.04em;
+    }
+    table tbody tr {
+      transition: background-color 120ms ease-out;
+    }
+    table tbody tr:hover {
+      background-color: rgba(255, 249, 226, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-sidebar-bg/50 z-30 lg:hidden hidden" aria-hidden="true"></div>
+
+    <!-- Left Sidebar (Shared App Shell) -->
+    <aside id="app-sidebar" class="fixed lg:sticky inset-y-0 left-0 z-40 w-[248px] shrink-0 bg-sidebar-bg text-sidebar-text h-screen flex flex-col border-r border-sidebar-border transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 lg:top-0 max-h-screen overflow-hidden" aria-label="Primary Sidebar">
+      <div class="px-5 pt-5 pb-4 border-b border-sidebar-border">
+        <a href="../dashboard/Dashboard.html" class="inline-flex items-center gap-1 group focus-visible:outline-none">
+          <span class="font-headline text-headline-lg text-adpinz-yellow tracking-tight">adpinz</span>
+          <span class="font-label text-caption text-adpinz-yellow" aria-hidden="true">®</span>
+        </a>
+        <p class="font-label text-label-sm text-sidebar-muted mt-1" data-design-text-token="label-sm">Service Provider Dashboard</p>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-2" aria-label="Main Navigation">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">home</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+
+        <div class="pt-3 pb-1 px-3">
+          <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Advertising Services</span>
+        </div>
+
+        <!-- Indoor Group -->
+        <div class="space-y-1">
+          <button type="button" data-nav-group="indoor" aria-expanded="false" class="w-full flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-adpinz-yellow" aria-hidden="true">apartment</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Indoor</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-sidebar-muted transition-transform duration-state-change" style="transform: rotate(-90deg);" data-chevron aria-hidden="true">expand_more</span>
+          </button>
+          <ul data-nav-list="indoor" hidden class="pl-8 pr-2 space-y-1">
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Mall Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Cinema Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Retail Branding</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Lift Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Office Branding</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Airport Advertising</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Outdoor Group -->
+        <div class="space-y-1">
+          <button type="button" data-nav-group="outdoor" aria-expanded="false" class="w-full flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-adpinz-yellow" aria-hidden="true">featured_video</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Outdoor</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-sidebar-muted transition-transform duration-state-change" style="transform: rotate(-90deg);" data-chevron aria-hidden="true">expand_more</span>
+          </button>
+          <ul data-nav-list="outdoor" hidden class="pl-8 pr-2 space-y-1">
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Hoardings &amp; Billboards</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Unipoles</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Bus Shelters</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Transit Media</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">LED Billboards (DOOH)</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Wall Branding</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Digital Group -->
+        <div class="space-y-1">
+          <button type="button" data-nav-group="digital" aria-expanded="false" class="w-full flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-adpinz-yellow" aria-hidden="true">laptop_mac</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Digital</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-sidebar-muted transition-transform duration-state-change" style="transform: rotate(-90deg);" data-chevron aria-hidden="true">expand_more</span>
+          </button>
+          <ul data-nav-list="digital" hidden class="pl-8 pr-2 space-y-1">
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Social Media Ads</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Google Ads</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">YouTube Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Influencer Marketing</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">OTT Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Website Banner Ads</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Secondary Operations Navigation -->
+        <div class="pt-3 mt-3 border-t border-sidebar-border space-y-1.5">
+          <div class="px-3 pb-1">
+            <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Operations &amp; Channels</span>
+          </div>
+          <a href="../hoardings/HoardingsList.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">layers</span>
+            <span data-design-text-token="label-lg">My Inventory</span>
+          </a>
+          <a href="AvailabilityCalendar.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">date_range</span>
+            <span data-design-text-token="label-lg">Availability Calendar</span>
+          </a>
+          <a href="../bookings/Bookings.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">event_available</span>
+            <span data-design-text-token="label-lg">Bookings</span>
+          </a>
+          <a href="../partners/PartnersAccess.html" class="flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">handshake</span>
+              <span data-design-text-token="label-lg">Partners &amp; Access</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-sidebar-surface text-adpinz-yellow font-label text-label-sm tabular-nums" data-design-text-token="label-sm">08</span>
+          </a>
+          <a href="../enquiries-quotations/EnquiriesQuotations.html" class="flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">mail</span>
+              <span data-design-text-token="label-lg">Enquiries</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-sm tabular-nums" data-design-text-token="label-sm">12</span>
+          </a>
+          <a href="../enquiries-quotations/EnquiriesQuotations.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Quotations</span>
+          </a>
+          <a href="../customers/Customers.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-lg">Customers</span>
+          </a>
+          <a href="../campaigns/CampaignsProof.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">campaign</span>
+            <span data-design-text-token="label-lg">Campaigns &amp; Proof</span>
+          </a>
+          <a href="../payments/PaymentsInvoices.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg">Payments &amp; Invoices</span>
+          </a>
+          <a href="../reports/ReportsAnalytics.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg">Reports &amp; Analytics</span>
+          </a>
+          <a href="../integrations/Integrations.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">sync</span>
+            <span data-design-text-token="label-lg">Integrations</span>
+          </a>
+          <a href="../business-profile/BusinessProfile.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">business</span>
+            <span data-design-text-token="label-lg">Business Profile</span>
+          </a>
+          <a href="../master-data/MasterData.html" class="flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg">Master Data</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-sidebar-surface text-sidebar-text font-label text-label-sm tabular-nums" data-design-text-token="label-sm">16</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header (Shared Shell) -->
+      <header class="min-h-[72px] bg-surface border-b border-border px-page-margin flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="sidebar-toggle" type="button" aria-label="Toggle navigation" class="inline-flex items-center justify-center w-10 h-10 rounded hover:bg-surface-subtle text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <h1 class="font-headline text-headline-lg text-on-surface whitespace-nowrap" data-design-text-token="headline-lg">Availability Calendar</h1>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <a href="../hoardings-create/AddHoardingListing.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface focus-visible:ring-offset-2 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="button-md">Add New Service</span>
+          </a>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface hover:bg-surface-subtle text-on-surface border border-border transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-danger ring-2 ring-surface" aria-hidden="true"></span>
+          </button>
+
+          <div class="hidden sm:block h-7 w-px bg-border" aria-hidden="true"></div>
+
+          <button type="button" class="flex items-center gap-3 py-1 px-1.5 rounded hover:bg-surface-subtle transition-colors duration-state-change text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+            <span class="w-9 h-9 rounded-full bg-sidebar-bg text-adpinz-yellow inline-flex items-center justify-center font-label text-label-sm shrink-0">AP</span>
+            <span class="hidden md:flex flex-col">
+              <span class="font-title text-title-md text-on-surface leading-tight" data-design-text-token="title-md">ABC Media Solutions</span>
+              <span class="font-body text-body-sm text-on-surface-muted leading-tight" data-design-text-token="body-sm">Service Provider</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted hidden md:inline-block" aria-hidden="true">keyboard_arrow_down</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin space-y-gutter-lg max-w-[1600px] w-full mx-auto">
+
+        <!-- Live Marketplace Sync & Unified Inventory Banner -->
+        <section class="rounded-xl border border-border bg-gradient-to-r from-adpinz-yellow-soft via-adpinz-yellow-soft to-surface p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm" aria-label="Unified Availability Overview">
+          <div class="space-y-1.5 max-w-2xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="w-2 h-2 rounded-full bg-success"></span>
+                <span>Live Marketplace Sync Active</span>
+              </span>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">One Inventory → One Calendar → All Channels</span>
+            </div>
+            <h2 class="font-headline text-headline-md text-on-surface text-balance" data-design-text-token="headline-md">Combined Availability &amp; Booking Calendar</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button id="open-block-modal" type="button" class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded bg-surface hover:bg-surface-subtle text-on-surface border border-border font-button text-button-md transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">block</span>
+              <span data-design-text-token="button-md">Block Dates</span>
+            </button>
+            <button id="open-manual-booking" type="button" class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+              <span data-design-text-token="button-md">Record Manual / Partner Booking</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Summary KPI Row -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch" aria-label="Availability Summary">
+          <article class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Available Inventory</span>
+              <p class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">34</p>
+              <span class="font-body text-body-sm text-success" data-design-text-token="body-sm">Live on Adpinz Marketplace</span>
+            </div>
+            <div class="w-10 h-10 rounded bg-success-bg text-on-success-bg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Booked Slots (Feb)</span>
+              <p class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">11</p>
+              <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">5 Adpinz · 4 Manual · 2 Partner</span>
+            </div>
+            <div class="w-10 h-10 rounded bg-info-bg text-on-info-bg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_available</span>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Partner Bookings</span>
+              <p class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">02</p>
+              <span class="font-body text-body-sm text-on-purple-bg" data-design-text-token="body-sm">Booked on-platform</span>
+            </div>
+            <div class="w-10 h-10 rounded bg-purple-bg text-on-purple-bg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">handshake</span>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Blocked / Conflicts</span>
+              <p class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">03 / 00</p>
+              <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Zero double-booking conflicts</span>
+            </div>
+            <div class="w-10 h-10 rounded bg-adpinz-yellow-soft text-on-warning-bg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Filter Bar & Channel Legend -->
+        <section class="bg-surface border border-border rounded-md p-4 shadow-sm space-y-4" aria-label="Calendar Filters and Legend">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <select id="cal-month" aria-label="Select month" class="h-10 rounded border-border bg-surface font-label text-label-md text-on-surface focus:border-on-surface focus:ring-0">
+                <option selected>February 2027</option>
+                <option>March 2027</option>
+                <option>April 2027</option>
+              </select>
+              <select id="cal-category" aria-label="Filter by category" class="h-10 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                <option value>All Categories</option>
+                <option value="Outdoor">Outdoor</option>
+                <option value="Indoor">Indoor</option>
+                <option value="Digital">Digital</option>
+              </select>
+              <select id="cal-source" aria-label="Filter by booking source" class="h-10 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                <option value>All Booking Sources</option>
+                <option value="Adpinz Online">Adpinz Online</option>
+                <option value="Manual / Direct">Manual / Direct</option>
+                <option value="Partner Booking">Partner Booking</option>
+                <option value="API / External">API / External</option>
+                <option value="Blocked">Blocked</option>
+              </select>
+            </div>
+
+            <!-- Booking Source Legend -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="w-2 h-2 rounded-full bg-success"></span>Available
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-bg text-on-warning-bg font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="w-2 h-2 rounded-full bg-adpinz-yellow"></span>Adpinz Online
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-info-bg text-on-info-bg font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="w-2 h-2 rounded-full bg-info"></span>Manual / Direct
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-bg text-on-purple-bg font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="w-2 h-2 rounded-full bg-purple"></span>Partner Booking
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-subtle border border-border text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="w-2 h-2 rounded-full bg-on-surface-muted"></span>Blocked
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Multi-Property Timeline Calendar -->
+        <section class="bg-surface border border-border rounded-md shadow-sm overflow-hidden" aria-label="Inventory Timeline Grid">
+          <div class="px-5 py-4 border-b border-border-subtle flex items-center justify-between gap-4">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">February 2027 — Unified Inventory Schedule</h2>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Click any Available week to book or block dates</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[960px]">
+              <thead>
+                <tr class="bg-surface-subtle border-b border-border">
+                  <th scope="col" class="py-3 pl-5 pr-3 w-[280px] font-label text-label-sm text-on-surface"><span data-design-text-token="label-sm">Inventory Property</span></th>
+                  <th scope="col" class="py-3 px-3 font-label text-label-sm text-on-surface-muted text-center"><span data-design-text-token="label-sm">Week 1 (Feb 01–07)</span></th>
+                  <th scope="col" class="py-3 px-3 font-label text-label-sm text-on-surface-muted text-center"><span data-design-text-token="label-sm">Week 2 (Feb 08–14)</span></th>
+                  <th scope="col" class="py-3 px-3 font-label text-label-sm text-on-surface-muted text-center"><span data-design-text-token="label-sm">Week 3 (Feb 15–21)</span></th>
+                  <th scope="col" class="py-3 pl-3 pr-5 font-label text-label-sm text-on-surface-muted text-center"><span data-design-text-token="label-sm">Week 4 (Feb 22–28)</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle">
+                <!-- Property 1: HD-001 -->
+                <tr class="hover:bg-surface-subtle/50 transition-colors duration-state-change">
+                  <td class="py-3.5 pl-5 pr-3">
+                    <div class="flex items-center gap-3">
+                      <img src="DATAURI" alt="Hoarding Necklace Road" class="w-12 h-9 rounded object-cover border border-border shrink-0" data-stitch-original-src="ee8e067f0a34e193===../../images/hoarding_necklace_road.jpg">
+                      <div class="min-w-0">
+                        <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Hoarding – Necklace Road</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                          <span class="font-label text-caption text-on-surface-muted tabular-nums" data-design-text-token="caption">HD-001 · 60×20 ft</span>
+                          <span class="px-2 py-0.5 rounded-full bg-warning-bg text-on-warning-bg font-label text-caption" data-design-text-token="caption">Partially Booked</span>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-2" colspan="2">
+                    <div class="rounded bg-warning-bg border border-adpinz-yellow-tint px-3 py-2 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="font-label text-label-sm text-on-warning-bg" data-design-text-token="label-sm">Adpinz Online · #BK-4102</p>
+                        <p class="font-body text-caption text-on-warning-bg" data-design-text-token="caption">FinEdge India · Feb 01–14</p>
+                      </div>
+                      <span class="material-symbols-outlined text-[16px] text-on-warning-bg shrink-0" aria-hidden="true">lock</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-2">
+                    <button type="button" data-quick-book="HD-001" class="w-full rounded bg-success-bg/70 hover:bg-success-bg border border-border px-3 py-2 text-left transition-colors duration-state-change">
+                      <p class="font-label text-label-sm text-on-success-bg" data-design-text-token="label-sm">Available</p>
+                      <p class="font-body text-caption text-on-success-bg" data-design-text-token="caption">Click to Book / Block</p>
+                    </button>
+                  </td>
+                  <td class="py-3.5 pl-2 pr-5">
+                    <div class="rounded bg-purple-bg border border-border px-3 py-2 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="font-label text-label-sm text-on-purple-bg" data-design-text-token="label-sm">Partner · Apex Media</p>
+                        <p class="font-body text-caption text-on-purple-bg" data-design-text-token="caption">Platform Lock · Feb 22–28</p>
+                      </div>
+                      <span class="material-symbols-outlined text-[16px] text-on-purple-bg shrink-0" aria-hidden="true">handshake</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Property 2: HD-002 -->
+                <tr class="hover:bg-surface-subtle/50 transition-colors duration-state-change">
+                  <td class="py-3.5 pl-5 pr-3">
+                    <div class="flex items-center gap-3">
+                      <img src="DATAURI" alt="Hoarding Hitech City" class="w-12 h-9 rounded object-cover border border-border shrink-0" data-stitch-original-src="7686a11bdaaeb9c1===../../images/hoarding_hitech_city.jpg">
+                      <div class="min-w-0">
+                        <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Hoarding – Hitech City</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                          <span class="font-label text-caption text-on-surface-muted tabular-nums" data-design-text-token="caption">HD-002 · 40×15 ft</span>
+                          <span class="px-2 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-caption" data-design-text-token="caption">Booked</span>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-2" colspan="4">
+                    <div class="rounded bg-info-bg border border-border px-3 py-2 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="font-label text-label-sm text-on-info-bg" data-design-text-token="label-sm">Manual / Direct · #BK-4098</p>
+                        <p class="font-body text-caption text-on-info-bg" data-design-text-token="caption">MetroMart Retail (Direct Client) · Full Month Locked on Adpinz</p>
+                      </div>
+                      <span class="material-symbols-outlined text-[16px] text-on-info-bg shrink-0" aria-hidden="true">lock</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Property 3: HD-003 -->
+                <tr class="hover:bg-surface-subtle/50 transition-colors duration-state-change">
+                  <td class="py-3.5 pl-5 pr-3">
+                    <div class="flex items-center gap-3">
+                      <img src="DATAURI" alt="Hoarding Gachibowli" class="w-12 h-9 rounded object-cover border border-border shrink-0" data-stitch-original-src="7cceb799611fb695===../../images/hoarding_gachibowli.jpg">
+                      <div class="min-w-0">
+                        <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Hoarding – Gachibowli</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                          <span class="font-label text-caption text-on-surface-muted tabular-nums" data-design-text-token="caption">HD-003 · 30×10 ft</span>
+                          <span class="px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-caption" data-design-text-token="caption">Available</span>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-2" colspan="3">
+                    <button type="button" data-quick-book="HD-003" class="w-full rounded bg-success-bg/70 hover:bg-success-bg border border-border px-3 py-2 text-left transition-colors duration-state-change">
+                      <p class="font-label text-label-sm text-on-success-bg" data-design-text-token="label-sm">Available on Adpinz &amp; Partner Portal</p>
+                      <p class="font-body text-caption text-on-success-bg" data-design-text-token="caption">Feb 01–21 · Click to Record Manual Booking or Block Dates</p>
+                    </button>
+                  </td>
+                  <td class="py-3.5 pl-2 pr-5">
+                    <div class="rounded bg-surface-subtle border border-border px-3 py-2 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Blocked · Maintenance</p>
+                        <p class="font-body text-caption text-on-surface-muted" data-design-text-token="caption">LED Lighting Upgrade</p>
+                      </div>
+                      <span class="material-symbols-outlined text-[16px] text-on-surface-muted shrink-0" aria-hidden="true">block</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Property 4: HD-005 -->
+                <tr class="hover:bg-surface-subtle/50 transition-colors duration-state-change">
+                  <td class="py-3.5 pl-5 pr-3">
+                    <div class="flex items-center gap-3">
+                      <img src="DATAURI" alt="Hoarding Shamshabad" class="w-12 h-9 rounded object-cover border border-border shrink-0" data-stitch-original-src="c4d368641ffef1eb===../../images/hoarding_shamshabad.jpg">
+                      <div class="min-w-0">
+                        <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Hoarding – Shamshabad</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                          <span class="font-label text-caption text-on-surface-muted tabular-nums" data-design-text-token="caption">HD-005 · 50×20 ft</span>
+                          <span class="px-2 py-0.5 rounded-full bg-purple-bg text-on-purple-bg font-label text-caption" data-design-text-token="caption">Partially Booked</span>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-2" colspan="2">
+                    <div class="rounded bg-purple-bg border border-border px-3 py-2 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="font-label text-label-sm text-on-purple-bg" data-design-text-token="label-sm">Partner · Spark Digital Agency</p>
+                        <p class="font-body text-caption text-on-purple-bg" data-design-text-token="caption">SkylineGroup · Feb 01–14</p>
+                      </div>
+                      <span class="material-symbols-outlined text-[16px] text-on-purple-bg shrink-0" aria-hidden="true">handshake</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-2" colspan="2">
+                    <button type="button" data-quick-book="HD-005" class="w-full rounded bg-success-bg/70 hover:bg-success-bg border border-border px-3 py-2 text-left transition-colors duration-state-change">
+                      <p class="font-label text-label-sm text-on-success-bg" data-design-text-token="label-sm">Available (Feb 15–28)</p>
+                      <p class="font-body text-caption text-on-success-bg" data-design-text-token="caption">Click to Book / Block</p>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Bottom Split: Quick Record Manual / Partner Booking + Recent Channel Locks -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-md items-start" aria-label="Manual Booking and Live Channel Locks">
+
+          <!-- Record Manual / Partner Booking Form (5 cols) -->
+          <article id="manual-booking-panel" class="xl:col-span-5 bg-surface border border-border rounded-md p-card-pad shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-border-subtle">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded bg-adpinz-yellow-soft text-on-warning-bg inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_note</span>
+                </span>
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Record Manual / Partner Booking</h2>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-caption" data-design-text-token="caption">Live Lock</span>
+            </div>
+
+            <form id="manual-booking-form" class="space-y-3.5" onsubmit="return false;">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                  <label for="mb-source" class="block font-label text-label-md text-on-surface">Booking Source <span class="text-danger">*</span></label>
+                  <select id="mb-source" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                    <option value="Manual / Direct" selected>Manual / Direct</option>
+                    <option value="Partner Booking">Partner Booking (On-Platform)</option>
+                  </select>
+                </div>
+                <div class="space-y-1.5">
+                  <label for="mb-property" class="block font-label text-label-md text-on-surface">Inventory Property <span class="text-danger">*</span></label>
+                  <select id="mb-property" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                    <option value="HD-001">HD-001 · Necklace Road</option>
+                    <option value="HD-003" selected>HD-003 · Gachibowli</option>
+                    <option value="HD-005">HD-005 · Shamshabad</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="partner-select-wrap" hidden class="space-y-1.5">
+                <label for="mb-partner" class="block font-label text-label-md text-on-surface">Authorized Partner <span class="text-danger">*</span></label>
+                <select id="mb-partner" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                  <option>Apex Outdoor Media</option>
+                  <option>Spark Digital Agency</option>
+                  <option>Deccan Transit Planners</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                  <label for="mb-customer" class="block font-label text-label-md text-on-surface">Customer / Brand <span class="text-danger">*</span></label>
+                  <input id="mb-customer" type="text" placeholder="e.g., GreenDrive Motors" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                </div>
+                <div class="space-y-1.5">
+                  <label for="mb-value" class="block font-label text-label-md text-on-surface">Booking Value (₹) <span class="text-danger">*</span></label>
+                  <input id="mb-value" type="text" value="1,60,000" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm text-on-surface tabular-nums focus:border-on-surface focus:ring-0">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                  <label for="mb-start" class="block font-label text-label-md text-on-surface">Start Date <span class="text-danger">*</span></label>
+                  <input id="mb-start" type="date" value="2027-02-15" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm text-on-surface tabular-nums focus:border-on-surface focus:ring-0">
+                </div>
+                <div class="space-y-1.5">
+                  <label for="mb-end" class="block font-label text-label-md text-on-surface">End Date <span class="text-danger">*</span></label>
+                  <input id="mb-end" type="date" value="2027-02-21" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm text-on-surface tabular-nums focus:border-on-surface focus:ring-0">
+                </div>
+              </div>
+
+              <div class="rounded bg-adpinz-yellow-soft border border-adpinz-yellow-tint p-3 flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-[18px] text-on-warning-bg shrink-0 mt-0.5" aria-hidden="true">info</span>
+                <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Saving immediately marks these dates unavailable on Adpinz Marketplace and all authorized partner portals.</p>
+              </div>
+
+              <button id="save-lock-btn" type="submit" class="w-full h-10 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md transition-colors duration-state-change">
+                <span data-design-text-token="button-md">Save Booking &amp; Lock Availability</span>
+              </button>
+              <p id="lock-feedback" hidden class="font-label text-label-sm text-success text-center" data-design-text-token="label-sm">Booking saved and locked live across Adpinz Marketplace.</p>
+            </form>
+          </article>
+
+          <!-- Scheduled Bookings & Blocks Table (7 cols) -->
+          <article class="xl:col-span-7 bg-surface border border-border rounded-md shadow-sm overflow-hidden">
+            <header class="px-5 py-4 border-b border-border-subtle flex items-center justify-between gap-4">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Active Channel Locks (Feb 2027)</h2>
+              <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Real-time conflict protection</span>
+            </header>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-subtle border-b border-border">
+                    <th scope="col" class="py-3 pl-4 pr-2 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">Booking / Block</span></th>
+                    <th scope="col" class="py-3 px-2 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">Property</span></th>
+                    <th scope="col" class="py-3 px-2 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">Dates</span></th>
+                    <th scope="col" class="py-3 px-2 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">Source</span></th>
+                    <th scope="col" class="py-3 pl-2 pr-4 font-label text-label-sm text-on-surface-muted text-right"><span data-design-text-token="label-sm">Status</span></th>
+                  </tr>
+                </thead>
+                <tbody id="locks-table-body" class="divide-y divide-border-subtle">
+                  <tr class="h-14 hover:bg-surface-subtle transition-colors duration-state-change">
+                    <td class="pl-4 pr-2 py-3">
+                      <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">FinEdge India</p>
+                      <span class="font-body text-caption text-on-surface-muted tabular-nums" data-design-text-token="caption">#BK-4102</span>
+                    </td>
+                    <td class="px-2 py-3 font-body text-body-sm text-on-surface">HD-001 · Necklace Rd</td>
+                    <td class="px-2 py-3 font-body text-body-sm text-on-surface-muted tabular-nums whitespace-nowrap">01–14 Feb</td>
+                    <td class="px-2 py-3">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-bg text-on-warning-bg font-label text-caption whitespace-nowrap" data-design-text-token="caption">Adpinz Online</span>
+                    </td>
+                    <td class="pl-2 pr-4 py-3 text-right">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-caption whitespace-nowrap" data-design-text-token="caption">Confirmed</span>
+                    </td>
+                  </tr>
+                  <tr class="h-14 hover:bg-surface-subtle transition-colors duration-state-change">
+                    <td class="pl-4 pr-2 py-3">
+                      <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">MetroMart Retail</p>
+                      <span class="font-body text-caption text-on-surface-muted tabular-nums" data-design-text-token="caption">#BK-4098</span>
+                    </td>
+                    <td class="px-2 py-3 font-body text-body-sm text-on-surface">HD-002 · Hitech City</td>
+                    <td class="px-2 py-3 font-body text-body-sm text-on-surface-muted tabular-nums whitespace-nowrap">01–28 Feb</td>
+                    <td class="px-2 py-3">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-caption whitespace-nowrap" data-design-text-token="caption">Manual / Direct</span>
+                    </td>
+                    <td class="pl-2 pr-4 py-3 text-right">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-caption whitespace-nowrap" data-design-text-token="caption">Active</span>
+                    </td>
+                  </tr>
+                  <tr class="h-14 hover:bg-surface-subtle transition-colors duration-state-change">
+                    <td class="pl-4 pr-2 py-3">
+                      <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">SkylineGroup</p>
+                      <span class="font-body text-caption text-on-surface-muted tabular-nums" data-design-text-token="caption">#BK-4105 · Spark</span>
+                    </td>
+                    <td class="px-2 py-3 font-body text-body-sm text-on-surface">HD-005 · Shamshabad</td>
+                    <td class="px-2 py-3 font-body text-body-sm text-on-surface-muted tabular-nums whitespace-nowrap">01–14 Feb</td>
+                    <td class="px-2 py-3">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-purple-bg text-on-purple-bg font-label text-caption whitespace-nowrap" data-design-text-token="caption">Partner Booking</span>
+                    </td>
+                    <td class="pl-2 pr-4 py-3 text-right">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-caption whitespace-nowrap" data-design-text-token="caption">Confirmed</span>
+                    </td>
+                  </tr>
+                  <tr class="h-14 hover:bg-surface-subtle transition-colors duration-state-change">
+                    <td class="pl-4 pr-2 py-3">
+                      <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">LED Upgrade</p>
+                      <span class="font-body text-caption text-on-surface-muted tabular-nums" data-design-text-token="caption">#BLK-104</span>
+                    </td>
+                    <td class="px-2 py-3 font-body text-body-sm text-on-surface">HD-003 · Gachibowli</td>
+                    <td class="px-2 py-3 font-body text-body-sm text-on-surface-muted tabular-nums whitespace-nowrap">22–28 Feb</td>
+                    <td class="px-2 py-3">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted font-label text-caption whitespace-nowrap" data-design-text-token="caption">Blocked</span>
+                    </td>
+                    <td class="pl-2 pr-4 py-3 text-right">
+                      <button type="button" class="font-label text-label-sm text-info hover:underline" data-design-text-token="label-sm">Release</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('sidebar-toggle');
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+
+      function setMobileSidebar(open) {
+        if (!sidebar || !backdrop) return;
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          if (window.innerWidth < 1024) {
+            setMobileSidebar(sidebar.classList.contains('-translate-x-full'));
+          } else {
+            sidebar.classList.toggle('hidden');
+          }
+        });
+      }
+      if (backdrop) {
+        backdrop.addEventListener('click', function () { setMobileSidebar(false); });
+      }
+
+      document.querySelectorAll('[data-nav-group]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const group = btn.getAttribute('data-nav-group');
+          const list = document.querySelector('[data-nav-list="' + group + '"]');
+          const chevron = btn.querySelector('[data-chevron]');
+          if (!list) return;
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          list.hidden = expanded;
+          if (chevron) chevron.style.transform = expanded ? 'rotate(-90deg)' : 'rotate(0deg)';
+        });
+      });
+
+      const mbSource = document.getElementById('mb-source');
+      const partnerWrap = document.getElementById('partner-select-wrap');
+      if (mbSource && partnerWrap) {
+        mbSource.addEventListener('change', function () {
+          partnerWrap.hidden = mbSource.value !== 'Partner Booking';
+        });
+      }
+
+      document.querySelectorAll('[data-quick-book]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const propSelect = document.getElementById('mb-property');
+          if (propSelect) propSelect.value = btn.getAttribute('data-quick-book');
+          const panel = document.getElementById('manual-booking-panel');
+          if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+
+      const form = document.getElementById('manual-booking-form');
+      const feedback = document.getElementById('lock-feedback');
+      const tbody = document.getElementById('locks-table-body');
+      if (form && tbody) {
+        form.addEventListener('submit', function () {
+          const source = mbSource ? mbSource.value : 'Manual / Direct';
+          const prop = document.getElementById('mb-property')?.value || 'HD-003';
+          const cust = (document.getElementById('mb-customer')?.value || '').trim() || 'Direct Client';
+          const chipClass = source === 'Partner Booking'
+            ? 'bg-purple-bg text-on-purple-bg'
+            : 'bg-info-bg text-on-info-bg';
+          const tr = document.createElement('tr');
+          tr.className = 'h-14 hover:bg-surface-subtle transition-colors duration-state-change';
+          tr.innerHTML =
+            '<td class="pl-5 pr-3 py-3"><p class="font-label text-label-md text-on-surface">' + cust + '</p><span class="font-body text-caption text-on-surface-muted tabular-nums">#BK-NEW</span></td>' +
+            '<td class="px-3 py-3 font-body text-body-sm text-on-surface">' + prop + '</td>' +
+            '<td class="px-3 py-3 font-body text-body-sm text-on-surface-muted tabular-nums whitespace-nowrap">15–21 Feb 2027</td>' +
+            '<td class="px-3 py-3"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full ' + chipClass + ' font-label text-label-sm whitespace-nowrap">' + source + '</span></td>' +
+            '<td class="pl-3 pr-5 py-3 text-right"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm whitespace-nowrap">Confirmed</span></td>';
+          tbody.prepend(tr);
+          if (feedback) feedback.hidden = false;
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

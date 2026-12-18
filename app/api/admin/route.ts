@@ -1,0 +1,268 @@
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { jsonError, requireRole } from "@/lib/guards";
+
+const schema = z.object({
+  action: z.string().min(1),
+  id: z.string().optional(),
+  status: z.string().optional(),
+  canView: z.boolean().optional(),
+  canCreate: z.boolean().optional(),
+  canEdit: z.boolean().optional(),
+  canDelete: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+  webNav: z.boolean().optional(),
+  providerEnabled: z.boolean().optional(),
+  filterSchemaJson: z.unknown().optional(),
+  fieldsSchemaJson: z.unknown().optional(),
+  title: z.string().optional(),
+  name: z.string().optional(),
+  description: z.string().optional(),
+  slug: z.string().optional(),
+  categoryId: z.string().optional(),
+  metaTitle: z.string().optional(),
+  metaDescription: z.string().optional(),
+  sectionsJson: z.unknown().optional(),
+  footerScripts: z.string().nullable().optional(),
+  isPublished: z.boolean().optional(),
+  phone: z.string().optional(),
+  email: z.string().optional(),
+  address: z.string().optional(),
+  primaryColor: z.string().optional(),
+  secondaryColor: z.string().optional(),
+  fontHeading: z.string().optional(),
+  fontBody: z.string().optional(),
+  logoLightPath: z.string().optional(),
+  logoDarkPath: z.string().optional(),
+  faviconPath: z.string().optional(),
+  socialLinksJson: z.unknown().optional(),
+  gstRate: z.number().optional(),
+  defaultCommission: z.number().optional(),
+  permissions: z
+    .array(
+      z.object({
+        id: z.string(),
+        canView: z.boolean().optional(),
+        canCreate: z.boolean().optional(),
+        canEdit: z.boolean().optional(),
+        canDelete: z.boolean().optional(),
+      })
+    )
+    .optional(),
+});
+
+export async function POST(request: Request) {
+  try {
+    await requireRole(["superadmin"]);
+    const parsed = schema.safeParse(await request.json());
+    if (!parsed.success) return Response.json({ error: "Invalid admin action." }, { status: 400 });
+    const body = parsed.data;
+
+    if (body.action === "kyc") {
+      const provider = await prisma.serviceProvider.update({
+        where: { id: String(body.id) },
+        data: {
+          kycStatus: body.status as "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED",
+          isVerified: body.status === "APPROVED",
+          onboardingStatus:
+            body.status === "APPROVED"
+              ? "APPROVED"
+              : body.status === "REJECTED"
+                ? "CHANGES_REQUIRED"
+                : body.status === "SUSPENDED"
+                  ? "SUSPENDED"
+                  : "UNDER_REVIEW",
+        },
+      });
+      return Response.json(provider);
+    }
+
+    if (body.action === "inventory") {
+      const listing = await prisma.mediaListing.update({
+        where: { id: String(body.id) },
+        data: { approvalStatus: body.status as "PENDING" | "APPROVED" | "REJECTED" },
+      });
+      return Response.json(listing);
+    }
+
+    if (body.action === "permission") {
+      const permission = await prisma.featurePermission.update({
+        where: { id: String(body.id) },
+        data: {
+          canView: Boolean(body.canView),
+          canCreate: Boolean(body.canCreate),
+          canEdit: Boolean(body.canEdit),
+          canDelete: Boolean(body.canDelete),
+        },
+      });
+      return Response.json(permission);
+    }
+
+    if (body.action === "genre") {
+      const genre = await prisma.genre.update({
+        where: { id: String(body.id) },
+        data: {
+          isActive: body.isActive ?? undefined,
+          webNav: body.webNav ?? undefined,
+          providerEnabled: body.providerEnabled ?? undefined,
+          filterSchemaJson: body.filterSchemaJson ?? undefined,
+        },
+      });
+      return Response.json(genre);
+    }
+
+    if (body.action === "cms") {
+      const page = await prisma.cmsPage.update({
+        where: { id: String(body.id) },
+        data: {
+          title: body.title,
+          metaTitle: body.metaTitle,
+          metaDescription: body.metaDescription,
+          sectionsJson: body.sectionsJson as object,
+          footerScripts: body.footerScripts,
+          isPublished: body.isPublished,
+        },
+      });
+      return Response.json(page);
+    }
+
+    if (body.action === "branding") {
+      const branding = await prisma.siteBranding.update({
+        where: { id: "default" },
+        data: {
+          phone: body.phone,
+          email: body.email,
+          address: body.address,
+          primaryColor: body.primaryColor,
+          secondaryColor: body.secondaryColor,
+          fontHeading: body.fontHeading,
+          fontBody: body.fontBody,
+          logoLightPath: body.logoLightPath,
+          logoDarkPath: body.logoDarkPath,
+          faviconPath: body.faviconPath,
+          socialLinksJson: body.socialLinksJson as object | undefined,
+        },
+      });
+      return Response.json(branding);
+    }
+
+    if (body.action === "settings") {
+      const settings = await prisma.platformSetting.update({
+        where: { id: "default" },
+        data: {
+          gstRate: Number(body.gstRate),
+          defaultCommission: Number(body.defaultCommission),
+        },
+      });
+      return Response.json(settings);
+    }
+
+    if (body.action === "genre-create") {
+      const categoryId =
+        body.categoryId ||
+        (await prisma.serviceCategory.findFirst({ where: { isActive: true }, orderBy: { displayOrder: "asc" } }))?.id;
+      if (!categoryId || !body.name) return Response.json({ error: "Genre name is required." }, { status: 400 });
+      const slug = (body.slug || body.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const genre = await prisma.genre.create({
+        data: {
+          name: body.name,
+          slug,
+          categoryId,
+          icon: "category",
+          filterSchemaJson: { city: true, budget: true, availability: true },
+        },
+      });
+      await prisma.listingTemplate.create({
+        data: {
+          genreId: genre.id,
+          categoryId,
+          name: `${genre.name} Listing Template`,
+          fieldsSchemaJson: [
+            { key: "dimensions", label: "Dimensions", type: "text", required: true },
+            { key: "pricePerMonth", label: "Monthly Rate", type: "number", required: true },
+          ],
+        },
+      });
+      return Response.json(genre);
+    }
+
+    if (body.action === "template") {
+      const template = await prisma.listingTemplate.update({
+        where: { id: String(body.id) },
+        data: { fieldsSchemaJson: (body.fieldsSchemaJson as object) ?? undefined, name: body.name },
+      });
+      return Response.json(template);
+    }
+
+    if (body.action === "permissions") {
+      const updates = body.permissions || [];
+      await prisma.$transaction(
+        updates.map((permission) =>
+          prisma.featurePermission.update({
+            where: { id: permission.id },
+            data: {
+              canView: permission.canView,
+              canCreate: permission.canCreate,
+              canEdit: permission.canEdit,
+              canDelete: permission.canDelete,
+            },
+          })
+        )
+      );
+      return Response.json({ ok: true });
+    }
+
+    if (body.action === "role-create") {
+      if (!body.name) return Response.json({ error: "Role name is required." }, { status: 400 });
+      const slug = (body.slug || body.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const modules = [
+        "marketplace",
+        "cart_checkout",
+        "adv_dashboard",
+        "inventory_mgmt",
+        "calendar_avail",
+        "enquiries_quotes",
+        "bookings_proof",
+        "partners_team",
+        "kyc_moderation",
+        "inventory_mod",
+        "escrow_payouts",
+        "rbac_settings",
+      ];
+      const role = await prisma.role.create({
+        data: {
+          name: body.name,
+          slug: `${slug}-${Date.now().toString(36)}`,
+          description: body.description || "",
+          isSystem: false,
+          permissions: {
+            create: modules.map((moduleKey) => ({
+              moduleKey,
+              canView: true,
+              canCreate: false,
+              canEdit: false,
+              canDelete: false,
+            })),
+          },
+        },
+      });
+      return Response.json(role);
+    }
+
+    if (body.action === "payout") {
+      const payment = await prisma.payment.update({
+        where: { id: String(body.id) },
+        data: { status: "PAID", paidAt: new Date() },
+      });
+      await prisma.booking.update({
+        where: { id: payment.bookingId },
+        data: { status: "CONFIRMED" },
+      });
+      return Response.json(payment);
+    }
+
+    return Response.json({ error: "Unknown action" }, { status: 400 });
+  } catch (error) {
+    return jsonError(error);
+  }
+}

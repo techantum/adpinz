@@ -1,0 +1,325 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adpinz — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1bb953a040dd4db===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'adpinz-yellow': '#FFC400',
+        'adpinz-yellow-hover': '#F2B900',
+        'adpinz-yellow-soft': '#FFF9E2',
+        'adpinz-yellow-tint': '#FEF3C7',
+        'on-adpinz-yellow': '#171717',
+        'sidebar-bg': '#111317',
+        'sidebar-surface': '#1B1E24',
+        'sidebar-text': '#E5E7EB',
+        'sidebar-muted': '#9CA3AF',
+        'sidebar-border': '#262A33',
+        'canvas-bg': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F9FAFB',
+        'on-surface': '#171717',
+        'on-surface-muted': '#667085',
+        'border': '#E5E7EB',
+        'border-subtle': '#F2F4F7',
+        'success': '#12883E',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#166534',
+        'info': '#3473DB',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E40AF',
+        'purple': '#8B5CF6',
+        'purple-bg': '#EDE9FE',
+        'on-purple-bg': '#5B21B6',
+        'warning-bg': '#FEF3C7',
+        'on-warning-bg': '#92400E',
+        'danger': '#DC2626',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'button-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'caption': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style id="adpinz-craft">
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: #FFC400 !important;
+      box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.22) !important;
+      outline: none !important;
+    }
+    button:active, a[class*="bg-adpinz-yellow"]:active {
+      transform: translateY(0.5px);
+    }
+    table thead th {
+      letter-spacing: 0.04em;
+    }
+    table tbody tr {
+      transition: background-color 120ms ease-out;
+    }
+    table tbody tr:hover {
+      background-color: rgba(255, 249, 226, 0.35);
+    }
+  </style>
+</head>
+<body class="relative bg-sidebar-bg text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Full-Page Background Image with Overlay -->
+  <div class="fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <img src="DATAURI" alt class="w-full h-full object-cover scale-105" data-stitch-original-src="6f62baf74fdd3734===../../images/service_led_dooh.jpg">
+    <div class="absolute inset-0 bg-sidebar-bg/65"></div>
+  </div>
+
+  <!-- Minimal Transparent Blur Header -->
+  <header class="bg-sidebar-bg/55 backdrop-blur-md border-b border-sidebar-border/50">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between">
+      <a href="../home/AdpinzHome.html" class="flex items-center gap-2 shrink-0">
+        <span class="w-8 h-8 rounded bg-adpinz-yellow flex items-center justify-center text-on-adpinz-yellow">
+          <span class="material-symbols-outlined text-[20px]">campaign</span>
+        </span>
+        <span class="font-display text-headline-md text-surface tracking-tight">adpinz<sup class="text-caption text-adpinz-yellow ml-0.5 font-bold">®</sup></span>
+      </a>
+      <a href="../home/AdpinzHome.html" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded border border-sidebar-border bg-sidebar-surface/70 hover:bg-sidebar-surface font-label text-label-md text-surface transition-colors">
+        <span class="material-symbols-outlined text-[18px] text-adpinz-yellow">arrow_back</span>
+        Back to Website
+      </a>
+    </div>
+  </header>
+
+  <!-- Centered Blur-Transparent Auth Card -->
+  <main class="flex-1 flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-[460px] bg-surface/85 backdrop-blur-md border border-surface/50 rounded-xl shadow-xl p-6 sm:p-8 space-y-6">
+      <div class="space-y-1.5 text-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-adpinz-yellow-soft border border-adpinz-yellow/50 font-label text-caption text-on-adpinz-yellow">
+          <span class="material-symbols-outlined text-[14px]">mark_email_read</span>
+          Passwordless Sign In
+        </span>
+        <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Welcome to Adpinz</h1>
+        <p class="font-body text-body-md text-on-surface">Sign in with an Email OTP or your Google account—no password needed.</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-email" class="block font-label text-label-md text-on-surface mb-1.5">Work Email</label>
+          <div class="relative">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">mail</span>
+            <input id="login-email" type="email" required value="marketing@finedge.in" placeholder="you@company.com" class="w-full h-11 pl-10 pr-3.5 rounded-lg border border-border bg-surface/90 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+          </div>
+        </div>
+
+        <!-- Email OTP Step (shown after requesting OTP) -->
+        <div id="email-otp-section" hidden class="p-4 rounded-xl bg-adpinz-yellow-soft/80 border border-adpinz-yellow/60 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label for="login-otp" class="font-label text-label-md text-on-surface">Enter 6-Digit Email OTP</label>
+            <button type="button" id="resend-otp-btn" class="font-label text-caption text-info hover:underline">Resend OTP</button>
+          </div>
+          <input id="login-otp" type="text" inputmode="numeric" maxlength="6" value="482910" placeholder="Enter 6-digit code" class="w-full h-11 px-3.5 rounded-lg border border-border bg-surface font-body text-body-md text-on-surface tracking-widest tabular-nums text-center focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+          <p class="font-caption text-caption text-on-surface text-center">We sent a one-time code to <span id="otp-email-preview" class="font-semibold text-on-surface">marketing@finedge.in</span></p>
+        </div>
+
+        <button type="button" id="send-otp-btn" class="w-full h-11 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow shadow-sm transition-colors flex items-center justify-center gap-2">
+          <span>Send Email OTP</span>
+          <span class="material-symbols-outlined text-[18px]">send</span>
+        </button>
+
+        <button type="submit" id="verify-otp-btn" hidden class="w-full h-11 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow shadow-sm transition-colors flex items-center justify-center gap-2">
+          <span>Verify OTP &amp; Continue</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </button>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-border"></div>
+          <span class="px-3 font-caption text-caption text-on-surface uppercase">or</span>
+          <div class="flex-grow border-t border-border"></div>
+        </div>
+
+        <button type="button" id="google-login-btn" class="w-full h-11 rounded-lg border border-border bg-surface/95 hover:bg-surface font-button text-label-md text-on-surface transition-colors flex items-center justify-center gap-2.5 shadow-sm">
+          <span class="material-symbols-outlined text-[18px] text-info">g_mobiledata</span>
+          <span>Continue with Google</span>
+        </button>
+      </form>
+
+      <div id="login-feedback" hidden class="p-4 rounded-lg bg-success-bg text-on-success-bg text-center space-y-2.5">
+        <p id="login-feedback-msg" class="font-label text-label-sm">Signed in! Next, choose your profile type to assign your role.</p>
+        <a id="login-continue-link" href="../auth-role/AuthRoleSelect.html" class="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-label-md text-on-adpinz-yellow">
+          <span>Select Profile Type</span>
+          <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="pt-4 border-t border-border text-center">
+        <p class="font-body text-caption text-on-surface text-balance">
+          Mobile number is only requested when you proceed to checkout—never required to sign in.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const emailEl = document.getElementById('login-email');
+      const otpSection = document.getElementById('email-otp-section');
+      const otpPreview = document.getElementById('otp-email-preview');
+      const sendOtpBtn = document.getElementById('send-otp-btn');
+      const verifyOtpBtn = document.getElementById('verify-otp-btn');
+      const resendOtpBtn = document.getElementById('resend-otp-btn');
+      const feedbackBox = document.getElementById('login-feedback');
+      const feedbackMsg = document.getElementById('login-feedback-msg');
+      const continueLink = document.getElementById('login-continue-link');
+
+      function completeSignIn(provider) {
+        try {
+          const existing = JSON.parse(localStorage.getItem('adpinz_auth_user') || '{}');
+          localStorage.setItem('adpinz_auth_user', JSON.stringify({
+            email: emailEl.value.trim() || 'marketing@finedge.in',
+            mobile: existing.mobile || '',
+            mobileVerified: Boolean(existing.mobileVerified),
+            provider: provider,
+            loggedInAt: new Date().toISOString()
+          }));
+        } catch (err) {}
+        continueLink.href = '../auth-role/AuthRoleSelect.html';
+        feedbackMsg.textContent = provider === 'google'
+          ? 'Signed in with Google! Next, select your profile type.'
+          : 'Email OTP verified! Next, select your profile type.';
+        feedbackBox.hidden = false;
+      }
+
+      sendOtpBtn.addEventListener('click', function () {
+        if (!emailEl.value.trim()) {
+          emailEl.focus();
+          return;
+        }
+        otpPreview.textContent = emailEl.value.trim();
+        otpSection.hidden = false;
+        sendOtpBtn.hidden = true;
+        verifyOtpBtn.hidden = false;
+        feedbackBox.hidden = true;
+      });
+
+      resendOtpBtn.addEventListener('click', function () {
+        resendOtpBtn.textContent = 'OTP Sent!';
+        setTimeout(function () { resendOtpBtn.textContent = 'Resend OTP'; }, 2000);
+      });
+
+      document.getElementById('google-login-btn').addEventListener('click', function () {
+        completeSignIn('google');
+      });
+
+      document.getElementById('login-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        completeSignIn('email-otp');
+      });
+
+      try {
+        const rawCms = localStorage.getItem('adpinz_website_cms_v1');
+        if (rawCms) {
+          const cms = JSON.parse(rawCms);
+          if (cms.pages && cms.pages.login) {
+            const p = cms.pages.login;
+            const secMap = {};
+            if (Array.isArray(p.sections)) {
+              p.sections.forEach(function (s) {
+                secMap[s.id] = {};
+                (s.fields || []).forEach(function (f) { secMap[s.id][f.key] = f.value; });
+              });
+            }
+            if (p.seoTitle) document.title = p.seoTitle;
+            const card = secMap.authCard || {};
+            const h1 = document.querySelector('main h1');
+            const sub = document.querySelector('main h1 + p');
+            const otpSpan = document.querySelector('#send-otp-btn span');
+            const gSpan = document.querySelector('#google-login-btn span:last-child');
+            if (h1 && card.heroTitle) h1.textContent = card.heroTitle;
+            if (sub && card.heroSubtitle) sub.textContent = card.heroSubtitle;
+            if (otpSpan && card.ctaLabel) otpSpan.textContent = card.ctaLabel;
+            if (gSpan && card.googleBtnLabel) gSpan.textContent = card.googleBtnLabel;
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+
+</body></html>

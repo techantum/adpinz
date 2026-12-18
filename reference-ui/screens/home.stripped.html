@@ -1,0 +1,915 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adpinz — Indoor, Outdoor &amp; Digital Advertising Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1bb953a040dd4db===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'adpinz-yellow': '#FFC400',
+        'adpinz-yellow-hover': '#F2B900',
+        'adpinz-yellow-soft': '#FFF9E2',
+        'adpinz-yellow-tint': '#FEF3C7',
+        'on-adpinz-yellow': '#171717',
+        'sidebar-bg': '#111317',
+        'sidebar-surface': '#1B1E24',
+        'sidebar-text': '#E5E7EB',
+        'sidebar-muted': '#9CA3AF',
+        'sidebar-border': '#262A33',
+        'canvas-bg': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F9FAFB',
+        'on-surface': '#171717',
+        'on-surface-muted': '#667085',
+        'border': '#E5E7EB',
+        'border-subtle': '#F2F4F7',
+        'success': '#12883E',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#166534',
+        'info': '#3473DB',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E40AF',
+        'purple': '#8B5CF6',
+        'purple-bg': '#EDE9FE',
+        'on-purple-bg': '#5B21B6',
+        'warning-bg': '#FEF3C7',
+        'on-warning-bg': '#92400E',
+        'danger': '#DC2626',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'button-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'caption': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style id="adpinz-craft">
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: #FFC400 !important;
+      box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.22) !important;
+      outline: none !important;
+    }
+    button:active, a[class*="bg-adpinz-yellow"]:active {
+      transform: translateY(0.5px);
+    }
+    table thead th {
+      letter-spacing: 0.04em;
+    }
+    table tbody tr {
+      transition: background-color 120ms ease-out;
+    }
+    table tbody tr:hover {
+      background-color: rgba(255, 249, 226, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-surface border-b border-border">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <a href="AdpinzHome.html" class="flex items-center gap-2 shrink-0">
+        <span class="w-8 h-8 rounded bg-adpinz-yellow flex items-center justify-center text-on-adpinz-yellow">
+          <span class="material-symbols-outlined text-[20px]">campaign</span>
+        </span>
+        <span class="font-display text-headline-md text-on-surface tracking-tight">adpinz<sup class="text-caption text-on-surface-muted ml-0.5 font-bold">®</sup></span>
+      </a>
+
+      <!-- Global Search Box (Top Nav has only search + action buttons) -->
+      <form action="../services-list/ServicesList.html" method="get" class="hidden md:flex flex-1 max-w-[460px] relative">
+        <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
+        <input id="cms-hdr-search" type="text" name="q" placeholder="Search &#34;Necklace Road Hoarding&#34; or &#34;Inorbit Mall&#34;" class="w-full h-10 pl-10 pr-4 rounded-full border border-border bg-surface-subtle font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+      </form>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="../hoardings-create/AddHoardingListing.html" class="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded border border-border bg-surface hover:bg-surface-subtle font-button text-button-md text-on-surface transition-colors duration-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-muted">add_business</span>
+          <span id="cms-hdr-inventory">List Your Inventory</span>
+        </a>
+        <a href="../advertiser-dashboard/AdvertiserDashboard.html" class="hidden md:inline-flex items-center gap-1.5 h-10 px-3 rounded border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-on-surface transition-colors duration-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-muted">campaign</span>
+          <span id="cms-hdr-campaigns">My Campaigns</span>
+        </a>
+        <a href="../campaign-cart/CampaignCart.html" class="relative inline-flex items-center gap-1.5 h-10 px-3.5 rounded border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-on-surface transition-colors duration-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[19px]">shopping_bag</span>
+          <span id="cms-hdr-bag" class="hidden sm:inline">Your Bag</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-caption tabular-nums">1</span>
+        </a>
+        <a href="../login/Login.html" class="inline-flex items-center gap-1.5 h-10 px-4 sm:px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors duration-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px]">login</span>
+          <span id="cms-hdr-login">Login</span>
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" class="lg:hidden w-10 h-10 rounded border border-border bg-surface hover:bg-surface-subtle flex items-center justify-center text-on-surface">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" hidden class="lg:hidden border-t border-border bg-surface px-4 py-4 space-y-2">
+      <a href="#services" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface hover:bg-surface-subtle">Explore our services</a>
+      <a href="#indoor-services" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface-muted hover:bg-surface-subtle">Indoor Advertising</a>
+      <a href="#outdoor-services" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface-muted hover:bg-surface-subtle">Outdoor Advertising</a>
+      <a href="#digital-services" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface-muted hover:bg-surface-subtle">Digital Advertising</a>
+      <a href="../advertiser-dashboard/AdvertiserDashboard.html" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface hover:bg-surface-subtle">My Campaigns</a>
+      <a href="../campaign-cart/CampaignCart.html" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface hover:bg-surface-subtle">Your Bag</a>
+      <a href="../hoardings-create/AddHoardingListing.html" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface hover:bg-surface-subtle">List Your Inventory</a>
+      <a href="../login/Login.html" class="block px-3 py-2 rounded font-label text-label-lg text-on-adpinz-yellow bg-adpinz-yellow">Login</a>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Hero Section (Light, Human-Designed Marketplace Hero) -->
+    <section class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+      <div class="bg-gradient-to-br from-surface via-surface to-adpinz-yellow-soft rounded-xl border border-border shadow-sm overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-10 lg:p-12">
+          <!-- Hero Left Copy, 2x2 Marketplace Pillars & Highlighted Quick Finder -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-adpinz-yellow-soft border border-adpinz-yellow/60">
+              <span class="w-2 h-2 rounded-full bg-adpinz-yellow"></span>
+              <span id="cms-hero-badge" class="font-label text-label-sm text-on-surface">Enterprise Advertising Marketplace</span>
+            </div>
+
+            <h1 id="cms-hero-title" class="font-display text-display-md text-on-surface">
+              Find Media Rates Across
+              <span class="relative inline-block text-on-surface">
+                Indoor, Outdoor
+                <span class="block h-1.5 w-full bg-adpinz-yellow rounded-full mt-0.5"></span>
+              </span>
+              &amp; Digital
+            </h1>
+
+            <!-- 2x2 Marketplace Capabilities Strip (Reference-inspired) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="flex items-start gap-3 p-3 rounded-lg bg-surface/90 border border-border-subtle">
+                <span class="w-9 h-9 rounded-lg bg-adpinz-yellow-soft text-on-adpinz-yellow flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">search</span>
+                </span>
+                <div>
+                  <p class="font-title text-label-lg text-on-surface">Search &amp; Compare</p>
+                  <p class="font-caption text-caption text-on-surface-muted">Ad rates across 18 media formats</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-lg bg-surface/90 border border-border-subtle">
+                <span class="w-9 h-9 rounded-lg bg-adpinz-yellow-soft text-on-adpinz-yellow flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">bookmark_added</span>
+                </span>
+                <div>
+                  <p class="font-title text-label-lg text-on-surface">Save Favourites</p>
+                  <p class="font-caption text-caption text-on-surface-muted">Shortlist verified sites for quick access</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-lg bg-surface/90 border border-border-subtle">
+                <span class="w-9 h-9 rounded-lg bg-adpinz-yellow-soft text-on-adpinz-yellow flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+                </span>
+                <div>
+                  <p class="font-title text-label-lg text-on-surface">Bag Your Options</p>
+                  <p class="font-caption text-caption text-on-surface-muted">Build &amp; save multi-city campaigns</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-lg bg-surface/90 border border-border-subtle">
+                <span class="w-9 h-9 rounded-lg bg-adpinz-yellow-soft text-on-adpinz-yellow flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">verified</span>
+                </span>
+                <div>
+                  <p class="font-title text-label-lg text-on-surface">Book &amp; Track Live</p>
+                  <p class="font-caption text-caption text-on-surface-muted">GPS site proof &amp; GST invoices</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Highlighted Inline Quick Media Finder -->
+            <form action="../services-list/ServicesList.html" method="get" class="bg-surface border-2 border-adpinz-yellow rounded-xl p-2 shadow-md flex flex-col sm:flex-row gap-2">
+              <select name="city" aria-label="Select city" class="h-11 px-3.5 rounded-lg border border-border bg-surface-subtle font-body text-body-md text-on-surface sm:w-40">
+                <option value>All Cities</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Bengaluru">Bengaluru</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Delhi NCR">Delhi NCR</option>
+                <option value="Chennai">Chennai</option>
+              </select>
+              <select id="home-category-select" name="category" aria-label="Select category" class="h-11 px-3.5 rounded-lg border border-border bg-surface-subtle font-body text-body-md text-on-surface flex-1">
+                <option value>All Media Categories (18 Formats)</option>
+                <option value="indoor">Indoor Advertising (6 Formats)</option>
+                <option value="outdoor">Outdoor Advertising (6 Formats)</option>
+                <option value="digital">Digital Advertising (6 Formats)</option>
+              </select>
+              <button type="submit" class="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow shadow-sm transition-colors shrink-0">
+                <span id="cms-hero-cta">Find Media</span>
+                <span class="material-symbols-outlined text-[18px]">search</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Hero Right Visual (Editorial 2-Photo Showcase Collage) -->
+          <div class="lg:col-span-5">
+            <div class="grid grid-cols-2 gap-3 relative">
+              <div class="relative rounded-xl overflow-hidden border border-border bg-surface shadow-sm h-[320px] sm:h-[380px]">
+                <img src="DATAURI" alt="3D Digital LED Billboard in city square" class="w-full h-full object-cover" data-stitch-original-src="6f62baf74fdd3734===../../images/service_led_dooh.jpg">
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-sidebar-bg/70 via-transparent to-transparent"></div>
+                <div class="absolute bottom-3 left-3 right-3">
+                  <span class="px-2 py-0.5 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-caption">DOOH · 3D LED</span>
+                  <p class="font-title text-label-md text-surface mt-1">Prime City Corners</p>
+                </div>
+              </div>
+              <div class="flex flex-col gap-3 h-[320px] sm:h-[380px]">
+                <div class="relative rounded-xl overflow-hidden border border-border bg-surface shadow-sm flex-1">
+                  <img src="DATAURI" alt="International Airport Digital Concourse" class="w-full h-full object-cover" data-stitch-original-src="5363e6dbdf1441e3===../../images/service_airport_ads.jpg">
+                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-sidebar-bg/70 via-transparent to-transparent"></div>
+                  <p class="absolute bottom-2.5 left-3 font-label text-label-sm text-surface">Airport Terminals</p>
+                </div>
+                <div class="bg-adpinz-yellow text-on-adpinz-yellow rounded-xl p-3.5 flex items-center gap-3 shadow-md border border-adpinz-yellow-hover">
+                  <div class="w-9 h-9 rounded-full bg-surface flex items-center justify-center shrink-0 text-on-surface">
+                    <span class="material-symbols-outlined text-[18px]">call</span>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="font-label text-caption text-on-adpinz-yellow">Campaign Desk</p>
+                    <p class="font-title text-title-md text-on-adpinz-yellow tabular-nums truncate">+91 800-555-0192</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Browse Media by Genre (Wired from Super Admin Catalog in Content Area) -->
+    <section class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-headline text-headline-md text-on-surface">Browse Media by Category &amp; Genre</h2>
+          <p class="font-caption text-caption text-on-surface-muted mt-0.5">All media genres &amp; categories synced from Super Admin</p>
+        </div>
+        <a href="../services-list/ServicesList.html" class="inline-flex items-center gap-1 font-label text-label-md text-on-surface hover:underline">
+          View all genres <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+        </a>
+      </div>
+      <div id="home-genre-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+        <a href="../services-list/ServicesList.html?category=indoor&amp;service=Airport+Advertising" class="bg-surface border border-border rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:border-adpinz-yellow hover:bg-adpinz-yellow-soft/40 hover:shadow-md transition-all group">
+          <span class="material-symbols-outlined text-[24px] text-on-surface group-hover:text-on-adpinz-yellow">flight</span>
+          <span class="font-label text-caption uppercase tracking-wider text-on-surface">Airport</span>
+        </a>
+        <a href="../services-list/ServicesList.html?category=indoor&amp;service=Cinema+Advertising" class="bg-surface border border-border rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:border-adpinz-yellow hover:bg-adpinz-yellow-soft/40 hover:shadow-md transition-all group">
+          <span class="material-symbols-outlined text-[24px] text-on-surface group-hover:text-on-adpinz-yellow">movie</span>
+          <span class="font-label text-caption uppercase tracking-wider text-on-surface">Cinema</span>
+        </a>
+        <a href="../services-list/ServicesList.html?category=digital" class="bg-surface border border-border rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:border-adpinz-yellow hover:bg-adpinz-yellow-soft/40 hover:shadow-md transition-all group">
+          <span class="material-symbols-outlined text-[24px] text-on-surface group-hover:text-on-adpinz-yellow">laptop_mac</span>
+          <span class="font-label text-caption uppercase tracking-wider text-on-surface">Digital</span>
+        </a>
+        <a href="../services-list/ServicesList.html?category=indoor&amp;service=Mall+Advertising" class="bg-surface border border-border rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:border-adpinz-yellow hover:bg-adpinz-yellow-soft/40 hover:shadow-md transition-all group">
+          <span class="material-symbols-outlined text-[24px] text-on-surface group-hover:text-on-adpinz-yellow">storefront</span>
+          <span class="font-label text-caption uppercase tracking-wider text-on-surface">Mall Media</span>
+        </a>
+        <a href="../services-list/ServicesList.html?category=outdoor&amp;service=Hoardings+%26+Billboards" class="bg-surface border border-border rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:border-adpinz-yellow hover:bg-adpinz-yellow-soft/40 hover:shadow-md transition-all group">
+          <span class="material-symbols-outlined text-[24px] text-on-surface group-hover:text-on-adpinz-yellow">view_carousel</span>
+          <span class="font-label text-caption uppercase tracking-wider text-on-surface">Hoardings</span>
+        </a>
+        <a href="../services-list/ServicesList.html?category=outdoor&amp;service=Transit+Media" class="bg-surface border border-border rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:border-adpinz-yellow hover:bg-adpinz-yellow-soft/40 hover:shadow-md transition-all group">
+          <span class="material-symbols-outlined text-[24px] text-on-surface group-hover:text-on-adpinz-yellow">directions_bus</span>
+          <span class="font-label text-caption uppercase tracking-wider text-on-surface">Transit</span>
+        </a>
+        <a href="../services-list/ServicesList.html?category=outdoor&amp;service=LED+Billboards+(DOOH)" class="bg-surface border border-border rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:border-adpinz-yellow hover:bg-adpinz-yellow-soft/40 hover:shadow-md transition-all group">
+          <span class="material-symbols-outlined text-[24px] text-on-surface group-hover:text-on-adpinz-yellow">tv</span>
+          <span class="font-label text-caption uppercase tracking-wider text-on-surface">LED DOOH</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Top Viewed Media (#1, #2, #3 Ranked Cards) -->
+    <section class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-headline text-headline-md text-on-surface">Top Viewed Media</h2>
+        <a href="../services-list/ServicesList.html" class="inline-flex items-center gap-1 font-label text-label-md text-on-surface hover:underline">
+          Explore all spaces <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <a href="../service-detail/ServiceDetail.html" class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all group">
+          <div class="relative h-44 bg-surface-subtle overflow-hidden">
+            <img src="DATAURI" alt="Necklace Road Junction 3D LED Hoarding" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="6f62baf74fdd3734===../../images/service_led_dooh.jpg">
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded bg-success text-surface font-label text-caption tabular-nums shadow-sm">#1</span>
+          </div>
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="font-title text-title-md text-on-surface">Necklace Road LED Hoarding</h3>
+              <p class="font-caption text-caption text-on-surface-muted mt-0.5">Outdoor · Hyderabad · 1.8M Impressions</p>
+            </div>
+            <span class="font-title text-label-md text-on-surface tabular-nums shrink-0">₹1,85,000</span>
+          </div>
+        </a>
+
+        <a href="../service-detail/ServiceDetail.html" class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all group">
+          <div class="relative h-44 bg-surface-subtle overflow-hidden">
+            <img src="DATAURI" alt="Inorbit Mall Atrium Digital Screen" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="ffa52f108fccbaf5===../../images/category_indoor_mall.jpg">
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded bg-success text-surface font-label text-caption tabular-nums shadow-sm">#2</span>
+          </div>
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="font-title text-title-md text-on-surface">Inorbit Mall Atrium Screen</h3>
+              <p class="font-caption text-caption text-on-surface-muted mt-0.5">Indoor · Hitech City · 920K Footfall</p>
+            </div>
+            <span class="font-title text-label-md text-on-surface tabular-nums shrink-0">₹95,000</span>
+          </div>
+        </a>
+
+        <a href="../service-detail/ServiceDetail.html" class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all group">
+          <div class="relative h-44 bg-surface-subtle overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAyy2k2PC-PeU3vh_LNAsrL9yOXVaywdN8EAdZYMljFhTu4HY78nnIAsX2mH7cDStuyAuIB9DmGGSxDokEJXr6nn1JpkRj6Y_8jpbM7KfkcdfMP6jFesdZkWzoMDOppK8hiNDZpGBdY5Ujnqdvc9b0NtLPPb2GZonJmkyqUXgThgYcqyNgbzjER5i6n6b1R9ZuG6MHpxs1CCedjI4N-SuwMKioT1a0a65yTUqErM1a96UV44Iqdqt6JdzCoW3G9Dg" alt="Metro Corridor Train Wrap &amp; Station Screen" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="859d8afd163bd340===../../images/service_metro_transit.jpg">
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded bg-success text-surface font-label text-caption tabular-nums shadow-sm">#3</span>
+          </div>
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="font-title text-title-md text-on-surface">Metro Corridor Train Wrap</h3>
+              <p class="font-caption text-caption text-on-surface-muted mt-0.5">Transit · Bengaluru · 1.2M Reach</p>
+            </div>
+            <span class="font-title text-label-md text-on-surface tabular-nums shrink-0">₹68,000</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Complete 18-Service Interactive Directory -->
+    <section id="services" class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="bg-surface border border-border rounded-xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-border-subtle">
+          <div>
+            <p class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted mb-1">Service Directory</p>
+            <h2 class="font-headline text-headline-lg text-on-surface">Explore our services</h2>
+          </div>
+        </div>
+
+        <!-- Highlighted Interactive Filter & Search Bar -->
+        <div class="mt-6 bg-adpinz-yellow-soft/60 border-2 border-adpinz-yellow/60 rounded-xl p-3 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter services by category">
+            <button type="button" data-filter-cat="all" class="filter-tab px-4 py-2 rounded-lg bg-adpinz-yellow text-on-adpinz-yellow border border-adpinz-yellow-hover font-button text-button-md shadow-sm transition-colors">All (18)</button>
+            <button type="button" data-filter-cat="indoor" class="filter-tab px-4 py-2 rounded-lg bg-surface border border-border text-on-surface hover:border-adpinz-yellow font-label text-label-md transition-colors">Indoor (6)</button>
+            <button type="button" data-filter-cat="outdoor" class="filter-tab px-4 py-2 rounded-lg bg-surface border border-border text-on-surface hover:border-adpinz-yellow font-label text-label-md transition-colors">Outdoor (6)</button>
+            <button type="button" data-filter-cat="digital" class="filter-tab px-4 py-2 rounded-lg bg-surface border border-border text-on-surface hover:border-adpinz-yellow font-label text-label-md transition-colors">Digital (6)</button>
+          </div>
+          <div class="relative md:w-72">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input id="directory-search" type="text" placeholder="Search ad formats..." class="w-full h-10 pl-9 pr-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+          </div>
+        </div>
+
+        <div id="directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-6">
+          <!-- Indoor 6 -->
+          <article data-cat="indoor" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="DATAURI" alt="Mall Advertising" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="ffa52f108fccbaf5===../../images/category_indoor_mall.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-info-bg text-on-info-bg font-label text-caption">Indoor</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Mall Advertising</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Atrium banners, kiosks &amp; food courts in high-footfall malls.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Verified Spaces</span>
+              <a href="../services-list/ServicesList.html?category=indoor&amp;service=Mall+Advertising" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article data-cat="indoor" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAhHg4wRa901gZxc8iQjK9woHE9xt_6DF7gW8UJegzPQQjt4GlsV7OdCQ0YbnVy4Hi3x7AGVwcBwU-_Qw0vs1pL2QK0zUhYMJcyAUi_Amxp3bnq4-Y4P1qkxtKKb-pqEOpP42-PHPMdcV58ti03h8frus-gr0JvErYZokt1JEox-BFCNyAxE_p5EKNz3Hq1hmYycRjo6ssa98xL9sfhK-REeO1QnxLVc8FwzGuEbh8Wffw7Bn7-s4Td2gKua8" alt="Cinema Advertising" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="fc6432c617f4fd05===../../images/service_cinema_ads.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-info-bg text-on-info-bg font-label text-caption">Indoor</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Cinema Advertising</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">On-screen slides, lobby standees &amp; multiplex seat branding.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Verified Spaces</span>
+              <a href="../services-list/ServicesList.html?category=indoor&amp;service=Cinema+Advertising" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article data-cat="indoor" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCaajApSRR21q6uXEiwuzh3mXRtJmWOovZu6_NOJY-yawyf4-nyw682IzzJA65VfjJ_VEpwXDGwdmPp4g9RTrSFi4TTA-l-CV9zSYj0tRfQM94ajHUhF0z_avaAiE5zE2h0ZAIwdEHJjExZ6Ce4z77TFuAZhRLnVxNA6lkWHP-_84_6yKRpQ6NHSMqdPl6sYGiDS-hi4Ok2l-gaA0W6G_f2DLcaShsNCV0f1X8mm3fIoAMkr3iYlbFbvXPWVmxDWjqXFw" alt="Retail Branding" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="cf33ea1dac3140ea===../../images/service_retail_branding.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-info-bg text-on-info-bg font-label text-caption">Indoor</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Retail Branding</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">In-store POS displays, aisle branding &amp; supermarket gates.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Verified Spaces</span>
+              <a href="../services-list/ServicesList.html?category=indoor&amp;service=Retail+Branding" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article data-cat="indoor" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCMcgFegfTIeSv20cEzsK4I401tMvYDc0gwkd2BSy89WOKDe0iBBWVO9wEZkDaMPnfOwqfqJlf7GPltz8PAYgvq3bdjJuvfJgYWNmmnspctiCJZSOGSwyEzlSLN52QrZCbFYwQy8vipkDxpLteOzJJdhU25AVfTypoJ6ZzFRLzchg0aGtqnADL85MHZJpnqxbAUizd-gXGtKo-Ci84mEuEwBNGAY1tPFdWHDg5WGzbQT3uusBeTGdnD2vHk" alt="Lift Advertising" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="6b108ab7fc5fe89b===../../images/service_lift_ads.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-info-bg text-on-info-bg font-label text-caption">Indoor</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Lift Advertising</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Residential &amp; commercial elevator digital &amp; static panels.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Verified Spaces</span>
+              <a href="../services-list/ServicesList.html?category=indoor&amp;service=Lift+Advertising" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article data-cat="indoor" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrChRpkRQ5byENn_NHh4xGHgY3jxk5rB-k7gEgnOdplOt9IVpNOSEBZqPvgvcZzEIlgHgvv7VE_BS9fqoWsTWXfUtwRaiyrXmEsddaZNxxeE23D1ZLXkRR3RpTss4lZhmqS2cT_O3231xjPriTl8XBJ4LXzw6KJJ95s4NjGECnQ8XD3eKoWEVGT4OB-JYax_AAbfeBLdN_JzZ8ACGJqDCc0PM6gIb1NVopkucyh4OB1XVQjFzPX8BWonCaVh-0i9MRwl" alt="Office Branding" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="94b79e3e85868b15===../../images/service_office_branding.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-info-bg text-on-info-bg font-label text-caption">Indoor</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Office Branding</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">IT park lobbies, corporate cafeterias &amp; digital screens.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Verified Spaces</span>
+              <a href="../services-list/ServicesList.html?category=indoor&amp;service=Office+Branding" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article data-cat="indoor" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="DATAURI" alt="Airport Advertising" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="5363e6dbdf1441e3===../../images/service_airport_ads.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-info-bg text-on-info-bg font-label text-caption">Indoor</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Airport Advertising</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Terminal lounges, baggage belts &amp; boarding gate displays.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Verified Spaces</span>
+              <a href="../services-list/ServicesList.html?category=indoor&amp;service=Airport+Advertising" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Outdoor 6 -->
+          <article data-cat="outdoor" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCEfTWQKwcxMDlKWfDYENvwCtq5ZiSyALE3JxVevFpZp_azqnF-j0mWXBfDk7uWJb9KIkZsVmKaEWz05pbMsBuQZVmkkZ2tku9eVrYOgkhGQ8QUpK3iux_0wGEVDVUVPo3T1jbuO837VUHGEjuZLnddqfd5g-7PFCKeKHzez14-c-Jojx3OSVBBZyC7u_jFMqpq07OdV2QX5JAIFZrYEusS20cm4I5uYOaXc_ym14TdORJkuY3CpIbW4d6UAdm38l4" alt="Hoardings &amp; Billboards" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="30ca71df1e8871da===../../images/hoarding_necklace_road.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-warning-bg text-on-warning-bg font-label text-caption">Outdoor</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Hoardings &amp; Billboards</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Large-format roadside &amp; prime highway billboard sites.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Live Inventory</span>
+              <a href="../services-list/ServicesList.html?category=outdoor&amp;service=Hoardings+%26+Billboards" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article data-cat="outdoor" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC32VB7WJni6L7Np12qd97UNd7J-k5xpPjQpXHz93x7dhhZT38ZeD2rMNlLzJgbwGUuoYeqroS-mkTFluoS9voSUOMVHg_i4WTfRQRCUBpnCtMrN3cnGDXgX4lqcrgDqNt_fEh0UuEoz-GbcMSRiuNhw-hBWnRvucVJkAHVCASnavz_U8yAroczVzXWYWnUz_w3AZkVxvkkVn253W038y6XucOc6mTkHLmsfqwhTxgmiuH68DiHTJwRehEs8TD1ps6I" alt="Unipoles" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="cdb6c3e1d0efebe5===../../images/service_unipole_highway.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-warning-bg text-on-warning-bg font-label text-caption">Outdoor</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Unipoles</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Elevated double-sided highway &amp; expressway structures.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Verified Spaces</span>
+              <a href="../services-list/ServicesList.html?category=outdoor&amp;service=Unipoles" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article data-cat="outdoor" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDy3PvRmWINRQpjvbb-W5x27xTBhpR46cp7kQU7Ng2auKQhZOMYWdF1vi6SO_R-7AcHWEvNaxPt1xB-SYNt_inBNkbDxF6diC1v5a6X-n6G689RVzEErZBpYwnQe7AcFG1U28ILXUbLY_I243BowfOZLD-kAr83vEZRq6RUCr2ED3QUbuo44PeCzYpTxx7E84nUurEuE3BWGlkkwWtw9q3Hn8DZeoGtRwvZ8jJg6bbXuzsrXTgQDPn4Cm1LU9330Rxtifk" alt="Bus Shelters" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="1f751bd291c184b2===../../images/home_transit_bus_shelter.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-warning-bg text-on-warning-bg font-label text-caption">Outdoor</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Bus Shelters</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Illuminated commuter street furniture along city routes.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Verified Spaces</span>
+              <a href="../services-list/ServicesList.html?category=outdoor&amp;service=Bus+Shelters" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article data-cat="outdoor" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAyy2k2PC-PeU3vh_LNAsrL9yOXVaywdN8EAdZYMljFhTu4HY78nnIAsX2mH7cDStuyAuIB9DmGGSxDokEJXr6nn1JpkRj6Y_8jpbM7KfkcdfMP6jFesdZkWzoMDOppK8hiNDZpGBdY5Ujnqdvc9b0NtLPPb2GZonJmkyqUXgThgYcqyNgbzjER5i6n6b1R9ZuG6MHpxs1CCedjI4N-SuwMKioT1a0a65yTUqErM1a96UV44Iqdqt6JdzCoW3G9Dg" alt="Transit Media" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="859d8afd163bd340===../../images/service_metro_transit.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-warning-bg text-on-warning-bg font-label text-caption">Outdoor</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Transit Media</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Metro trains, fleet cabs, city buses &amp; auto wraps.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Verified Spaces</span>
+              <a href="../services-list/ServicesList.html?category=outdoor&amp;service=Transit+Media" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article data-cat="outdoor" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="/images/service_led_dooh.jpg" alt="LED Billboards (DOOH)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="6f62baf74fdd3734===../../images/service_led_dooh.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-warning-bg text-on-warning-bg font-label text-caption">Outdoor</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">LED Billboards (DOOH)</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">High-brightness digital landmark screens with day-parted loops.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Live Inventory</span>
+              <a href="../services-list/ServicesList.html?category=outdoor&amp;service=LED+Billboards+(DOOH)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+          <article data-cat="outdoor" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="/images/service_wall_branding.jpg" alt="Wall Branding" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="fd1160375995f302===../../images/service_wall_branding.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-warning-bg text-on-warning-bg font-label text-caption">Outdoor</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Wall Branding</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Building facades, flyover walls, and high-street wraps.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Verified Spaces</span>
+              <a href="../services-list/ServicesList.html?category=outdoor&amp;service=Wall+Branding" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+          <article data-cat="digital" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="/images/service_social_media.jpg" alt="Social Media Ads" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="1a398f9a135a243b===../../images/service_social_media.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg font-label text-caption">Digital</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Social Media Ads</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Meta, LinkedIn, and Instagram performance campaigns.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Always On</span>
+              <a href="../services-list/ServicesList.html?category=digital&amp;service=Social+Media+Ads" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+          <article data-cat="digital" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="/images/service_youtube_video.jpg" alt="YouTube Advertising" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="13203bbea02764df===../../images/service_youtube_video.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg font-label text-caption">Digital</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">YouTube Advertising</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Skippable and bumper video across premium inventory.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Always On</span>
+              <a href="../services-list/ServicesList.html?category=digital&amp;service=YouTube+Advertising" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+          <article data-cat="digital" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="/images/service_ott_ctv.jpg" alt="OTT Advertising" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="b2dce35ca0ca1649===../../images/service_ott_ctv.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg font-label text-caption">Digital</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">OTT Advertising</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Connected TV and streaming takeover packages.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Always On</span>
+              <a href="../services-list/ServicesList.html?category=digital&amp;service=OTT+Advertising" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+          <article data-cat="digital" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="/images/banner_media_planner.jpg" alt="Google Ads" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" data-stitch-original-src="2d060f67dfeb25f1===../../images/banner_media_planner.jpg">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg font-label text-caption">Digital</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Google Ads</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Search, display, and Performance Max intent capture.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Always On</span>
+              <a href="../services-list/ServicesList.html?category=digital&amp;service=Google+Ads" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+          <article data-cat="digital" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="/images/service_social_media.jpg" alt="Influencer Marketing" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg font-label text-caption">Digital</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Influencer Marketing</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Creator reels, reviews, and city-level amplification.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Always On</span>
+              <a href="../services-list/ServicesList.html?category=digital&amp;service=Influencer+Marketing" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+          <article data-cat="digital" class="bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all duration-state-change flex flex-col justify-between group">
+            <div>
+              <div class="relative h-40 bg-surface-subtle overflow-hidden">
+                <img src="/images/service_youtube_video.jpg" alt="Website Banner Ads" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg font-label text-caption">Digital</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-headline text-headline-md text-on-surface">Website Banner Ads</h3>
+                <p class="font-body text-body-sm text-on-surface-muted mt-1.5 text-balance">Premium publisher display and contextual placements.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+              <span class="font-label text-caption text-on-surface-muted">Always On</span>
+              <a href="../services-list/ServicesList.html?category=digital&amp;service=Website+Banner+Ads" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-adpinz-yellow-soft hover:bg-adpinz-yellow border border-adpinz-yellow/50 font-button text-label-md text-on-adpinz-yellow transition-colors">
+                Explore more <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="bg-sidebar-bg text-sidebar-text rounded-xl p-8 border border-sidebar-border grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <h2 class="font-headline text-headline-md text-surface">Why brands choose Adpinz</h2>
+          <p class="font-body text-body-sm text-sidebar-muted mt-2">Verified inventory, transparent rate cards, GPS site proofs, and GST invoices.</p>
+        </div>
+        <div>
+          <p class="font-title text-title-md text-adpinz-yellow">Indoor · Outdoor · Digital</p>
+          <p class="font-body text-body-sm text-sidebar-muted mt-2">18 media formats across metro markets with live availability.</p>
+        </div>
+        <div>
+          <p class="font-title text-title-md text-adpinz-yellow">Book and track live</p>
+          <p class="font-body text-body-sm text-sidebar-muted mt-2">Campaign bag, escrow checkout, and execution proofs in one workspace.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="bg-sidebar-bg text-sidebar-text border-t border-sidebar-border mt-12">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 space-y-10">
+      <!-- Top Columns: Brand + Platform + Genres + Newsletter -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-sidebar-border">
+        <div class="lg:col-span-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded bg-adpinz-yellow flex items-center justify-center text-on-adpinz-yellow">
+              <span class="material-symbols-outlined text-[20px]">campaign</span>
+            </span>
+            <span id="cms-ftr-wordmark" class="font-display text-headline-md text-surface">adpinz<sup class="text-caption text-adpinz-yellow ml-0.5">®</sup></span>
+          </div>
+          <p id="cms-ftr-bio" class="font-body text-body-sm text-sidebar-muted text-balance">
+            Enterprise advertising marketplace for Indoor, Outdoor, and Digital media.
+          </p>
+          <div class="space-y-1.5 pt-1 font-body text-body-sm text-sidebar-text">
+            <p class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-adpinz-yellow">call</span> <span id="cms-ftr-phone">+91 800-555-0192</span></p>
+            <p class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-adpinz-yellow">mail</span> <span id="cms-ftr-email">hello@adpinz.com</span></p>
+            <p class="flex items-start gap-2 text-sidebar-muted"><span class="material-symbols-outlined text-[16px] text-adpinz-yellow mt-0.5">location_on</span> <span id="cms-ftr-address">Level 8, Trendz Orbit, Hitech City Main Road, Hyderabad, Telangana 500081</span></p>
+          </div>
+          <div id="cms-ftr-socials" class="flex flex-wrap items-center gap-2 pt-2">
+            <a href="https://linkedin.com/company/adpinz" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">LinkedIn</a>
+            <a href="https://instagram.com/adpinz.india" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">Instagram</a>
+            <a href="https://x.com/adpinz" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">X</a>
+            <a href="https://youtube.com/@adpinz" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">YouTube</a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2">
+          <h3 class="font-title text-title-md text-surface mb-4">Platform</h3>
+          <ul class="space-y-2.5 font-body text-body-sm text-sidebar-muted">
+            <li><a href="../home/AdpinzHome.html" class="hover:text-surface transition-colors">Home</a></li>
+            <li><a href="../services-list/ServicesList.html" class="hover:text-surface transition-colors">Explore All Media</a></li>
+            <li><a href="../advertiser-dashboard/AdvertiserDashboard.html" class="hover:text-surface transition-colors">My Campaigns</a></li>
+            <li><a href="../campaign-cart/CampaignCart.html" class="hover:text-surface transition-colors">Campaign Cart</a></li>
+            <li><a href="../dashboard/Dashboard.html" class="hover:text-surface transition-colors">Service Provider Portal</a></li>
+            <li><a href="../hoardings-create/AddHoardingListing.html" class="hover:text-surface transition-colors">List Your Media Space</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3">
+          <h3 class="font-title text-title-md text-surface mb-4">Popular Genres</h3>
+          <ul id="cms-ftr-genres" class="grid grid-cols-2 gap-x-4 gap-y-2 font-body text-body-sm text-sidebar-muted">
+            <li><a href="../services-list/ServicesList.html?genre=Outdoor" class="hover:text-surface transition-colors">Outdoor</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=Indoor" class="hover:text-surface transition-colors">Indoor</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=Digital" class="hover:text-surface transition-colors">Digital</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=Airline%2FAirport" class="hover:text-surface transition-colors">Airline/Airport</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=Cinema" class="hover:text-surface transition-colors">Cinema</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=Influencer" class="hover:text-surface transition-colors">Influencer</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=CTV" class="hover:text-surface transition-colors">CTV</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=Radio" class="hover:text-surface transition-colors">Radio</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3 space-y-3">
+          <h3 id="cms-ftr-nl-title" class="font-title text-title-md text-surface">Media Alerts Newsletter</h3>
+          <p id="cms-ftr-nl-sub" class="font-body text-body-sm text-sidebar-muted">Get weekly rate drops, seasonal inventory alerts, and city benchmarks.</p>
+          <form class="space-y-2" onsubmit="event.preventDefault();">
+            <input id="cms-ftr-nl-input" type="email" placeholder="Your Work Email" class="w-full h-10 px-3.5 rounded border border-sidebar-border bg-sidebar-surface font-body text-body-sm text-surface placeholder:text-sidebar-muted focus:border-adpinz-yellow focus:ring-0">
+            <button id="cms-ftr-nl-btn" type="submit" class="w-full h-10 px-4 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-label-md text-on-adpinz-yellow transition-colors">Subscribe</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Category-Wise Services Directory (Wired from Super Admin Catalog) -->
+      <div class="space-y-4 pb-8 border-b border-sidebar-border">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-title text-title-md text-surface">All Advertising Services by Category</h3>
+          <a href="../services-list/ServicesList.html" class="font-label text-label-sm text-adpinz-yellow hover:underline">View Full Directory →</a>
+        </div>
+        <div id="cms-ftr-services-by-category" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <p class="font-label text-label-md text-adpinz-yellow mb-2.5">Indoor Advertising</p>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-body-sm text-sidebar-muted">
+              <li><a href="../services-list/ServicesList.html?category=indoor&amp;service=Mall+Advertising" class="hover:text-surface">Mall Advertising</a></li>
+              <li><a href="../services-list/ServicesList.html?category=indoor&amp;service=Cinema+Advertising" class="hover:text-surface">Cinema Advertising</a></li>
+              <li><a href="../services-list/ServicesList.html?category=indoor&amp;service=Retail+Branding" class="hover:text-surface">Retail Branding</a></li>
+              <li><a href="../services-list/ServicesList.html?category=indoor&amp;service=Lift+Advertising" class="hover:text-surface">Lift Advertising</a></li>
+              <li><a href="../services-list/ServicesList.html?category=indoor&amp;service=Office+Branding" class="hover:text-surface">Office Branding</a></li>
+              <li><a href="../services-list/ServicesList.html?category=indoor&amp;service=Airport+Advertising" class="hover:text-surface">Airport Advertising</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="font-label text-label-md text-adpinz-yellow mb-2.5">Outdoor Advertising</p>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-body-sm text-sidebar-muted">
+              <li><a href="../services-list/ServicesList.html?category=outdoor&amp;service=Hoardings+%26+Billboards" class="hover:text-surface">Hoardings &amp; Billboards</a></li>
+              <li><a href="../services-list/ServicesList.html?category=outdoor&amp;service=Unipoles" class="hover:text-surface">Unipoles</a></li>
+              <li><a href="../services-list/ServicesList.html?category=outdoor&amp;service=Bus+Shelters" class="hover:text-surface">Bus Shelters</a></li>
+              <li><a href="../services-list/ServicesList.html?category=outdoor&amp;service=Transit+Media" class="hover:text-surface">Transit Media</a></li>
+              <li><a href="../services-list/ServicesList.html?category=outdoor&amp;service=LED+Billboards+(DOOH)" class="hover:text-surface">LED Billboards (DOOH)</a></li>
+              <li><a href="../services-list/ServicesList.html?category=outdoor&amp;service=Wall+Branding" class="hover:text-surface">Wall Branding</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="font-label text-label-md text-adpinz-yellow mb-2.5">Digital Advertising</p>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-body-sm text-sidebar-muted">
+              <li><a href="../services-list/ServicesList.html?category=digital&amp;service=Social+Media+Ads" class="hover:text-surface">Social Media Ads</a></li>
+              <li><a href="../services-list/ServicesList.html?category=digital&amp;service=Google+Ads" class="hover:text-surface">Google Ads</a></li>
+              <li><a href="../services-list/ServicesList.html?category=digital&amp;service=YouTube+Advertising" class="hover:text-surface">YouTube Advertising</a></li>
+              <li><a href="../services-list/ServicesList.html?category=digital&amp;service=Influencer+Marketing" class="hover:text-surface">Influencer Marketing</a></li>
+              <li><a href="../services-list/ServicesList.html?category=digital&amp;service=OTT+Advertising" class="hover:text-surface">OTT Advertising</a></li>
+              <li><a href="../services-list/ServicesList.html?category=digital&amp;service=Website+Banner+Ads" class="hover:text-surface">Website Banner Ads</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyright -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 font-body text-body-sm text-sidebar-muted">
+        <p id="cms-ftr-copy">© 2026 Adpinz Technologies Pvt. Ltd. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="../home/AdpinzHome.html#contact" class="hover:text-surface transition-colors">Terms &amp; Conditions</a>
+          <a href="../home/AdpinzHome.html#contact" class="hover:text-surface transition-colors">Privacy Policy</a>
+          <a href="../home/AdpinzHome.html#contact" class="hover:text-surface transition-colors">Contact Us</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body></html>

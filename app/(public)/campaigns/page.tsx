@@ -1,0 +1,23 @@
+import { redirect } from "next/navigation";
+import { auth } from "@/auth";
+import { resolvePostAuthPath } from "@/lib/auth-routing";
+import { ScreenPage } from "@/components/stitch/ScreenPage";
+import { AdvertiserCampaignsScreen } from "@/components/screens/advertiser-campaigns";
+import { MarketplaceHydrator } from "@/components/marketplace/MarketplaceHydrator";
+
+export const metadata = {
+  title: "Your Campaigns · Adpinz",
+};
+
+export default async function CampaignsPage() {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login?next=/campaigns");
+  if (session.user.status !== "ACTIVE") redirect("/account/status");
+  if (session.user.onboardingStatus !== "COMPLETE") redirect(await resolvePostAuthPath(session.user.id));
+  return (
+    <ScreenPage>
+      <AdvertiserCampaignsScreen />
+      <MarketplaceHydrator />
+    </ScreenPage>
+  );
+}

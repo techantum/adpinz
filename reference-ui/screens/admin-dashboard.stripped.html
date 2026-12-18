@@ -1,0 +1,625 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adpinz — Super Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1bb953a040dd4db===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'adpinz-yellow': '#FFC400',
+        'adpinz-yellow-hover': '#F2B900',
+        'adpinz-yellow-soft': '#FFF9E2',
+        'adpinz-yellow-tint': '#FEF3C7',
+        'on-adpinz-yellow': '#171717',
+        'sidebar-bg': '#111317',
+        'sidebar-surface': '#1B1E24',
+        'sidebar-text': '#E5E7EB',
+        'sidebar-muted': '#9CA3AF',
+        'sidebar-border': '#262A33',
+        'canvas-bg': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F9FAFB',
+        'on-surface': '#171717',
+        'on-surface-muted': '#667085',
+        'border': '#E5E7EB',
+        'border-subtle': '#F2F4F7',
+        'success': '#12883E',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#166534',
+        'info': '#3473DB',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E40AF',
+        'purple': '#8B5CF6',
+        'purple-bg': '#EDE9FE',
+        'on-purple-bg': '#5B21B6',
+        'warning-bg': '#FEF3C7',
+        'on-warning-bg': '#92400E',
+        'danger': '#DC2626',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'button-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'caption': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style id="adpinz-craft">
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: #FFC400 !important;
+      box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.22) !important;
+      outline: none !important;
+    }
+    button:active, a[class*="bg-adpinz-yellow"]:active {
+      transform: translateY(0.5px);
+    }
+    table thead th {
+      letter-spacing: 0.04em;
+    }
+    table tbody tr {
+      transition: background-color 120ms ease-out;
+    }
+    table tbody tr:hover {
+      background-color: rgba(255, 249, 226, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-sidebar-bg/50 z-30 lg:hidden hidden" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:sticky inset-y-0 left-0 z-40 w-[248px] shrink-0 bg-sidebar-bg text-sidebar-text h-screen flex flex-col border-r border-sidebar-border transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 lg:top-0 max-h-screen overflow-hidden" aria-label="Super Admin Sidebar">
+      <div class="px-5 pt-5 pb-4 border-b border-sidebar-border">
+        <a href="AdminDashboard.html" class="inline-flex items-center gap-1 group focus-visible:outline-none">
+          <span class="font-headline text-headline-lg text-adpinz-yellow tracking-tight">adpinz</span>
+          <span class="font-label text-caption text-adpinz-yellow" aria-hidden="true">®</span>
+        </a>
+        <p class="font-label text-label-sm text-sidebar-muted mt-1" data-design-text-token="label-sm">Super Admin Console</p>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-1.5" aria-label="Super Admin Navigation">
+        <div class="px-3 pb-1">
+          <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Platform Control</span>
+        </div>
+
+        <a href="AdminDashboard.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-lg transition-colors duration-state-change" aria-current="page">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Overview</span>
+        </a>
+
+        <a href="../admin-providers/AdminProviders.html" class="flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">verified_user</span>
+            <span data-design-text-token="label-lg">Providers &amp; KYC</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-sm tabular-nums" data-design-text-token="label-sm">04</span>
+        </a>
+
+        <a href="../admin-inventory/AdminInventory.html" class="flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg">Inventory Queue</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-sidebar-surface text-adpinz-yellow font-label text-label-sm tabular-nums" data-design-text-token="label-sm">18</span>
+        </a>
+
+        <a href="../admin-bookings/AdminBookings.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">payments</span>
+          <span data-design-text-token="label-lg">Bookings &amp; Payouts</span>
+        </a>
+
+        <a href="../admin-roles/AdminRoles.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">admin_panel_settings</span>
+          <span data-design-text-token="label-lg">Roles &amp; Features</span>
+        </a>
+
+        <a href="../admin-catalog/AdminCatalog.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">category</span>
+          <span data-design-text-token="label-lg">Genres &amp; Services</span>
+        </a>
+
+        <a href="../admin-cms/AdminCMS.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">web</span>
+          <span data-design-text-token="label-lg">Website CMS</span>
+        </a>
+
+        <a href="../admin-settings/AdminSettings.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">tune</span>
+          <span data-design-text-token="label-lg">Settings &amp; Rates</span>
+        </a>
+
+        <div class="pt-4 mt-4 border-t border-sidebar-border space-y-1.5">
+          <div class="px-3 pb-1">
+            <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Quick Portals</span>
+          </div>
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-lg">Provider Portal</span>
+          </a>
+          <a href="../home/AdpinzHome.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">public</span>
+            <span data-design-text-token="label-lg">Public Marketplace</span>
+          </a>
+          <a href="../auth-role/AuthRoleSelect.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">swap_horiz</span>
+            <span data-design-text-token="label-lg">Switch Role</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header -->
+      <header class="min-h-[72px] bg-surface border-b border-border px-page-margin flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <button id="sidebar-toggle" type="button" aria-label="Toggle navigation" class="inline-flex items-center justify-center w-10 h-10 rounded hover:bg-surface-subtle text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Platform Overview</h1>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <button id="export-report-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface focus-visible:ring-offset-2 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+            <span data-design-text-token="button-md">Export Report</span>
+          </button>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface hover:bg-surface-subtle text-on-surface border border-border transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-danger ring-2 ring-surface" aria-hidden="true"></span>
+          </button>
+
+          <div class="hidden sm:block h-7 w-px bg-border" aria-hidden="true"></div>
+
+          <a href="../auth-role/AuthRoleSelect.html" class="flex items-center gap-3 py-1 px-1.5 rounded hover:bg-surface-subtle transition-colors duration-state-change text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+            <span class="w-9 h-9 rounded-full bg-sidebar-bg text-adpinz-yellow inline-flex items-center justify-center font-label text-label-sm shrink-0">SA</span>
+            <span class="hidden md:flex flex-col">
+              <span class="font-title text-title-md text-on-surface leading-tight" data-design-text-token="title-md">Vikram Deshmukh</span>
+              <span class="font-body text-body-sm text-on-surface-muted leading-tight" data-design-text-token="body-sm">Super Admin</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted hidden md:inline-block" aria-hidden="true">keyboard_arrow_down</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin space-y-gutter-lg max-w-[1600px] w-full mx-auto">
+
+        <!-- Platform Health Banner -->
+        <section class="relative overflow-hidden rounded-xl border border-border bg-gradient-to-r from-adpinz-yellow-soft via-adpinz-yellow-soft to-surface md:h-[132px] flex flex-col md:flex-row items-stretch justify-between shadow-sm" aria-label="Platform Status Banner">
+          <div class="p-6 flex flex-col justify-center gap-2 z-10 max-w-2xl min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-caption" data-design-text-token="caption">All Systems Operational</span>
+              <span class="font-caption text-caption text-on-surface-muted" data-design-text-token="caption">14 Cities · 184 Verified Agencies · 1,420 Active Media Units</span>
+            </div>
+            <h2 class="font-headline text-headline-md text-on-surface text-balance" data-design-text-token="headline-md">Marketplace Governance &amp; Revenue Pulse</h2>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">4 agency KYC applications and 18 new media listings are awaiting Super Admin review today.</p>
+          </div>
+          <div class="relative w-full md:w-[380px] lg:w-[440px] h-28 md:h-full shrink-0 overflow-hidden">
+            <img src="DATAURI" alt="Adpinz national advertising operations overview" class="w-full h-full object-cover object-center" data-stitch-original-src="2d060f67dfeb25f1===../../images/banner_media_planner.jpg">
+            <div class="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-adpinz-yellow-soft to-transparent pointer-events-none hidden md:block" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <!-- KPI Metrics Row -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch" aria-label="Platform Key Metrics">
+          <!-- KPI 1: Gross Merchandise Value -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden bg-surface border border-border rounded-md p-card-pad shadow-sm flex flex-col justify-between min-h-[132px]">
+            <div class="flex items-start gap-3.5 z-10">
+              <div class="w-10 h-10 rounded bg-adpinz-yellow-soft border border-adpinz-yellow-tint text-on-warning-bg flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Platform GMV (MTD)</span>
+                <div class="flex items-center gap-2.5">
+                  <span class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">₹48.6L</span>
+                  <span class="inline-flex items-center gap-0.5 font-label text-label-sm text-success tabular-nums whitespace-nowrap" data-design-text-token="label-sm">↑ +24%</span>
+                </div>
+              </div>
+            </div>
+            <svg class="absolute bottom-0 right-0 w-28 h-12 pointer-events-none opacity-60" viewBox="0 0 120 48" fill="none" aria-hidden="true">
+              <path d="M0 42 C24 38, 38 26, 56 30 C74 34, 92 14, 120 10 L120 48 L0 48 Z" fill="#FEF3C7"></path>
+              <path d="M0 42 C24 38, 38 26, 56 30 C74 34, 92 14, 120 10" stroke="#FFC400" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </article>
+
+          <!-- KPI 2: Net Commission Revenue -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden bg-surface border border-border rounded-md p-card-pad shadow-sm flex flex-col justify-between min-h-[132px]">
+            <div class="flex items-start gap-3.5 z-10">
+              <div class="w-10 h-10 rounded bg-success-bg text-on-success-bg flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Commission Earned</span>
+                <div class="flex items-center gap-2.5">
+                  <span class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">₹5.83L</span>
+                  <span class="inline-flex items-center gap-0.5 font-label text-label-sm text-success tabular-nums whitespace-nowrap" data-design-text-token="label-sm">12% Avg</span>
+                </div>
+              </div>
+            </div>
+            <svg class="absolute bottom-0 right-0 w-28 h-12 pointer-events-none opacity-60" viewBox="0 0 120 48" fill="none" aria-hidden="true">
+              <path d="M0 42 C22 40, 42 30, 62 28 C82 26, 98 14, 120 6 L120 48 L0 48 Z" fill="#DCFCE7"></path>
+              <path d="M0 42 C22 40, 42 30, 62 28 C82 26, 98 14, 120 6" stroke="#12883E" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </article>
+
+          <!-- KPI 3: Pending Approvals -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden bg-surface border border-border rounded-md p-card-pad shadow-sm flex flex-col justify-between min-h-[132px]">
+            <div class="flex items-start gap-3.5 z-10">
+              <div class="w-10 h-10 rounded bg-purple-bg text-on-purple-bg flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pending_actions</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Pending Approvals</span>
+                <div class="flex items-center gap-2.5">
+                  <span class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">22</span>
+                  <span class="inline-flex items-center gap-0.5 font-label text-label-sm text-on-warning-bg whitespace-nowrap" data-design-text-token="label-sm">4 KYC · 18 Media</span>
+                </div>
+              </div>
+            </div>
+            <svg class="absolute bottom-0 right-0 w-28 h-12 pointer-events-none opacity-60" viewBox="0 0 120 48" fill="none" aria-hidden="true">
+              <path d="M0 40 C22 42, 40 24, 62 28 C82 32, 98 12, 120 8 L120 48 L0 48 Z" fill="#EDE9FE"></path>
+              <path d="M0 40 C22 42, 40 24, 62 28 C82 32, 98 12, 120 8" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </article>
+
+          <!-- KPI 4: Escrow & Payouts Due -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden bg-surface border border-border rounded-md p-card-pad shadow-sm flex flex-col justify-between min-h-[132px]">
+            <div class="flex items-start gap-3.5 z-10">
+              <div class="w-10 h-10 rounded bg-info-bg text-on-info-bg flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Escrow Payouts Due</span>
+                <div class="flex items-center gap-2.5">
+                  <span class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">₹9.40L</span>
+                  <span class="inline-flex items-center gap-0.5 font-label text-label-sm text-on-info-bg whitespace-nowrap" data-design-text-token="label-sm">11 Batches</span>
+                </div>
+              </div>
+            </div>
+            <svg class="absolute bottom-0 right-0 w-28 h-12 pointer-events-none opacity-60" viewBox="0 0 120 48" fill="none" aria-hidden="true">
+              <path d="M0 44 C26 36, 44 38, 64 26 C84 14, 100 20, 120 12 L120 48 L0 48 Z" fill="#DBEAFE"></path>
+              <path d="M0 44 C26 36, 44 38, 64 26 C84 14, 100 20, 120 12" stroke="#3473DB" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </article>
+        </section>
+
+        <!-- Action Queues + Revenue Split -->
+        <section class="grid grid-cols-1 xl:grid-cols-3 gap-gutter-md items-stretch">
+          <!-- Left 2 Columns: Priority Governance Queue -->
+          <div class="xl:col-span-2 bg-surface border border-border rounded-md shadow-sm overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Priority Governance Queue</h2>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Recent provider KYC submissions, media listings, and payout releases requiring action.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-queue-filter="all" class="px-3 py-1.5 rounded-full bg-sidebar-bg text-sidebar-text font-label text-label-sm transition-colors duration-state-change">All (6)</button>
+                <button type="button" data-queue-filter="kyc" class="px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">KYC</button>
+                <button type="button" data-queue-filter="inventory" class="px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">Inventory</button>
+                <button type="button" data-queue-filter="payout" class="px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">Payouts</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto flex-1">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-subtle border-b border-border">
+                    <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">Item / Entity</span></th>
+                    <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">Queue Type</span></th>
+                    <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">City</span></th>
+                    <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">Submitted</span></th>
+                    <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted text-right"><span data-design-text-token="label-sm">Action</span></th>
+                  </tr>
+                </thead>
+                <tbody id="governance-tbody" class="divide-y divide-border-subtle">
+                  <tr data-type="kyc" class="h-14">
+                    <td class="px-4 py-3">
+                      <div class="flex flex-col">
+                        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Deccan Outdoor Media Pvt Ltd</span>
+                        <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">GSTIN &amp; Municipal Permit</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-bg text-on-warning-bg font-label text-label-sm" data-design-text-token="label-sm">Provider KYC</span></td>
+                    <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Hyderabad</span></td>
+                    <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">2 hrs ago</span></td>
+                    <td class="px-4 py-3 text-right">
+                      <a href="../admin-providers/AdminProviders.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-label text-label-sm transition-colors duration-state-change">Review KYC</a>
+                    </td>
+                  </tr>
+                  <tr data-type="inventory" class="h-14">
+                    <td class="px-4 py-3">
+                      <div class="flex flex-col">
+                        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">HITEC City Cyber Towers LED</span>
+                        <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">ABC Media Solutions · DOOH</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-purple-bg text-on-purple-bg font-label text-label-sm" data-design-text-token="label-sm">Media Listing</span></td>
+                    <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Hyderabad</span></td>
+                    <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">3 hrs ago</span></td>
+                    <td class="px-4 py-3 text-right">
+                      <a href="../admin-inventory/AdminInventory.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm transition-colors duration-state-change">Moderate</a>
+                    </td>
+                  </tr>
+                  <tr data-type="payout" class="h-14">
+                    <td class="px-4 py-3">
+                      <div class="flex flex-col">
+                        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">BK-9042 · Orion Mall Atrium</span>
+                        <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">₹2,16,000 net payout</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-label-sm" data-design-text-token="label-sm">Escrow Release</span></td>
+                    <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Bengaluru</span></td>
+                    <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">5 hrs ago</span></td>
+                    <td class="px-4 py-3 text-right">
+                      <a href="../admin-bookings/AdminBookings.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm transition-colors duration-state-change">Release</a>
+                    </td>
+                  </tr>
+                  <tr data-type="kyc" class="h-14">
+                    <td class="px-4 py-3">
+                      <div class="flex flex-col">
+                        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">MetroPulse Transit Ads LLP</span>
+                        <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">PAN &amp; Bank Cancelled Cheque</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-bg text-on-warning-bg font-label text-label-sm" data-design-text-token="label-sm">Provider KYC</span></td>
+                    <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Mumbai</span></td>
+                    <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">Yesterday</span></td>
+                    <td class="px-4 py-3 text-right">
+                      <a href="../admin-providers/AdminProviders.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-label text-label-sm transition-colors duration-state-change">Review KYC</a>
+                    </td>
+                  </tr>
+                  <tr data-type="inventory" class="h-14">
+                    <td class="px-4 py-3">
+                      <div class="flex flex-col">
+                        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">MG Road Metro Pillar Wrap #14</span>
+                        <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Skyline Outdoor · Transit</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-purple-bg text-on-purple-bg font-label text-label-sm" data-design-text-token="label-sm">Media Listing</span></td>
+                    <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Bengaluru</span></td>
+                    <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">Yesterday</span></td>
+                    <td class="px-4 py-3 text-right">
+                      <a href="../admin-inventory/AdminInventory.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm transition-colors duration-state-change">Moderate</a>
+                    </td>
+                  </tr>
+                  <tr data-type="payout" class="h-14">
+                    <td class="px-4 py-3">
+                      <div class="flex flex-col">
+                        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">BK-9038 · Kempegowda Arrival LED</span>
+                        <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">₹3,52,000 net payout</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-label-sm" data-design-text-token="label-sm">Escrow Release</span></td>
+                    <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Bengaluru</span></td>
+                    <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">2 days ago</span></td>
+                    <td class="px-4 py-3 text-right">
+                      <a href="../admin-bookings/AdminBookings.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm transition-colors duration-state-change">Release</a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right Column: Category GMV Breakdown & Top Cities -->
+          <div class="flex flex-col gap-gutter-md">
+            <article class="bg-surface border border-border rounded-md p-card-pad shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">GMV by Media Category</h3>
+                <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">This Month</span>
+              </div>
+              <div class="space-y-3.5">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-body-sm">
+                    <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Outdoor &amp; DOOH</span>
+                    <span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">₹26.2L (54%)</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-adpinz-yellow rounded-full" style="width: 54%;"></div>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-body-sm">
+                    <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Indoor (Malls, Airports)</span>
+                    <span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">₹14.1L (29%)</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-info rounded-full" style="width: 29%;"></div>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-body-sm">
+                    <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Digital &amp; Influencer</span>
+                    <span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">₹8.3L (17%)</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-purple rounded-full" style="width: 17%;"></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-border rounded-md p-card-pad shadow-sm space-y-4 flex-1">
+              <div class="flex items-center justify-between">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Top Performing Cities</h3>
+                <a href="../admin-inventory/AdminInventory.html" class="font-label text-label-sm text-on-surface-muted hover:text-on-surface" data-design-text-token="label-sm">View Inventory →</a>
+              </div>
+              <ul class="divide-y divide-border-subtle">
+                <li class="py-2.5 flex items-center justify-between">
+                  <div>
+                    <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Hyderabad</p>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">412 active units · 48 agencies</p>
+                  </div>
+                  <span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">₹18.4L</span>
+                </li>
+                <li class="py-2.5 flex items-center justify-between">
+                  <div>
+                    <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Bengaluru</p>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">368 active units · 41 agencies</p>
+                  </div>
+                  <span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">₹15.2L</span>
+                </li>
+                <li class="py-2.5 flex items-center justify-between">
+                  <div>
+                    <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Mumbai</p>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">294 active units · 37 agencies</p>
+                  </div>
+                  <span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">₹10.1L</span>
+                </li>
+                <li class="py-2.5 flex items-center justify-between">
+                  <div>
+                    <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Delhi NCR</p>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">346 active units · 58 agencies</p>
+                  </div>
+                  <span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">₹4.9L</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="admin-toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-md bg-sidebar-bg text-sidebar-text shadow-lg border border-sidebar-border">
+    <span class="material-symbols-outlined text-[18px] text-adpinz-yellow" aria-hidden="true">check_circle</span>
+    <span id="admin-toast-text" class="font-label text-label-md" data-design-text-token="label-md">Report exported</span>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('app-sidebar');
+      var toggleBtn = document.getElementById('sidebar-toggle');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      function setSidebar(open) {
+        if (!sidebar || !backdrop) return;
+        sidebar.classList.toggle('-translate-x-full', !open);
+        backdrop.classList.toggle('hidden', !open);
+      }
+      if (toggleBtn) toggleBtn.addEventListener('click', function () {
+        setSidebar(sidebar.classList.contains('-translate-x-full'));
+      });
+      if (backdrop) backdrop.addEventListener('click', function () { setSidebar(false); });
+
+      var filterBtns = document.querySelectorAll('[data-queue-filter]');
+      var rows = document.querySelectorAll('#governance-tbody tr');
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var filter = btn.getAttribute('data-queue-filter');
+          filterBtns.forEach(function (b) {
+            var active = b === btn;
+            b.className = active
+              ? 'px-3 py-1.5 rounded-full bg-sidebar-bg text-sidebar-text font-label text-label-sm transition-colors duration-state-change'
+              : 'px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors duration-state-change';
+          });
+          rows.forEach(function (row) {
+            var type = row.getAttribute('data-type');
+            row.hidden = filter !== 'all' && type !== filter;
+          });
+        });
+      });
+
+      var exportBtn = document.getElementById('export-report-btn');
+      var toast = document.getElementById('admin-toast');
+      var toastText = document.getElementById('admin-toast-text');
+      if (exportBtn && toast) {
+        exportBtn.addEventListener('click', function () {
+          toastText.textContent = 'Platform GMV & KYC summary CSV prepared.';
+          toast.classList.remove('hidden');
+          toast.classList.add('flex');
+          setTimeout(function () {
+            toast.classList.add('hidden');
+            toast.classList.remove('flex');
+          }, 2600);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

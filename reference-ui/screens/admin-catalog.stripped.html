@@ -1,0 +1,943 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adpinz — Genres, Categories &amp; Listing Templates</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1bb953a040dd4db===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'adpinz-yellow': '#FFC400',
+        'adpinz-yellow-hover': '#F2B900',
+        'adpinz-yellow-soft': '#FFF9E2',
+        'adpinz-yellow-tint': '#FEF3C7',
+        'on-adpinz-yellow': '#171717',
+        'sidebar-bg': '#111317',
+        'sidebar-surface': '#1B1E24',
+        'sidebar-text': '#E5E7EB',
+        'sidebar-muted': '#9CA3AF',
+        'sidebar-border': '#262A33',
+        'canvas-bg': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F9FAFB',
+        'on-surface': '#171717',
+        'on-surface-muted': '#667085',
+        'border': '#E5E7EB',
+        'border-subtle': '#F2F4F7',
+        'success': '#12883E',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#166534',
+        'info': '#3473DB',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E40AF',
+        'purple': '#8B5CF6',
+        'purple-bg': '#EDE9FE',
+        'on-purple-bg': '#5B21B6',
+        'warning-bg': '#FEF3C7',
+        'on-warning-bg': '#92400E',
+        'danger': '#DC2626',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'button-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'caption': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style id="adpinz-craft">
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: #FFC400 !important;
+      box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.22) !important;
+      outline: none !important;
+    }
+    button:active, a[class*="bg-adpinz-yellow"]:active {
+      transform: translateY(0.5px);
+    }
+    table thead th {
+      letter-spacing: 0.04em;
+    }
+    table tbody tr {
+      transition: background-color 120ms ease-out;
+    }
+    table tbody tr:hover {
+      background-color: rgba(255, 249, 226, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-sidebar-bg/50 z-30 lg:hidden hidden" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:sticky inset-y-0 left-0 z-40 w-[248px] shrink-0 bg-sidebar-bg text-sidebar-text h-screen flex flex-col border-r border-sidebar-border transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 lg:top-0 max-h-screen overflow-hidden" aria-label="Super Admin Sidebar">
+      <div class="px-5 pt-5 pb-4 border-b border-sidebar-border">
+        <a href="../admin-dashboard/AdminDashboard.html" class="inline-flex items-center gap-1 group focus-visible:outline-none">
+          <span class="font-headline text-headline-lg text-adpinz-yellow tracking-tight">adpinz</span>
+          <span class="font-label text-caption text-adpinz-yellow" aria-hidden="true">®</span>
+        </a>
+        <p class="font-label text-label-sm text-sidebar-muted mt-1" data-design-text-token="label-sm">Super Admin Console</p>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-1.5" aria-label="Super Admin Navigation">
+        <div class="px-3 pb-1">
+          <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Platform Control</span>
+        </div>
+
+        <a href="../admin-dashboard/AdminDashboard.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Overview</span>
+        </a>
+
+        <a href="../admin-providers/AdminProviders.html" class="flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">verified_user</span>
+            <span data-design-text-token="label-lg">Providers &amp; KYC</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-sm tabular-nums" data-design-text-token="label-sm">04</span>
+        </a>
+
+        <a href="../admin-inventory/AdminInventory.html" class="flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg">Inventory Queue</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-sidebar-surface text-adpinz-yellow font-label text-label-sm tabular-nums" data-design-text-token="label-sm">18</span>
+        </a>
+
+        <a href="../admin-bookings/AdminBookings.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">payments</span>
+          <span data-design-text-token="label-lg">Bookings &amp; Payouts</span>
+        </a>
+
+        <a href="../admin-roles/AdminRoles.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">admin_panel_settings</span>
+          <span data-design-text-token="label-lg">Roles &amp; Features</span>
+        </a>
+
+        <a href="AdminCatalog.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-lg transition-colors duration-state-change" aria-current="page">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">category</span>
+          <span data-design-text-token="label-lg">Genres &amp; Services</span>
+        </a>
+
+        <a href="../admin-cms/AdminCMS.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">web</span>
+          <span data-design-text-token="label-lg">Website CMS</span>
+        </a>
+
+        <a href="../admin-settings/AdminSettings.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">tune</span>
+          <span data-design-text-token="label-lg">Settings &amp; Rates</span>
+        </a>
+
+        <div class="pt-4 mt-4 border-t border-sidebar-border space-y-1.5">
+          <div class="px-3 pb-1">
+            <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Quick Portals</span>
+          </div>
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-lg">Provider Portal</span>
+          </a>
+          <a href="../home/AdpinzHome.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">public</span>
+            <span data-design-text-token="label-lg">Public Marketplace</span>
+          </a>
+          <a href="../auth-role/AuthRoleSelect.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">swap_horiz</span>
+            <span data-design-text-token="label-lg">Switch Role</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header -->
+      <header class="min-h-[72px] bg-surface border-b border-border px-page-margin flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <button id="sidebar-toggle" type="button" aria-label="Toggle navigation" class="inline-flex items-center justify-center w-10 h-10 rounded hover:bg-surface-subtle text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Genres, Categories &amp; Listing Templates</h1>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <button id="sync-all-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface focus-visible:ring-offset-2 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sync</span>
+            <span data-design-text-token="button-md">Publish to Website &amp; Portals</span>
+          </button>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface hover:bg-surface-subtle text-on-surface border border-border transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-danger ring-2 ring-surface" aria-hidden="true"></span>
+          </button>
+
+          <div class="hidden sm:block h-7 w-px bg-border" aria-hidden="true"></div>
+
+          <a href="../auth-role/AuthRoleSelect.html" class="flex items-center gap-3 py-1 px-1.5 rounded hover:bg-surface-subtle transition-colors duration-state-change text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+            <span class="w-9 h-9 rounded-full bg-sidebar-bg text-adpinz-yellow inline-flex items-center justify-center font-label text-label-sm shrink-0">SA</span>
+            <span class="hidden md:flex flex-col">
+              <span class="font-title text-title-md text-on-surface leading-tight" data-design-text-token="title-md">Vikram Deshmukh</span>
+              <span class="font-body text-body-sm text-on-surface-muted leading-tight" data-design-text-token="body-sm">Super Admin</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted hidden md:inline-block" aria-hidden="true">keyboard_arrow_down</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin space-y-gutter-lg max-w-[1600px] w-full mx-auto">
+
+        <!-- KPI Summary Strip -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch" aria-label="Catalog Governance Metrics">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded bg-adpinz-yellow-soft border border-adpinz-yellow-tint text-on-warning-bg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">category</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Media Genres</span>
+              <span id="kpi-genres" class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">14</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded bg-info-bg text-on-info-bg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">workspaces</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Service Categories</span>
+              <span id="kpi-categories" class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">03</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded bg-success-bg text-on-success-bg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">layers</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Mapped Services</span>
+              <span id="kpi-services" class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">18</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded bg-purple-bg text-on-purple-bg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dynamic_form</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Listing Templates</span>
+              <span id="kpi-templates" class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">14</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Wiring Banner -->
+        <section class="bg-adpinz-yellow-soft border border-adpinz-yellow-tint rounded-md px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-on-warning-bg" aria-hidden="true">hub</span>
+            <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">
+              Changes published here sync directly to <a href="../services-list/ServicesList.html" class="font-semibold underline hover:text-on-adpinz-yellow">Website Explore Filters</a>, <a href="../home/AdpinzHome.html" class="font-semibold underline hover:text-on-adpinz-yellow">Website Category Nav</a>, and <a href="../hoardings-create/AddHoardingListing.html" class="font-semibold underline hover:text-on-adpinz-yellow">Provider Listing Creation</a>.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="../hoardings-create/AddHoardingListing.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-subtle whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+              Preview Provider Form
+            </a>
+            <a href="../services-list/ServicesList.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-subtle whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+              Preview Website Filters
+            </a>
+          </div>
+        </section>
+
+        <!-- 3-Tab Control Bar -->
+        <div class="bg-surface border border-border rounded-md p-2 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Catalog Management Views">
+            <button type="button" role="tab" aria-selected="true" data-tab="genres" class="catalog-tab inline-flex items-center gap-2 h-9 px-4 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">category</span>
+              <span>Media Genres (14)</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab="categories" class="catalog-tab inline-flex items-center gap-2 h-9 px-4 rounded bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">workspaces</span>
+              <span>Service Categories &amp; Services</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab="templates" class="catalog-tab inline-flex items-center gap-2 h-9 px-4 rounded bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dynamic_form</span>
+              <span>Service-Wise Listing Creation</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="add-genre-btn" type="button" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-on-surface whitespace-nowrap">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
+              Add Genre
+            </button>
+            <button id="add-service-btn" type="button" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-on-surface whitespace-nowrap">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add_circle_outline</span>
+              Add Service
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: Media Genres -->
+        <section id="panel-genres" class="bg-surface border border-border rounded-md shadow-sm overflow-hidden">
+          <div class="p-card-pad border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Marketplace Media Genres</h2>
+              <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Controls the 14 independent genre tabs on the website and listing type options in the Provider Portal.</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+              <input id="genre-search" type="text" placeholder="Filter genres..." class="w-full h-9 pl-9 pr-3 rounded border border-border bg-surface-subtle font-body text-body-sm text-on-surface">
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-subtle border-b border-border">
+                  <th class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase">Genre</th>
+                  <th class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase">Parent Category</th>
+                  <th class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase">Listings</th>
+                  <th class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase">Website Nav</th>
+                  <th class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase">Provider Creation</th>
+                  <th class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase text-right">Listing Template</th>
+                </tr>
+              </thead>
+              <tbody id="genres-tbody" class="divide-y divide-border-subtle font-body text-body-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 2: Service Categories & Services -->
+        <section id="panel-categories" hidden class="space-y-gutter-md">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md items-stretch" id="category-cards-grid">
+            <!-- Populated by JS: Indoor, Outdoor, Digital cards with services list -->
+          </div>
+        </section>
+
+        <!-- TAB 3: Service-Wise Listing Creation Form Builder -->
+        <section id="panel-templates" hidden class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+          <!-- Left: Select Genre / Service -->
+          <div class="lg:col-span-4 bg-surface border border-border rounded-md p-card-pad shadow-sm space-y-3">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Select Service Schema</h2>
+              <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">Choose a genre or service to configure its provider listing form &amp; website filters.</p>
+            </div>
+            <div id="template-selector-list" class="space-y-1.5 max-h-[560px] overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Right: Fields Matrix for Selected Service -->
+          <div class="lg:col-span-8 bg-surface border border-border rounded-md shadow-sm overflow-hidden">
+            <div class="p-card-pad border-b border-border flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="selected-template-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Outdoor — Hoardings &amp; Billboards</h2>
+                  <span id="selected-template-badge" class="px-2.5 py-0.5 rounded-full bg-adpinz-yellow-soft border border-adpinz-yellow-tint font-label text-label-sm text-on-warning-bg">5 Fields</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">Providers creating a listing under this service will fill these exact specification fields.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="add-field-btn" type="button" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-on-surface">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
+                  Add Field
+                </button>
+                <button id="save-template-btn" type="button" class="inline-flex items-center gap-1.5 h-9 px-4 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">save</span>
+                  Save Template
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-subtle border-b border-border">
+                    <th class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase">Field Label</th>
+                    <th class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase">Input Type</th>
+                    <th class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase">Sample Options</th>
+                    <th class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase">Required</th>
+                    <th class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase">Website Filter</th>
+                  </tr>
+                </thead>
+                <tbody id="template-fields-tbody" class="divide-y divide-border-subtle font-body text-body-sm">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Genre / Service / Field Modal -->
+  <div id="catalog-modal" hidden class="fixed inset-0 z-50 bg-sidebar-bg/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-surface border border-border rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-border-subtle">
+        <h3 id="modal-title" class="font-headline text-headline-md text-on-surface">Add Media Genre</h3>
+        <button id="modal-close" type="button" aria-label="Close modal" class="w-8 h-8 rounded hover:bg-surface-subtle inline-flex items-center justify-center text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div id="modal-body" class="space-y-3">
+        <!-- Dynamic modal fields -->
+      </div>
+      <div class="pt-3 border-t border-border-subtle flex items-center justify-end gap-2">
+        <button id="modal-cancel" type="button" class="h-9 px-4 rounded border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-on-surface">Cancel</button>
+        <button id="modal-submit" type="button" class="h-9 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="catalog-toast" hidden class="fixed bottom-5 right-5 z-50 bg-sidebar-bg text-surface px-4 py-3 rounded-lg shadow-lg border border-sidebar-border flex items-center gap-2.5">
+    <span class="material-symbols-outlined text-[18px] text-adpinz-yellow" aria-hidden="true">check_circle</span>
+    <span id="catalog-toast-msg" class="font-label text-label-md">Catalog synced to Website &amp; Provider Portal.</span>
+  </div>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('sidebar-toggle');
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (toggleBtn && sidebar) {
+        toggleBtn.addEventListener('click', function () {
+          if (window.innerWidth < 1024) {
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            sidebar.classList.toggle('-translate-x-full', !isClosed);
+            if (backdrop) backdrop.classList.toggle('hidden', !isClosed);
+          } else {
+            sidebar.classList.toggle('hidden');
+          }
+        });
+      }
+      if (backdrop && sidebar) {
+        backdrop.addEventListener('click', function () {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        });
+      }
+
+      const genres = [
+        { id: 'Outdoor', name: 'Outdoor', icon: 'signpost', category: 'Outdoor', listings: 42, webNav: true, provider: true },
+        { id: 'Indoor', name: 'Indoor', icon: 'storefront', category: 'Indoor', listings: 31, webNav: true, provider: true },
+        { id: 'Digital', name: 'Digital', icon: 'devices', category: 'Digital', listings: 38, webNav: true, provider: true },
+        { id: 'Airline/Airport', name: 'Airline/Airport', icon: 'flight', category: 'Indoor', listings: 14, webNav: true, provider: true },
+        { id: 'Cinema', name: 'Cinema', icon: 'movie', category: 'Indoor', listings: 19, webNav: true, provider: true },
+        { id: 'Influencer', name: 'Influencer', icon: 'record_voice_over', category: 'Digital', listings: 27, webNav: true, provider: true },
+        { id: 'CTV', name: 'CTV', icon: 'connected_tv', category: 'Digital', listings: 11, webNav: true, provider: true },
+        { id: 'Newspaper', name: 'Newspaper', icon: 'newspaper', category: 'Outdoor', listings: 16, webNav: true, provider: true },
+        { id: 'Hyperlocal', name: 'Hyperlocal', icon: 'apartment', category: 'Indoor', listings: 22, webNav: true, provider: true },
+        { id: 'BTL', name: 'BTL', icon: 'campaign', category: 'Outdoor', listings: 15, webNav: true, provider: true },
+        { id: 'Radio', name: 'Radio', icon: 'radio', category: 'Digital', listings: 12, webNav: true, provider: true },
+        { id: 'Sports', name: 'Sports', icon: 'sports_cricket', category: 'Outdoor', listings: 9, webNav: true, provider: true },
+        { id: 'Television', name: 'Television', icon: 'tv', category: 'Digital', listings: 13, webNav: true, provider: true },
+        { id: 'Impact Property', name: 'Impact Property', icon: 'subway', category: 'Outdoor', listings: 8, webNav: true, provider: true },
+        { id: 'Digital PR', name: 'Digital PR', icon: 'article', category: 'Digital', listings: 10, webNav: true, provider: true }
+      ];
+
+      const categories = [
+        {
+          name: 'Outdoor',
+          icon: 'featured_video',
+          badgeClass: 'bg-adpinz-yellow-soft text-on-warning-bg border-adpinz-yellow-tint',
+          services: [
+            { name: 'Hoardings & Billboards', unit: 'per month', fee: '8%', active: true },
+            { name: 'Unipoles', unit: 'per month', fee: '8%', active: true },
+            { name: 'Bus Shelters', unit: 'per month', fee: '10%', active: true },
+            { name: 'Transit Media', unit: 'per month', fee: '10%', active: true },
+            { name: 'LED Billboards (DOOH)', unit: 'per week', fee: '12%', active: true },
+            { name: 'Wall Branding', unit: 'per month', fee: '8%', active: true }
+          ]
+        },
+        {
+          name: 'Indoor',
+          icon: 'apartment',
+          badgeClass: 'bg-info-bg text-on-info-bg border-info-bg',
+          services: [
+            { name: 'Mall Advertising', unit: 'per month', fee: '10%', active: true },
+            { name: 'Cinema Advertising', unit: 'per week', fee: '10%', active: true },
+            { name: 'Retail Branding', unit: 'per month', fee: '10%', active: true },
+            { name: 'Lift Advertising', unit: 'per month', fee: '12%', active: true },
+            { name: 'Office Branding', unit: 'per month', fee: '10%', active: true },
+            { name: 'Airport Advertising', unit: 'per month', fee: '12%', active: true }
+          ]
+        },
+        {
+          name: 'Digital',
+          icon: 'laptop_mac',
+          badgeClass: 'bg-purple-bg text-on-purple-bg border-purple-bg',
+          services: [
+            { name: 'Social Media Ads', unit: 'per campaign', fee: '12%', active: true },
+            { name: 'Google Ads', unit: 'per campaign', fee: '12%', active: true },
+            { name: 'YouTube Advertising', unit: 'per campaign', fee: '12%', active: true },
+            { name: 'Influencer Marketing', unit: 'per deliverable', fee: '15%', active: true },
+            { name: 'OTT / CTV Advertising', unit: 'per week', fee: '12%', active: true },
+            { name: 'Website Banner Ads', unit: 'per month', fee: '10%', active: true }
+          ]
+        }
+      ];
+
+      const templates = {
+        'Outdoor': [
+          { label: 'Size (W x H)', type: 'Select', options: '60x20 ft, 40x20 ft, 30x10 ft', required: true, filter: true },
+          { label: 'Media Type', type: 'Select', options: 'Static, Digital (DOOH)', required: true, filter: true },
+          { label: 'Facing / Direction', type: 'Select', options: 'Towards Traffic, Both Sides', required: false, filter: false },
+          { label: 'Illumination', type: 'Select', options: 'Backlit, Frontlit, Non-lit', required: true, filter: true },
+          { label: 'Daily Impressions', type: 'Number', options: 'e.g. 65,000 / day', required: true, filter: false }
+        ],
+        'Indoor': [
+          { label: 'Venue Type', type: 'Select', options: 'Shopping Mall, Tech Park, Residential', required: true, filter: true },
+          { label: 'Screen / Kiosk Count', type: 'Number', options: 'e.g. 6 Screens', required: true, filter: false },
+          { label: 'Display Format', type: 'Select', options: 'Digital Standee, Atrium Banner, Lift LED', required: true, filter: true },
+          { label: 'Weekly Footfall', type: 'Number', options: 'e.g. 2.1L / wk', required: true, filter: true }
+        ],
+        'Airline/Airport': [
+          { label: 'Terminal & Zone', type: 'Select', options: 'Departure, Arrival, Baggage Claim, Lounge', required: true, filter: true },
+          { label: 'Display Format', type: 'Select', options: '4K Digital Wall, Backlit Lightbox, Aerobridge', required: true, filter: true },
+          { label: 'Passenger Profile', type: 'Select', options: 'Domestic, International, Business Flyers', required: false, filter: true },
+          { label: 'Monthly Flyers Reach', type: 'Number', options: 'e.g. 7.5L / wk', required: true, filter: false }
+        ],
+        'Cinema': [
+          { label: 'Multiplex Chain', type: 'Select', options: 'PVR INOX, Cinepolis, AMB Cinemas', required: true, filter: true },
+          { label: 'Screen Count', type: 'Number', options: 'e.g. 12 Screens', required: true, filter: false },
+          { label: 'Ad Format', type: 'Select', options: '20s AV Spot, Mute Slide, Seat Branding', required: true, filter: true },
+          { label: 'Movie Genre / Tier', type: 'Select', options: 'Blockbuster, IMAX, Gold Class', required: false, filter: true }
+        ],
+        'Influencer': [
+          { label: 'Platform', type: 'Select', options: 'Instagram Reels, YouTube, LinkedIn', required: true, filter: true },
+          { label: 'Creator Tier', type: 'Select', options: 'Nano, Micro (10K-100K), Macro', required: true, filter: true },
+          { label: 'Deliverables', type: 'Select', options: '1 Reel + 2 Stories, Dedicated Video', required: true, filter: false },
+          { label: 'Turnaround Days', type: 'Number', options: 'e.g. 5 Days', required: false, filter: true }
+        ],
+        'Digital': [
+          { label: 'Channel', type: 'Select', options: 'Meta + Instagram, Google Search, YouTube', required: true, filter: true },
+          { label: 'Campaign Objective', type: 'Select', options: 'Lead Gen, Brand Awareness, App Installs', required: true, filter: true },
+          { label: 'Targeting Geography', type: 'Text', options: 'Pan-India, Metro Cities, Pin Codes', required: true, filter: false }
+        ],
+        'CTV': [
+          { label: 'OTT Platform', type: 'Select', options: 'JioCinema, Disney+ Hotstar, SonyLIV', required: true, filter: true },
+          { label: 'Spot Duration', type: 'Select', options: 'Non-Skippable 15s, 20s Mid-roll', required: true, filter: true },
+          { label: 'Target Devices', type: 'Select', options: 'Smart TV, FireTV, Apple TV', required: false, filter: true }
+        ],
+        'Newspaper': [
+          { label: 'Publication', type: 'Select', options: 'Times of India, Eenadu, Hindu', required: true, filter: true },
+          { label: 'Edition / City', type: 'Text', options: 'Mumbai, Hyderabad, Delhi NCR', required: true, filter: true },
+          { label: 'Ad Position', type: 'Select', options: 'Front Page Jacket, Page 3, Classified', required: true, filter: true }
+        ],
+        'Hyperlocal': [
+          { label: 'Touchpoint', type: 'Select', options: 'Gated Society, RWA Notice Board, Gate Barrier', required: true, filter: true },
+          { label: 'Societies Covered', type: 'Number', options: 'e.g. 25 Societies', required: true, filter: false },
+          { label: 'Radius (km)', type: 'Number', options: 'e.g. 3 km', required: false, filter: true }
+        ],
+        'BTL': [
+          { label: 'Activation Type', type: 'Select', options: 'Mall Kiosk, Canter Van, Corporate Pop-up', required: true, filter: true },
+          { label: 'Stall Size', type: 'Select', options: '10x10 ft, 20x10 ft', required: true, filter: false },
+          { label: 'Promoters Included', type: 'Number', options: 'e.g. 2 Promoters', required: false, filter: true }
+        ],
+        'Radio': [
+          { label: 'Station', type: 'Select', options: 'Red FM, Radio Mirchi, Fever FM', required: true, filter: true },
+          { label: 'Timeband', type: 'Select', options: 'Morning Drive, Evening Drive, All Day', required: true, filter: true },
+          { label: 'Spot Duration', type: 'Select', options: '10s, 20s, RJ Mention', required: true, filter: false }
+        ],
+        'Sports': [
+          { label: 'Tournament / Property', type: 'Select', options: 'T20 League, ISL, Marathon', required: true, filter: true },
+          { label: 'Asset Type', type: 'Select', options: 'Perimeter LED, Jersey Patch, Broadcast Bug', required: true, filter: true }
+        ],
+        'Television': [
+          { label: 'Channel Genre', type: 'Select', options: 'National News, GEC, Regional', required: true, filter: true },
+          { label: 'Ad Format', type: 'Select', options: 'Aston Band, L-Band, 10s FCT', required: true, filter: true }
+        ],
+        'Impact Property': [
+          { label: 'Property Type', type: 'Select', options: 'Metro Station Naming, Airport Walkway, Landmark Wrap', required: true, filter: true },
+          { label: 'Minimum Tenure', type: 'Select', options: '3 Months, 6 Months, 12 Months', required: true, filter: true }
+        ],
+        'Digital PR': [
+          { label: 'Publication Tier', type: 'Select', options: 'Tier-1 Business, Tech Media, Startup Press', required: true, filter: true },
+          { label: 'Turnaround Time', type: 'Select', options: '48 Hours, 5 Business Days', required: true, filter: true }
+        ]
+      };
+
+      let activeTemplateKey = 'Outdoor';
+
+      function showToast(msg) {
+        const toast = document.getElementById('catalog-toast');
+        const msgEl = document.getElementById('catalog-toast-msg');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(function () { toast.hidden = true; }, 2800);
+      }
+
+      function persistConfig() {
+        try {
+          localStorage.setItem('adpinz_catalog_config_v1', JSON.stringify({
+            genres: genres,
+            categories: categories,
+            templates: templates,
+            updatedAt: new Date().toISOString()
+          }));
+        } catch (e) {}
+      }
+
+      function renderGenres(filterText) {
+        const tbody = document.getElementById('genres-tbody');
+        if (!tbody) return;
+        const q = (filterText || '').toLowerCase().trim();
+        const rows = genres.filter(function (g) {
+          return !q || g.name.toLowerCase().includes(q) || g.category.toLowerCase().includes(q);
+        });
+        tbody.innerHTML = rows.map(function (g, idx) {
+          return '<tr data-genre-idx="' + idx + '">' +
+            '<td class="py-3 px-4">' +
+              '<div class="flex items-center gap-2.5">' +
+                '<span class="w-8 h-8 rounded bg-adpinz-yellow-soft text-on-warning-bg inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">' + g.icon + '</span></span>' +
+                '<span class="font-title text-title-md text-on-surface">' + g.name + '</span>' +
+              '</div>' +
+            '</td>' +
+            '<td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-border font-label text-label-sm text-on-surface">' + g.category + '</span></td>' +
+            '<td class="py-3 px-4 tabular-nums font-medium text-on-surface">' + g.listings + '</td>' +
+            '<td class="py-3 px-4">' +
+              '<button type="button" data-toggle-web="' + g.id + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label text-label-sm ' + (g.webNav ? 'bg-success-bg text-on-success-bg' : 'bg-surface-subtle text-on-surface-muted border border-border') + '">' +
+                '<span class="material-symbols-outlined text-[14px]">' + (g.webNav ? 'visibility' : 'visibility_off') + '</span>' +
+                (g.webNav ? 'Visible' : 'Hidden') +
+              '</button>' +
+            '</td>' +
+            '<td class="py-3 px-4">' +
+              '<button type="button" data-toggle-provider="' + g.id + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label text-label-sm ' + (g.provider ? 'bg-info-bg text-on-info-bg' : 'bg-surface-subtle text-on-surface-muted border border-border') + '">' +
+                '<span class="material-symbols-outlined text-[14px]">' + (g.provider ? 'check_circle' : 'block') + '</span>' +
+                (g.provider ? 'Enabled' : 'Disabled') +
+              '</button>' +
+            '</td>' +
+            '<td class="py-3 px-4 text-right">' +
+              '<button type="button" data-open-template="' + g.id + '" class="inline-flex items-center gap-1 h-8 px-3 rounded border border-border bg-surface hover:bg-adpinz-yellow-soft font-label text-label-sm text-on-surface">' +
+                '<span class="material-symbols-outlined text-[15px]">dynamic_form</span> Configure Fields' +
+              '</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+        const kpi = document.getElementById('kpi-genres');
+        if (kpi) kpi.textContent = String(genres.length).padStart(2, '0');
+      }
+
+      function renderCategories() {
+        const grid = document.getElementById('category-cards-grid');
+        if (!grid) return;
+        let totalServices = 0;
+        grid.innerHTML = categories.map(function (cat, cIdx) {
+          totalServices += cat.services.length;
+          const items = cat.services.map(function (srv, sIdx) {
+            return '<li class="flex items-center justify-between py-2.5 border-b border-border-subtle last:border-b-0">' +
+              '<div>' +
+                '<p class="font-label text-label-md text-on-surface">' + srv.name + '</p>' +
+                '<p class="font-caption text-caption text-on-surface-muted">Billing: ' + srv.unit + ' · Fee: ' + srv.fee + '</p>' +
+              '</div>' +
+              '<button type="button" data-toggle-srv="' + cIdx + ':' + sIdx + '" class="px-2.5 py-0.5 rounded-full font-label text-label-sm ' + (srv.active ? 'bg-success-bg text-on-success-bg' : 'bg-surface-subtle text-on-surface-muted border border-border') + '">' +
+                (srv.active ? 'Active' : 'Paused') +
+              '</button>' +
+            '</li>';
+          }).join('');
+          return '<article class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex flex-col">' +
+            '<div class="flex items-center justify-between pb-3 border-b border-border-subtle">' +
+              '<div class="flex items-center gap-2.5">' +
+                '<span class="w-9 h-9 rounded border inline-flex items-center justify-center ' + cat.badgeClass + '"><span class="material-symbols-outlined text-[20px]">' + cat.icon + '</span></span>' +
+                '<div>' +
+                  '<h3 class="font-headline text-headline-md text-on-surface">' + cat.name + ' Advertising</h3>' +
+                  '<p class="font-caption text-caption text-on-surface-muted">' + cat.services.length + ' Mapped Services</p>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<ul class="flex-1 divide-y divide-border-subtle mt-2">' + items + '</ul>' +
+          '</article>';
+        }).join('');
+        const kpi = document.getElementById('kpi-services');
+        if (kpi) kpi.textContent = String(totalServices).padStart(2, '0');
+      }
+
+      function renderTemplates() {
+        const list = document.getElementById('template-selector-list');
+        const tbody = document.getElementById('template-fields-tbody');
+        const titleEl = document.getElementById('selected-template-title');
+        const badgeEl = document.getElementById('selected-template-badge');
+        if (!list || !tbody) return;
+
+        const keys = Object.keys(templates);
+        list.innerHTML = keys.map(function (key) {
+          const isActive = key === activeTemplateKey;
+          return '<button type="button" data-select-tpl="' + key + '" class="w-full flex items-center justify-between px-3 py-2.5 rounded border text-left transition-colors ' + (isActive ? 'bg-adpinz-yellow-soft border-adpinz-yellow text-on-surface font-semibold' : 'bg-surface border-border text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle') + '">' +
+            '<span class="font-label text-label-md">' + key + '</span>' +
+            '<span class="px-2 py-0.5 rounded-full bg-surface border border-border font-caption text-caption tabular-nums text-on-surface">' + templates[key].length + '</span>' +
+          '</button>';
+        }).join('');
+
+        const fields = templates[activeTemplateKey] || [];
+        if (titleEl) titleEl.textContent = activeTemplateKey + ' — Listing Creation Schema';
+        if (badgeEl) badgeEl.textContent = fields.length + ' Fields';
+
+        tbody.innerHTML = fields.map(function (f, idx) {
+          return '<tr>' +
+            '<td class="py-3 px-4 font-label text-label-md text-on-surface">' + f.label + '</td>' +
+            '<td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-surface-subtle border border-border font-caption text-caption text-on-surface">' + f.type + '</span></td>' +
+            '<td class="py-3 px-4 font-body text-body-sm text-on-surface-muted">' + f.options + '</td>' +
+            '<td class="py-3 px-4">' +
+              '<button type="button" data-toggle-req="' + idx + '" class="px-2.5 py-0.5 rounded-full font-label text-label-sm ' + (f.required ? 'bg-adpinz-yellow-tint text-on-warning-bg' : 'bg-surface-subtle text-on-surface-muted border border-border') + '">' +
+                (f.required ? 'Required' : 'Optional') +
+              '</button>' +
+            '</td>' +
+            '<td class="py-3 px-4">' +
+              '<button type="button" data-toggle-flt="' + idx + '" class="px-2.5 py-0.5 rounded-full font-label text-label-sm ' + (f.filter ? 'bg-success-bg text-on-success-bg' : 'bg-surface-subtle text-on-surface-muted border border-border') + '">' +
+                (f.filter ? 'In Left Filter' : 'Form Only') +
+              '</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      // Tab Switching
+      function switchTab(tabName) {
+        document.querySelectorAll('.catalog-tab').forEach(function (btn) {
+          const active = btn.getAttribute('data-tab') === tabName;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = 'catalog-tab inline-flex items-center gap-2 h-9 px-4 rounded font-label text-label-md transition-colors ' +
+            (active ? 'bg-adpinz-yellow text-on-adpinz-yellow' : 'bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle');
+        });
+        document.getElementById('panel-genres').hidden = tabName !== 'genres';
+        document.getElementById('panel-categories').hidden = tabName !== 'categories';
+        document.getElementById('panel-templates').hidden = tabName !== 'templates';
+      }
+
+      document.querySelectorAll('.catalog-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      // Genre Table Actions
+      document.getElementById('genres-tbody').addEventListener('click', function (e) {
+        const webBtn = e.target.closest('[data-toggle-web]');
+        const provBtn = e.target.closest('[data-toggle-provider]');
+        const tplBtn = e.target.closest('[data-open-template]');
+        if (webBtn) {
+          const g = genres.find(function (x) { return x.id === webBtn.getAttribute('data-toggle-web'); });
+          if (g) { g.webNav = !g.webNav; renderGenres(document.getElementById('genre-search').value); persistConfig(); showToast(g.name + ' website visibility updated.'); }
+        } else if (provBtn) {
+          const g = genres.find(function (x) { return x.id === provBtn.getAttribute('data-toggle-provider'); });
+          if (g) { g.provider = !g.provider; renderGenres(document.getElementById('genre-search').value); persistConfig(); showToast(g.name + ' provider listing creation updated.'); }
+        } else if (tplBtn) {
+          const id = tplBtn.getAttribute('data-open-template');
+          if (!templates[id]) templates[id] = [{ label: 'Format', type: 'Select', options: 'Standard, Premium', required: true, filter: true }];
+          activeTemplateKey = id;
+          renderTemplates();
+          switchTab('templates');
+        }
+      });
+
+      document.getElementById('genre-search').addEventListener('input', function (e) {
+        renderGenres(e.target.value);
+      });
+
+      document.getElementById('category-cards-grid').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-toggle-srv]');
+        if (!btn) return;
+        const parts = btn.getAttribute('data-toggle-srv').split(':');
+        const srv = categories[Number(parts[0])].services[Number(parts[1])];
+        if (srv) {
+          srv.active = !srv.active;
+          renderCategories();
+          persistConfig();
+          showToast(srv.name + ' is now ' + (srv.active ? 'Active' : 'Paused') + '.');
+        }
+      });
+
+      document.getElementById('template-selector-list').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-select-tpl]');
+        if (!btn) return;
+        activeTemplateKey = btn.getAttribute('data-select-tpl');
+        renderTemplates();
+      });
+
+      document.getElementById('template-fields-tbody').addEventListener('click', function (e) {
+        const reqBtn = e.target.closest('[data-toggle-req]');
+        const fltBtn = e.target.closest('[data-toggle-flt]');
+        if (reqBtn) {
+          const f = templates[activeTemplateKey][Number(reqBtn.getAttribute('data-toggle-req'))];
+          if (f) { f.required = !f.required; renderTemplates(); persistConfig(); }
+        } else if (fltBtn) {
+          const f = templates[activeTemplateKey][Number(fltBtn.getAttribute('data-toggle-flt'))];
+          if (f) { f.filter = !f.filter; renderTemplates(); persistConfig(); }
+        }
+      });
+
+      // Modal Helpers
+      const modal = document.getElementById('catalog-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+      let modalMode = 'genre';
+
+      function openModal(mode) {
+        modalMode = mode;
+        if (mode === 'genre') {
+          modalTitle.textContent = 'Add Media Genre';
+          modalBody.innerHTML =
+            '<div><label class="block font-label text-label-md text-on-surface mb-1">Genre Name</label><input id="m-name" type="text" placeholder="e.g. EV Charging Media" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm" /></div>' +
+            '<div><label class="block font-label text-label-md text-on-surface mb-1">Parent Service Category</label><select id="m-cat" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm"><option>Outdoor</option><option>Indoor</option><option>Digital</option></select></div>';
+        } else if (mode === 'service') {
+          modalTitle.textContent = 'Add Service Under Category';
+          modalBody.innerHTML =
+            '<div><label class="block font-label text-label-md text-on-surface mb-1">Service Category</label><select id="m-cat-idx" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm"><option value="0">Outdoor</option><option value="1">Indoor</option><option value="2">Digital</option></select></div>' +
+            '<div><label class="block font-label text-label-md text-on-surface mb-1">Service Name</label><input id="m-srv-name" type="text" placeholder="e.g. Drone Light Shows" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm" /></div>' +
+            '<div><label class="block font-label text-label-md text-on-surface mb-1">Billing Unit</label><input id="m-srv-unit" type="text" value="per campaign" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm" /></div>';
+        } else {
+          modalTitle.textContent = 'Add Field to ' + activeTemplateKey;
+          modalBody.innerHTML =
+            '<div><label class="block font-label text-label-md text-on-surface mb-1">Field Label</label><input id="m-fld-label" type="text" placeholder="e.g. Minimum Booking Days" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm" /></div>' +
+            '<div><label class="block font-label text-label-md text-on-surface mb-1">Input Type</label><select id="m-fld-type" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm"><option>Select</option><option>Text</option><option>Number</option></select></div>' +
+            '<div><label class="block font-label text-label-md text-on-surface mb-1">Options / Placeholder</label><input id="m-fld-opts" type="text" placeholder="e.g. 7 Days, 15 Days, 30 Days" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm" /></div>';
+        }
+        modal.hidden = false;
+      }
+
+      document.getElementById('add-genre-btn').addEventListener('click', function () { openModal('genre'); });
+      document.getElementById('add-service-btn').addEventListener('click', function () { openModal('service'); });
+      document.getElementById('add-field-btn').addEventListener('click', function () { openModal('field'); });
+      document.getElementById('modal-close').addEventListener('click', function () { modal.hidden = true; });
+      document.getElementById('modal-cancel').addEventListener('click', function () { modal.hidden = true; });
+
+      document.getElementById('modal-submit').addEventListener('click', function () {
+        if (modalMode === 'genre') {
+          const name = (document.getElementById('m-name').value || '').trim();
+          const cat = document.getElementById('m-cat').value;
+          if (!name) return;
+          genres.push({ id: name, name: name, icon: 'category', category: cat, listings: 0, webNav: true, provider: true });
+          templates[name] = [{ label: 'Format', type: 'Select', options: 'Standard, Premium', required: true, filter: true }];
+          renderGenres('');
+          renderTemplates();
+          switchTab('genres');
+          showToast('Genre "' + name + '" added & wired to website filters.');
+        } else if (modalMode === 'service') {
+          const cIdx = Number(document.getElementById('m-cat-idx').value);
+          const name = (document.getElementById('m-srv-name').value || '').trim();
+          const unit = (document.getElementById('m-srv-unit').value || 'per month').trim();
+          if (!name) return;
+          categories[cIdx].services.push({ name: name, unit: unit, fee: '10%', active: true });
+          renderCategories();
+          switchTab('categories');
+          showToast('Service "' + name + '" added under ' + categories[cIdx].name + '.');
+        } else {
+          const label = (document.getElementById('m-fld-label').value || '').trim();
+          const type = document.getElementById('m-fld-type').value;
+          const opts = (document.getElementById('m-fld-opts').value || 'Standard').trim();
+          if (!label) return;
+          templates[activeTemplateKey].push({ label: label, type: type, options: opts, required: true, filter: true });
+          renderTemplates();
+          showToast('Field "' + label + '" added to ' + activeTemplateKey + ' template.');
+        }
+        persistConfig();
+        modal.hidden = true;
+      });
+
+      document.getElementById('save-template-btn').addEventListener('click', function () {
+        persistConfig();
+        showToast(activeTemplateKey + ' listing template saved & synced.');
+      });
+      document.getElementById('sync-all-btn').addEventListener('click', function () {
+        persistConfig();
+        showToast('All genres, service categories & listing templates published to Website and Provider Portal.');
+      });
+
+      renderGenres('');
+      renderCategories();
+      renderTemplates();
+      persistConfig();
+    })();
+  </script>
+
+
+</body></html>

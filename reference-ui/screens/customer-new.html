@@ -1,0 +1,506 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adpinz — Add Customer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1bb953a040dd4db===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'adpinz-yellow': '#FFC400',
+        'adpinz-yellow-hover': '#F2B900',
+        'adpinz-yellow-soft': '#FFF9E2',
+        'adpinz-yellow-tint': '#FEF3C7',
+        'on-adpinz-yellow': '#171717',
+        'sidebar-bg': '#111317',
+        'sidebar-surface': '#1B1E24',
+        'sidebar-text': '#E5E7EB',
+        'sidebar-muted': '#9CA3AF',
+        'sidebar-border': '#262A33',
+        'canvas-bg': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F9FAFB',
+        'on-surface': '#171717',
+        'on-surface-muted': '#667085',
+        'border': '#E5E7EB',
+        'border-subtle': '#F2F4F7',
+        'success': '#12883E',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#166534',
+        'info': '#3473DB',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E40AF',
+        'purple': '#8B5CF6',
+        'purple-bg': '#EDE9FE',
+        'on-purple-bg': '#5B21B6',
+        'warning-bg': '#FEF3C7',
+        'on-warning-bg': '#92400E',
+        'danger': '#DC2626',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'button-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'caption': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style id="adpinz-craft">
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: #FFC400 !important;
+      box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.22) !important;
+      outline: none !important;
+    }
+    button:active, a[class*="bg-adpinz-yellow"]:active {
+      transform: translateY(0.5px);
+    }
+    table thead th {
+      letter-spacing: 0.04em;
+    }
+    table tbody tr {
+      transition: background-color 120ms ease-out;
+    }
+    table tbody tr:hover {
+      background-color: rgba(255, 249, 226, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-sidebar-bg/50 z-30 lg:hidden hidden" aria-hidden="true"></div>
+
+    <!-- Left Sidebar (Shared App Shell) -->
+    <aside id="app-sidebar" class="fixed lg:sticky inset-y-0 left-0 z-40 w-[248px] shrink-0 bg-sidebar-bg text-sidebar-text h-screen flex flex-col border-r border-sidebar-border transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 lg:top-0 max-h-screen overflow-hidden" aria-label="Primary Sidebar">
+      <div class="px-5 pt-5 pb-4 border-b border-sidebar-border">
+        <a href="../dashboard/Dashboard.html" class="inline-flex items-center gap-1 group focus-visible:outline-none">
+          <span class="font-headline text-headline-lg text-adpinz-yellow tracking-tight">adpinz</span>
+          <span class="font-label text-caption text-adpinz-yellow" aria-hidden="true">®</span>
+        </a>
+        <p class="font-label text-label-sm text-sidebar-muted mt-1" data-design-text-token="label-sm">Service Provider Dashboard</p>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-2" aria-label="Main Navigation">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">home</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+
+        <div class="pt-3 pb-1 px-3">
+          <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Advertising Services</span>
+        </div>
+
+        <!-- Indoor Group -->
+        <div class="space-y-1">
+          <button type="button" data-nav-group="indoor" aria-expanded="false" class="w-full flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-adpinz-yellow" aria-hidden="true">apartment</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Indoor</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-sidebar-muted transition-transform duration-state-change" style="transform: rotate(-90deg);" data-chevron aria-hidden="true">expand_more</span>
+          </button>
+          <ul data-nav-list="indoor" hidden class="pl-8 pr-2 space-y-1">
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Mall Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Cinema Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Retail Branding</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Lift Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Office Branding</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Airport Advertising</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Outdoor Group -->
+        <div class="space-y-1">
+          <button type="button" data-nav-group="outdoor" aria-expanded="false" class="w-full flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-adpinz-yellow" aria-hidden="true">featured_video</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Outdoor</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-sidebar-muted transition-transform duration-state-change" style="transform: rotate(-90deg);" data-chevron aria-hidden="true">expand_more</span>
+          </button>
+          <ul data-nav-list="outdoor" hidden class="pl-8 pr-2 space-y-1">
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Hoardings &amp; Billboards</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Unipoles</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Bus Shelters</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Transit Media</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">LED Billboards (DOOH)</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Wall Branding</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Digital Group -->
+        <div class="space-y-1">
+          <button type="button" data-nav-group="digital" aria-expanded="false" class="w-full flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-adpinz-yellow" aria-hidden="true">laptop_mac</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Digital</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-sidebar-muted transition-transform duration-state-change" style="transform: rotate(-90deg);" data-chevron aria-hidden="true">expand_more</span>
+          </button>
+          <ul data-nav-list="digital" hidden class="pl-8 pr-2 space-y-1">
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Social Media Ads</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Google Ads</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">YouTube Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Influencer Marketing</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">OTT Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Website Banner Ads</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Secondary Operations Navigation -->
+        <div class="pt-3 mt-3 border-t border-sidebar-border space-y-1.5">
+          <div class="px-3 pb-1">
+            <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Operations &amp; Channels</span>
+          </div>
+          <a href="../hoardings/HoardingsList.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">layers</span>
+            <span data-design-text-token="label-lg">My Inventory</span>
+          </a>
+          <a href="../calendar/AvailabilityCalendar.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">date_range</span>
+            <span data-design-text-token="label-lg">Availability Calendar</span>
+          </a>
+          <a href="../bookings/Bookings.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">event_available</span>
+            <span data-design-text-token="label-lg">Bookings</span>
+          </a>
+          <a href="../partners/PartnersAccess.html" class="flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">handshake</span>
+              <span data-design-text-token="label-lg">Partners &amp; Access</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-sidebar-surface text-sidebar-text font-label text-label-sm tabular-nums" data-design-text-token="label-sm">08</span>
+          </a>
+          <a href="../enquiries-quotations/EnquiriesQuotations.html" class="flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">mail</span>
+              <span data-design-text-token="label-lg">Enquiries</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-sm tabular-nums" data-design-text-token="label-sm">12</span>
+          </a>
+          <a href="../enquiries-quotations/EnquiriesQuotations.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Quotations</span>
+          </a>
+          <a href="../customers/Customers.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-lg">Customers</span>
+          </a>
+          <a href="../campaigns/CampaignsProof.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">campaign</span>
+            <span data-design-text-token="label-lg">Campaigns &amp; Proof</span>
+          </a>
+          <a href="../payments/PaymentsInvoices.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg">Payments &amp; Invoices</span>
+          </a>
+          <a href="../reports/ReportsAnalytics.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg">Reports &amp; Analytics</span>
+          </a>
+          <a href="../integrations/Integrations.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">sync</span>
+            <span data-design-text-token="label-lg">Integrations</span>
+          </a>
+          <a href="../business-profile/BusinessProfile.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">business</span>
+            <span data-design-text-token="label-lg">Business Profile</span>
+          </a>
+          <a href="../master-data/MasterData.html" class="flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg">Master Data</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-sidebar-surface text-sidebar-text font-label text-label-sm tabular-nums" data-design-text-token="label-sm">16</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header (Shared Shell) -->
+      <header class="min-h-[72px] bg-surface border-b border-border px-page-margin flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="sidebar-toggle" type="button" aria-label="Toggle navigation" class="inline-flex items-center justify-center w-10 h-10 rounded hover:bg-surface-subtle text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-2 min-w-0 flex-wrap">
+            <a href="../customers/Customers.html" class="font-body text-headline-md text-on-surface-muted hover:text-on-surface whitespace-nowrap transition-colors duration-state-change" data-design-text-token="headline-md">Customers</a>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+            <h1 class="font-headline text-headline-lg text-on-surface whitespace-nowrap" data-design-text-token="headline-lg">Add Customer</h1>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <a href="../hoardings-create/AddHoardingListing.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface focus-visible:ring-offset-2 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="button-md">Add New Service</span>
+          </a>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface hover:bg-surface-subtle text-on-surface border border-border transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-danger ring-2 ring-surface" aria-hidden="true"></span>
+          </button>
+
+          <div class="hidden sm:block h-7 w-px bg-border" aria-hidden="true"></div>
+
+          <button type="button" class="flex items-center gap-3 py-1 px-1.5 rounded hover:bg-surface-subtle transition-colors duration-state-change text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+            <span class="w-9 h-9 rounded-full bg-sidebar-bg text-adpinz-yellow inline-flex items-center justify-center font-label text-label-sm shrink-0">AP</span>
+            <span class="hidden md:flex flex-col">
+              <span class="font-title text-title-md text-on-surface leading-tight" data-design-text-token="title-md">ABC Media Solutions</span>
+              <span class="font-body text-body-sm text-on-surface-muted leading-tight" data-design-text-token="body-sm">Service Provider</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted hidden md:inline-block" aria-hidden="true">keyboard_arrow_down</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin space-y-gutter-lg max-w-[1600px] w-full mx-auto">
+
+        <!-- Focused Header Bar (Title + Actions Only) -->
+        <section class="rounded-xl border border-border bg-gradient-to-r from-adpinz-yellow-soft via-adpinz-yellow-soft to-surface px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm" aria-label="Add Customer Header">
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Add Direct Customer</h2>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-label-sm" data-design-text-token="label-sm">
+              <span>GST Billing Profile</span>
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <a href="../customers/Customers.html" class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded bg-surface hover:bg-surface-subtle text-on-surface border border-border font-button text-button-md transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="button-md">Back to Customers</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Dedicated Add Customer Form -->
+        <form id="add-customer-form" class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start" onsubmit="return false;">
+
+          <!-- Left 7 Cols: Brand & GST Details -->
+          <section class="xl:col-span-7 bg-surface border border-border rounded-md p-6 shadow-sm space-y-5">
+            <div class="flex items-center gap-2.5 pb-3 border-b border-border-subtle">
+              <span class="w-8 h-8 rounded bg-adpinz-yellow-soft text-on-warning-bg inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
+              </span>
+              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Client Organization &amp; Tax Details</h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2 space-y-1.5">
+                <label for="c-name" class="block font-label text-label-md text-on-surface" data-design-text-token="label-md">Brand / Company Name <span class="text-danger">*</span></label>
+                <input id="c-name" type="text" placeholder="e.g., Tanishq Jewellery" class="w-full h-10 px-3 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="c-gst" class="block font-label text-label-md text-on-surface" data-design-text-token="label-md">GSTIN</label>
+                <input id="c-gst" type="text" placeholder="36AAACT1234A1Z5" class="w-full h-10 px-3 rounded border-border bg-surface font-body text-body-md text-on-surface tabular-nums focus:border-on-surface focus:ring-0">
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="c-pan" class="block font-label text-label-md text-on-surface" data-design-text-token="label-md">PAN Number</label>
+                <input id="c-pan" type="text" placeholder="AAACT1234A" class="w-full h-10 px-3 rounded border-border bg-surface font-body text-body-md text-on-surface tabular-nums focus:border-on-surface focus:ring-0">
+              </div>
+
+              <div class="sm:col-span-2 space-y-1.5">
+                <label for="c-address" class="block font-label text-label-md text-on-surface" data-design-text-token="label-md">Registered Billing Address</label>
+                <textarea id="c-address" rows="3" placeholder="Street, Area, City, State, PIN Code" class="w-full px-3 py-2 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right 5 Cols: Primary Contact & Billing Terms -->
+          <section class="xl:col-span-5 bg-surface border border-border rounded-md p-6 shadow-sm space-y-5">
+            <div class="flex items-center gap-2.5 pb-3 border-b border-border-subtle">
+              <span class="w-8 h-8 rounded bg-info-bg text-on-info-bg inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+              </span>
+              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Primary Contact &amp; Terms</h3>
+            </div>
+
+            <div class="space-y-4">
+              <div class="space-y-1.5">
+                <label for="c-contact" class="block font-label text-label-md text-on-surface" data-design-text-token="label-md">Contact Person <span class="text-danger">*</span></label>
+                <input id="c-contact" type="text" placeholder="Full Name" class="w-full h-10 px-3 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="c-phone" class="block font-label text-label-md text-on-surface" data-design-text-token="label-md">Phone Number <span class="text-danger">*</span></label>
+                <input id="c-phone" type="tel" placeholder="+91 98490 00000" class="w-full h-10 px-3 rounded border-border bg-surface font-body text-body-md text-on-surface tabular-nums focus:border-on-surface focus:ring-0">
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="c-email" class="block font-label text-label-md text-on-surface" data-design-text-token="label-md">Billing Email</label>
+                <input id="c-email" type="email" placeholder="accounts@brand.in" class="w-full h-10 px-3 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="c-terms" class="block font-label text-label-md text-on-surface" data-design-text-token="label-md">Payment Terms</label>
+                <select id="c-terms" class="w-full h-10 px-3 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+                  <option selected>100% Advance Before Mounting</option>
+                  <option>50% Advance · 50% on Proof</option>
+                  <option>Net 15 Days</option>
+                  <option>Net 30 Days</option>
+                </select>
+              </div>
+
+              <div class="pt-3 border-t border-border-subtle flex items-center justify-end gap-3">
+                <a href="../customers/Customers.html" class="inline-flex items-center justify-center h-10 px-4 rounded bg-surface hover:bg-surface-subtle text-on-surface border border-border font-button text-button-md transition-colors duration-state-change">
+                  <span data-design-text-token="button-md">Cancel</span>
+                </a>
+                <button id="btn-save-cust" type="submit" class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+                  <span data-design-text-token="button-md">Save Customer Profile</span>
+                </button>
+              </div>
+
+              <p id="cust-saved-msg" hidden class="font-body text-body-sm text-on-success-bg bg-success-bg px-3 py-2 rounded" data-design-text-token="body-sm">Customer profile saved to directory.</p>
+            </div>
+          </section>
+
+        </form>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('sidebar-toggle');
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+
+      function setMobileSidebar(open) {
+        if (!sidebar || !backdrop) return;
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          if (window.innerWidth < 1024) {
+            setMobileSidebar(sidebar.classList.contains('-translate-x-full'));
+          } else {
+            sidebar.classList.toggle('hidden');
+          }
+        });
+      }
+      if (backdrop) {
+        backdrop.addEventListener('click', function () { setMobileSidebar(false); });
+      }
+
+      document.querySelectorAll('[data-nav-group]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const group = btn.getAttribute('data-nav-group');
+          const list = document.querySelector('[data-nav-list="' + group + '"]');
+          const chevron = btn.querySelector('[data-chevron]');
+          if (!list) return;
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          list.hidden = expanded;
+          if (chevron) chevron.style.transform = expanded ? 'rotate(-90deg)' : 'rotate(0deg)';
+        });
+      });
+
+      const form = document.getElementById('add-customer-form');
+      const msg = document.getElementById('cust-saved-msg');
+      if (form && msg) {
+        form.addEventListener('submit', function () {
+          msg.hidden = false;
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

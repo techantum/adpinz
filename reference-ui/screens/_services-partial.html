@@ -1,0 +1,974 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adpinz — Explore our services &amp; Book Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1bb953a040dd4db===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'adpinz-yellow': '#FFC400',
+        'adpinz-yellow-hover': '#F2B900',
+        'adpinz-yellow-soft': '#FFF9E2',
+        'adpinz-yellow-tint': '#FEF3C7',
+        'on-adpinz-yellow': '#171717',
+        'sidebar-bg': '#111317',
+        'sidebar-surface': '#1B1E24',
+        'sidebar-text': '#E5E7EB',
+        'sidebar-muted': '#9CA3AF',
+        'sidebar-border': '#262A33',
+        'canvas-bg': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F9FAFB',
+        'on-surface': '#171717',
+        'on-surface-muted': '#667085',
+        'border': '#E5E7EB',
+        'border-subtle': '#F2F4F7',
+        'success': '#12883E',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#166534',
+        'info': '#3473DB',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E40AF',
+        'purple': '#8B5CF6',
+        'purple-bg': '#EDE9FE',
+        'on-purple-bg': '#5B21B6',
+        'warning-bg': '#FEF3C7',
+        'on-warning-bg': '#92400E',
+        'danger': '#DC2626',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'button-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'caption': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style id="adpinz-craft">
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: #FFC400 !important;
+      box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.22) !important;
+      outline: none !important;
+    }
+    button:active, a[class*="bg-adpinz-yellow"]:active {
+      transform: translateY(0.5px);
+    }
+    table thead th {
+      letter-spacing: 0.04em;
+    }
+    table tbody tr {
+      transition: background-color 120ms ease-out;
+    }
+    table tbody tr:hover {
+      background-color: rgba(255, 249, 226, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-surface border-b border-border">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+      <a href="../home/AdpinzHome.html" class="flex items-center gap-2 shrink-0">
+        <span class="w-8 h-8 rounded bg-adpinz-yellow flex items-center justify-center text-on-adpinz-yellow">
+          <span class="material-symbols-outlined text-[20px]">campaign</span>
+        </span>
+        <span class="font-display text-headline-md text-on-surface tracking-tight">adpinz<sup class="text-caption text-on-surface-muted ml-0.5 font-bold">®</sup></span>
+      </a>
+
+      <form action="ServicesList.html" method="get" class="hidden md:flex flex-1 max-w-[460px] relative">
+        <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
+        <input id="cms-hdr-search" type="text" name="q" placeholder="Search &#34;Necklace Road Hoarding&#34; or &#34;Inorbit Mall&#34;" class="w-full h-10 pl-10 pr-4 rounded-full border border-border bg-surface-subtle font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+      </form>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="../hoardings-create/AddHoardingListing.html" class="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded border border-border bg-surface hover:bg-surface-subtle font-button text-button-md text-on-surface transition-colors duration-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-muted">add_business</span>
+          <span id="cms-hdr-inventory">List Your Inventory</span>
+        </a>
+        <a href="../advertiser-dashboard/AdvertiserDashboard.html" class="hidden md:inline-flex items-center gap-1.5 h-10 px-3 rounded border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-on-surface transition-colors duration-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-muted">campaign</span>
+          <span id="cms-hdr-campaigns">My Campaigns</span>
+        </a>
+        <a href="../campaign-cart/CampaignCart.html" class="relative inline-flex items-center gap-1.5 h-10 px-3.5 rounded border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-on-surface transition-colors duration-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[19px]">shopping_bag</span>
+          <span id="cms-hdr-bag" class="hidden sm:inline">Your Bag</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-caption tabular-nums">1</span>
+        </a>
+        <a href="../login/Login.html" class="inline-flex items-center gap-1.5 h-10 px-4 sm:px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors duration-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px]">login</span>
+          <span id="cms-hdr-login">Login</span>
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" class="lg:hidden w-10 h-10 rounded border border-border bg-surface hover:bg-surface-subtle flex items-center justify-center text-on-surface">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" hidden class="lg:hidden border-t border-border bg-surface px-4 py-4 space-y-2">
+      <a href="../home/AdpinzHome.html" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface hover:bg-surface-subtle">Home</a>
+      <a href="ServicesList.html" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface bg-adpinz-yellow-soft">Explore our services</a>
+      <a href="ServicesList.html?category=indoor" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface-muted hover:bg-surface-subtle">Indoor Advertising</a>
+      <a href="ServicesList.html?category=outdoor" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface-muted hover:bg-surface-subtle">Outdoor Advertising</a>
+      <a href="ServicesList.html?category=digital" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface-muted hover:bg-surface-subtle">Digital Advertising</a>
+      <a href="../hoardings-create/AddHoardingListing.html" class="block px-3 py-2 rounded font-label text-label-lg text-on-surface hover:bg-surface-subtle">List Your Inventory</a>
+      <a href="../login/Login.html" class="block px-3 py-2 rounded font-label text-label-lg text-on-adpinz-yellow bg-adpinz-yellow">Login</a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Focused Header & Campaign Goal Selector -->
+    <div class="bg-surface border border-border rounded-xl p-6 shadow-sm space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-label-sm text-on-surface-muted">
+            <a href="../home/AdpinzHome.html" class="hover:text-on-surface">Home</a>
+            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+            <span class="text-on-surface">Explore our services</span>
+          </nav>
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 id="cms-page-title" class="font-display text-display-md text-on-surface" data-design-text-token="display-md">Explore our services</h1>
+            <span id="results-count-pill" class="px-3 py-1 rounded-full bg-adpinz-yellow-soft border border-adpinz-yellow/50 font-label text-label-sm text-on-adpinz-yellow tabular-nums">12 Verified Options</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <label for="sort-select" class="font-label text-label-md text-on-surface-muted whitespace-nowrap">Sort by</label>
+          <select id="sort-select" class="h-10 px-3 rounded-lg border border-border bg-surface-subtle font-body text-body-sm text-on-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+            <option value="recommended">Recommended</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="reach-desc">Highest Impressions</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Interactive Service Type & 14-Genre Switcher -->
+      <div class="pt-4 border-t border-border-subtle space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="material-symbols-outlined text-[18px] text-adpinz-yellow" style="font-variation-settings: &#39;FILL&#39; 1;">category</span>
+            <span class="font-label text-label-md text-on-surface">Browse by Service Type &amp; Genre (Independent Filters):</span>
+          </div>
+          <span id="active-genre-note" class="font-caption text-caption text-on-surface-muted">Showing all genres · Select a genre for tailored filters</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2" id="genre-pills">
+          <button type="button" data-genre="all" class="genre-pill px-3 py-1.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-sm transition-colors">All Media</button>
+          <button type="button" data-genre="Outdoor" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Outdoor</button>
+          <button type="button" data-genre="Indoor" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Indoor</button>
+          <button type="button" data-genre="Digital" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Digital</button>
+          <button type="button" data-genre="Airline/Airport" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Airline/Airport</button>
+          <button type="button" data-genre="Cinema" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Cinema</button>
+          <button type="button" data-genre="Influencer" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Influencer</button>
+          <button type="button" data-genre="CTV" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">CTV</button>
+          <button type="button" data-genre="Newspaper" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Newspaper</button>
+          <button type="button" data-genre="Hyperlocal" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Hyperlocal</button>
+          <button type="button" data-genre="BTL" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">BTL</button>
+          <button type="button" data-genre="Radio" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Radio</button>
+          <button type="button" data-genre="Sports" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Sports</button>
+          <button type="button" data-genre="Television" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Television</button>
+          <button type="button" data-genre="Impact Property" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Impact Property</button>
+          <button type="button" data-genre="Digital PR" class="genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors">Digital PR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Content: Left Filters + Right Results -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Side Independent Filter Panel -->
+      <aside class="lg:col-span-3 bg-surface border border-border rounded-xl p-5 shadow-sm space-y-5">
+        <div class="flex items-center justify-between pb-3 border-b border-border-subtle">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[20px] text-on-surface">tune</span>
+            <div>
+              <h2 id="filter-panel-title" class="font-headline text-headline-md text-on-surface">Filters</h2>
+              <p id="filter-panel-sub" class="font-caption text-caption text-on-surface-muted">All Media Types</p>
+            </div>
+          </div>
+          <button id="clear-filters-btn" type="button" class="font-label text-label-sm text-info hover:underline">Reset</button>
+        </div>
+
+        <!-- Keyword Search -->
+        <div class="space-y-2">
+          <label for="filter-search" class="block font-label text-label-md text-on-surface">Search Keyword</label>
+          <div class="relative">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input id="filter-search" type="text" placeholder="Search city, title, format..." class="w-full h-10 pl-9 pr-3 rounded-lg border border-border bg-surface-subtle font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+          </div>
+        </div>
+
+        <!-- Independent Genre-Specific Filters (Rendered Dynamically per Service Type/Genre) -->
+        <div id="dynamic-genre-filters" class="space-y-5"></div>
+
+        <!-- City Filter -->
+        <div class="space-y-2 pt-3 border-t border-border-subtle">
+          <label for="filter-city" class="block font-label text-label-md text-on-surface">City / Market</label>
+          <select id="filter-city" class="w-full h-10 px-3 rounded-lg border border-border bg-surface-subtle font-body text-body-sm text-on-surface focus:bg-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+            <option value="all">All Markets</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Delhi NCR">Delhi NCR</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Pan-India">Pan-India</option>
+          </select>
+        </div>
+
+        <!-- Monthly Budget Filter -->
+        <div class="space-y-2.5">
+          <p class="font-label text-label-md text-on-surface">Campaign Budget</p>
+          <div class="space-y-2">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="filter-budget" value="all" checked class="text-adpinz-yellow focus:ring-adpinz-yellow border-border">
+              <span class="font-body text-body-sm text-on-surface">Any Budget</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="filter-budget" value="under-50k" class="text-adpinz-yellow focus:ring-adpinz-yellow border-border">
+              <span class="font-body text-body-sm text-on-surface">Under ₹50,000</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="filter-budget" value="50k-150k" class="text-adpinz-yellow focus:ring-adpinz-yellow border-border">
+              <span class="font-body text-body-sm text-on-surface">₹50,000 – ₹1,50,000</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="filter-budget" value="above-150k" class="text-adpinz-yellow focus:ring-adpinz-yellow border-border">
+              <span class="font-body text-body-sm text-on-surface">Above ₹1,50,000</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Availability Checkbox -->
+        <div class="pt-3 border-t border-border-subtle">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input id="filter-available" type="checkbox" class="rounded text-adpinz-yellow focus:ring-adpinz-yellow border-border">
+            <span class="font-label text-label-md text-on-surface">Available Immediately Only</span>
+          </label>
+        </div>
+      </aside>
+
+      <!-- Right Side Results Area -->
+      <div class="lg:col-span-9 space-y-5">
+        <!-- Reference-inspired Highlight Strip -->
+        <div class="bg-adpinz-yellow-soft border border-adpinz-yellow/60 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-16 h-12 rounded-lg overflow-hidden bg-surface border border-adpinz-yellow/40 shrink-0">
+              <img src="DATAURI" alt="Adpinz verified media planners" class="w-full h-full object-cover" data-stitch-original-src="2d060f67dfeb25f1===../../images/banner_media_planner.jpg">
+            </div>
+            <div>
+              <p class="font-title text-title-md text-on-surface">Verified Adpinz Inventory &amp; Transparent Rate Cards</p>
+              <p class="font-caption text-caption text-on-surface-muted mt-0.5">Compare real-time availability, monthly impressions, and book directly with zero middleman markup.</p>
+            </div>
+          </div>
+          <a href="../campaign-cart/CampaignCart.html" class="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-sidebar-bg text-surface hover:bg-sidebar-surface font-button text-label-md shrink-0 transition-colors">
+            <span>View Bag</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </a>
+        </div>
+
+        <!-- Active Filter Summary & Compare Bar -->
+        <div id="compare-bar" hidden class="bg-adpinz-yellow-soft border border-adpinz-yellow rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[20px] text-on-adpinz-yellow">compare_arrows</span>
+            <p class="font-title text-title-md text-on-adpinz-yellow">
+              <span id="compare-count">0</span> services selected to compare
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="clear-compare-btn" type="button" class="px-3 py-1.5 rounded border border-on-adpinz-yellow/25 bg-surface font-label text-label-sm text-on-surface">Clear</button>
+            <button id="open-compare-btn" type="button" class="px-4 py-1.5 rounded bg-sidebar-bg text-surface font-button text-label-md">Compare Side-by-Side</button>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-results" hidden class="bg-surface border border-border rounded-xl p-10 text-center space-y-3">
+          <span class="w-12 h-12 rounded-full bg-surface-subtle text-on-surface-muted inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]">search_off</span>
+          </span>
+          <h3 class="font-headline text-headline-md text-on-surface">No matching advertising spaces found</h3>
+          <p class="font-body text-body-sm text-on-surface-muted max-w-md mx-auto">Try clearing one of your active filters or switching to All Categories to explore available options.</p>
+          <button id="empty-reset-btn" type="button" class="inline-flex items-center gap-1.5 h-10 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow">
+            Reset Filters
+          </button>
+        </div>
+
+        <!-- Listings Grid -->
+        <div id="listings-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+          <!-- Cards rendered dynamically from catalog below -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Side-by-Side Comparison Modal -->
+  <div id="compare-modal" hidden class="fixed inset-0 z-50 bg-sidebar-bg/60 flex items-center justify-center p-4">
+    <div class="bg-surface border border-border rounded-xl max-w-4xl w-full p-6 shadow-xl space-y-5">
+      <div class="flex items-center justify-between border-b border-border-subtle pb-4">
+        <div>
+          <h2 class="font-headline text-headline-md text-on-surface">Compare Advertising Options</h2>
+          <p class="font-body text-body-sm text-on-surface-muted">Side-by-side breakdown to help you pick the best ROI.</p>
+        </div>
+        <button id="close-compare-btn" type="button" aria-label="Close comparison" class="w-9 h-9 rounded-lg border border-border hover:bg-surface-subtle flex items-center justify-center text-on-surface">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div id="compare-table-wrap" class="overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- Interactive Online Booking Modal -->
+  <div id="booking-modal" hidden class="fixed inset-0 z-50 bg-sidebar-bg/60 flex items-center justify-center p-4">
+    <div class="bg-surface border border-border rounded-xl max-w-2xl w-full p-6 shadow-xl space-y-5">
+      <div class="flex items-center justify-between border-b border-border-subtle pb-4">
+        <div>
+          <p class="font-label text-caption uppercase tracking-wider text-on-surface-muted">Instant Online Booking</p>
+          <h2 id="book-modal-title" class="font-headline text-headline-md text-on-surface">Book Advertising Space</h2>
+        </div>
+        <button id="close-booking-btn" type="button" aria-label="Close booking modal" class="w-9 h-9 rounded-lg border border-border hover:bg-surface-subtle flex items-center justify-center text-on-surface">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <!-- Booking Form View -->
+      <form id="online-booking-form" class="space-y-5">
+        <div class="bg-surface-subtle border border-border rounded-lg p-3.5 flex items-center gap-4">
+          <img id="book-img" src="DATAURI" alt class="w-20 h-16 rounded object-cover shrink-0 border border-border" data-stitch-original-src="ee8e067f0a34e193===../../images/hoarding_necklace_road.jpg">
+          <div class="min-w-0 flex-1">
+            <p id="book-service-name" class="font-title text-title-md text-on-surface"></p>
+            <p id="book-service-meta" class="font-body text-body-sm text-on-surface-muted"></p>
+          </div>
+          <div class="text-right shrink-0">
+            <p id="book-base-rate" class="font-title text-title-md text-on-surface tabular-nums"></p>
+            <p class="font-caption text-caption text-on-surface-muted">per month</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="book-start-date" class="block font-label text-label-md text-on-surface mb-1">Campaign Start Date</label>
+            <input id="book-start-date" type="date" required value="2025-02-15" class="w-full h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+          </div>
+          <div>
+            <label for="book-duration" class="block font-label text-label-md text-on-surface mb-1">Campaign Duration</label>
+            <select id="book-duration" class="w-full h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+              <option value="1">1 Month (Standard)</option>
+              <option value="3">3 Months (5% Multi-Month Savings)</option>
+              <option value="6">6 Months (10% Multi-Month Savings)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-surface-subtle cursor-pointer">
+          <input id="book-printing-addon" type="checkbox" class="rounded text-adpinz-yellow focus:ring-adpinz-yellow border-border">
+          <span class="font-body text-body-sm text-on-surface flex-1">Add Creative Printing &amp; Site Mounting (+₹8,500 one-time)</span>
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <input id="book-name" type="text" required placeholder="Full Name" class="w-full h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+          <input id="book-email" type="email" required placeholder="Work Email" class="w-full h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+        </div>
+
+        <!-- Live Price Summary -->
+        <div class="bg-adpinz-yellow-soft/60 border border-adpinz-yellow/50 rounded-lg p-4 space-y-2">
+          <div class="flex justify-between font-body text-body-sm text-on-surface-muted">
+            <span>Media Rental Subtotal</span>
+            <span id="calc-subtotal" class="tabular-nums text-on-surface">₹0</span>
+          </div>
+          <div class="flex justify-between font-body text-body-sm text-on-surface-muted">
+            <span>GST (18%)</span>
+            <span id="calc-gst" class="tabular-nums text-on-surface">₹0</span>
+          </div>
+          <div class="pt-2 border-t border-adpinz-yellow/40 flex justify-between items-center">
+            <span class="font-title text-title-md text-on-surface">Total Payable</span>
+            <span id="calc-total" class="font-display text-headline-md text-on-surface tabular-nums">₹0</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+          <button id="cancel-booking-btn" type="button" class="h-10 px-4 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-button text-button-md text-on-surface">Cancel</button>
+          <button id="request-quote-btn" type="button" class="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-button text-button-md text-on-surface">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted">request_quote</span>
+            Request Quotation
+          </button>
+          <button type="submit" class="inline-flex items-center gap-2 h-10 px-6 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow shadow-sm">
+            Confirm &amp; Book Online
+            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Booking / Quotation Confirmed View -->
+      <div id="booking-confirmed" hidden class="py-6 text-center space-y-4">
+        <span class="w-14 h-14 rounded-full bg-success-bg text-on-success-bg inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[28px]">verified</span>
+        </span>
+        <div class="space-y-1">
+          <h3 id="confirmed-heading" class="font-headline text-headline-lg text-on-surface">Booking Confirmed!</h3>
+          <p id="confirmed-desc" class="font-body text-body-md text-on-surface-muted">
+            Reference <strong id="confirmed-ref" class="text-on-surface tabular-nums">ADP-2025-8492</strong> has been saved to the portal.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="done-booking-btn" type="button" class="h-10 px-5 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow">Continue Exploring</button>
+          <a id="confirmed-portal-link" href="../bookings/Bookings.html" class="h-10 px-5 rounded-lg border border-border bg-surface hover:bg-surface-subtle inline-flex items-center font-button text-button-md text-on-surface">View in Bookings Portal</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified CMS-Wired Dark Charcoal Footer -->
+  <footer class="bg-sidebar-bg text-sidebar-text border-t border-sidebar-border mt-12">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 space-y-10">
+      <!-- Top Columns: Brand + Platform + Genres + Newsletter -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-sidebar-border">
+        <div class="lg:col-span-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded bg-adpinz-yellow flex items-center justify-center text-on-adpinz-yellow">
+              <span class="material-symbols-outlined text-[20px]">campaign</span>
+            </span>
+            <span id="cms-ftr-wordmark" class="font-display text-headline-md text-surface">adpinz<sup class="text-caption text-adpinz-yellow ml-0.5">®</sup></span>
+          </div>
+          <p id="cms-ftr-bio" class="font-body text-body-sm text-sidebar-muted text-balance">
+            Enterprise advertising marketplace for Indoor, Outdoor, and Digital media.
+          </p>
+          <div class="space-y-1.5 pt-1 font-body text-body-sm text-sidebar-text">
+            <p class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-adpinz-yellow">call</span> <span id="cms-ftr-phone">+91 800-555-0192</span></p>
+            <p class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-adpinz-yellow">mail</span> <span id="cms-ftr-email">hello@adpinz.com</span></p>
+            <p class="flex items-start gap-2 text-sidebar-muted"><span class="material-symbols-outlined text-[16px] text-adpinz-yellow mt-0.5">location_on</span> <span id="cms-ftr-address">Level 8, Trendz Orbit, Hitech City Main Road, Hyderabad, Telangana 500081</span></p>
+          </div>
+          <div id="cms-ftr-socials" class="flex flex-wrap items-center gap-2 pt-2">
+            <a href="https://linkedin.com/company/adpinz" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">LinkedIn</a>
+            <a href="https://instagram.com/adpinz.india" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">Instagram</a>
+            <a href="https://x.com/adpinz" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">X</a>
+            <a href="https://youtube.com/@adpinz" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">YouTube</a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2">
+          <h3 class="font-title text-title-md text-surface mb-4">Platform</h3>
+          <ul class="space-y-2.5 font-body text-body-sm text-sidebar-muted">
+            <li><a href="../home/AdpinzHome.html" class="hover:text-surface transition-colors">Home</a></li>
+            <li><a href="../services-list/ServicesList.html" class="hover:text-surface transition-colors">Explore All Media</a></li>
+            <li><a href="../advertiser-dashboard/AdvertiserDashboard.html" class="hover:text-surface transition-colors">My Campaigns</a></li>
+            <li><a href="../campaign-cart/CampaignCart.html" class="hover:text-surface transition-colors">Campaign Cart</a></li>
+            <li><a href="../dashboard/Dashboard.html" class="hover:text-surface transition-colors">Service Provider Portal</a></li>
+            <li><a href="../hoardings-create/AddHoardingListing.html" class="hover:text-surface transition-colors">List Your Media Space</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3">
+          <h3 class="font-title text-title-md text-surface mb-4">Popular Genres</h3>
+          <ul id="cms-ftr-genres" class="grid grid-cols-2 gap-x-4 gap-y-2 font-body text-body-sm text-sidebar-muted">
+            <li><a href="ServicesList.html?genre=Outdoor" class="hover:text-surface transition-colors">Outdoor</a></li>
+            <li><a href="ServicesList.html?genre=Indoor" class="hover:text-surface transition-colors">Indoor</a></li>
+            <li><a href="ServicesList.html?genre=Digital" class="hover:text-surface transition-colors">Digital</a></li>
+            <li><a href="ServicesList.html?genre=Airline%2FAirport" class="hover:text-surface transition-colors">Airline/Airport</a></li>
+            <li><a href="ServicesList.html?genre=Cinema" class="hover:text-surface transition-colors">Cinema</a></li>
+            <li><a href="ServicesList.html?genre=Influencer" class="hover:text-surface transition-colors">Influencer</a></li>
+            <li><a href="ServicesList.html?genre=CTV" class="hover:text-surface transition-colors">CTV</a></li>
+            <li><a href="ServicesList.html?genre=Radio" class="hover:text-surface transition-colors">Radio</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3 space-y-3">
+          <h3 id="cms-ftr-nl-title" class="font-title text-title-md text-surface">Media Alerts Newsletter</h3>
+          <p id="cms-ftr-nl-sub" class="font-body text-body-sm text-sidebar-muted">Get weekly rate drops, seasonal inventory alerts, and city benchmarks.</p>
+          <form class="space-y-2" onsubmit="event.preventDefault();">
+            <input id="cms-ftr-nl-input" type="email" placeholder="Your Work Email" class="w-full h-10 px-3.5 rounded border border-sidebar-border bg-sidebar-surface font-body text-body-sm text-surface placeholder:text-sidebar-muted focus:border-adpinz-yellow focus:ring-0">
+            <button id="cms-ftr-nl-btn" type="submit" class="w-full h-10 px-4 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-label-md text-on-adpinz-yellow transition-colors">Subscribe</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Category-Wise Services Directory (Wired from Super Admin Catalog) -->
+      <div class="space-y-4 pb-8 border-b border-sidebar-border">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-title text-title-md text-surface">All Advertising Services by Category</h3>
+          <a href="ServicesList.html" class="font-label text-label-sm text-adpinz-yellow hover:underline">View Full Directory →</a>
+        </div>
+        <div id="cms-ftr-services-by-category" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <p class="font-label text-label-md text-adpinz-yellow mb-2.5">Indoor Advertising</p>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-body-sm text-sidebar-muted">
+              <li><a href="ServicesList.html?category=indoor&amp;service=Mall+Advertising" class="hover:text-surface">Mall Advertising</a></li>
+              <li><a href="ServicesList.html?category=indoor&amp;service=Cinema+Advertising" class="hover:text-surface">Cinema Advertising</a></li>
+              <li><a href="ServicesList.html?category=indoor&amp;service=Retail+Branding" class="hover:text-surface">Retail Branding</a></li>
+              <li><a href="ServicesList.html?category=indoor&amp;service=Lift+Advertising" class="hover:text-surface">Lift Advertising</a></li>
+              <li><a href="ServicesList.html?category=indoor&amp;service=Office+Branding" class="hover:text-surface">Office Branding</a></li>
+              <li><a href="ServicesList.html?category=indoor&amp;service=Airport+Advertising" class="hover:text-surface">Airport Advertising</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="font-label text-label-md text-adpinz-yellow mb-2.5">Outdoor Advertising</p>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-body-sm text-sidebar-muted">
+              <li><a href="ServicesList.html?category=outdoor&amp;service=Hoardings+%26+Billboards" class="hover:text-surface">Hoardings &amp; Billboards</a></li>
+              <li><a href="ServicesList.html?category=outdoor&amp;service=Unipoles" class="hover:text-surface">Unipoles</a></li>
+              <li><a href="ServicesList.html?category=outdoor&amp;service=Bus+Shelters" class="hover:text-surface">Bus Shelters</a></li>
+              <li><a href="ServicesList.html?category=outdoor&amp;service=Transit+Media" class="hover:text-surface">Transit Media</a></li>
+              <li><a href="ServicesList.html?category=outdoor&amp;service=LED+Billboards+(DOOH)" class="hover:text-surface">LED Billboards (DOOH)</a></li>
+              <li><a href="ServicesList.html?category=outdoor&amp;service=Wall+Branding" class="hover:text-surface">Wall Branding</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="font-label text-label-md text-adpinz-yellow mb-2.5">Digital Advertising</p>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-body-sm text-sidebar-muted">
+              <li><a href="ServicesList.html?category=digital&amp;service=Social+Media+Ads" class="hover:text-surface">Social Media Ads</a></li>
+              <li><a href="ServicesList.html?category=digital&amp;service=Google+Ads" class="hover:text-surface">Google Ads</a></li>
+              <li><a href="ServicesList.html?category=digital&amp;service=YouTube+Advertising" class="hover:text-surface">YouTube Advertising</a></li>
+              <li><a href="ServicesList.html?category=digital&amp;service=Influencer+Marketing" class="hover:text-surface">Influencer Marketing</a></li>
+              <li><a href="ServicesList.html?category=digital&amp;service=OTT+Advertising" class="hover:text-surface">OTT Advertising</a></li>
+              <li><a href="ServicesList.html?category=digital&amp;service=Website+Banner+Ads" class="hover:text-surface">Website Banner Ads</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyright -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 font-body text-body-sm text-sidebar-muted">
+        <p id="cms-ftr-copy">© 2026 Adpinz Technologies Pvt. Ltd. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="../home/AdpinzHome.html#contact" class="hover:text-surface transition-colors">Terms &amp; Conditions</a>
+          <a href="../home/AdpinzHome.html#contact" class="hover:text-surface transition-colors">Privacy Policy</a>
+          <a href="../home/AdpinzHome.html#contact" class="hover:text-surface transition-colors">Contact Us</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script data-stitch-original-script="fd1160375995f302===../../images/service_wall_branding.jpg|||ffa52f108fccbaf5===../../images/category_indoor_mall.jpg|||6f62baf74fdd3734===../../images/service_led_dooh.jpg|||b647b005ae732f8e===../../images/service_cinema_ads.jpg|||6457d66b56ac4284===../../images/service_unipole_highway.jpg|||1f751bd291c184b2===../../images/home_transit_bus_shelter.jpg|||12052eadadd6b717===../../images/service_airport_ads.jpg|||12052eadadd6b717===../../images/service_airport_ads.jpg|||ed3dccfa9f714203===../../images/service_social_media.jpg|||93d93f851190aea7===../../images/service_search_ads.jpg|||de89561a1db08727===../../images/service_influencer_studio.jpg|||94b79e3e85868b15===../../images/service_office_branding.jpg|||eadb70e02de81015===../../images/service_ott_ctv.jpg|||1f567f4e5a0469e7===../../images/service_website_banners.jpg|||cf33ea1dac3140ea===../../images/service_retail_branding.jpg|||ffa52f108fccbaf5===../../images/category_indoor_mall.jpg|||50b8cd4b07936269===../../images/category_digital_campaign.jpg|||6f62baf74fdd3734===../../images/service_led_dooh.jpg|||f68444b8330e212d===../../images/service_youtube_video.jpg|||859d8afd163bd340===../../images/service_metro_transit.jpg|||93d93f851190aea7===../../images/service_search_ads.jpg">
+    // Mobile nav toggle
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileBtn && mobileMenu) {
+      mobileBtn.addEventListener('click', () => {
+        mobileMenu.hidden = !mobileMenu.hidden;
+      });
+    }
+
+    // Independent Left-Side Filter Schemas per Service Type & 14 Genres
+    const genreFilterSchemas = {
+      all: [
+        { key: 'category', label: 'Broad Media Category', type: 'radio', options: [
+          { value: 'all', label: 'All Categories' },
+          { value: 'outdoor', label: 'Outdoor Advertising' },
+          { value: 'indoor', label: 'Indoor Advertising' },
+          { value: 'digital', label: 'Digital Advertising' }
+        ]}
+      ],
+      Outdoor: [
+        { key: 'format', label: 'Outdoor Format', type: 'select', options: ['Hoardings & Billboards', 'Unipoles', 'Bus Shelters', 'LED DOOH', 'Transit Media'] },
+        { key: 'lighting', label: 'Illumination', type: 'radio', options: ['Frontlit', 'Backlit', 'Digital LED'] },
+        { key: 'corridor', label: 'Traffic Corridor', type: 'select', options: ['Arterial Highway', 'CBD Junction', 'Metro Corridor'] }
+      ],
+      Indoor: [
+        { key: 'venue', label: 'Venue Type', type: 'select', options: ['Shopping Mall', 'Corporate Tech Park', 'Retail Store', 'Residential Lift'] },
+        { key: 'placement', label: 'Placement Zone', type: 'radio', options: ['Atrium Kiosk', 'Food Court Screen', 'Lobby Digital', 'Lift Panel'] }
+      ],
+      Digital: [
+        { key: 'channel', label: 'Ad Channel', type: 'select', options: ['Meta + LinkedIn', 'Google Search', 'YouTube Video', 'Programmatic Display'] },
+        { key: 'objective', label: 'Campaign Objective', type: 'radio', options: ['Lead Generation', 'Brand Awareness', 'Website Traffic'] }
+      ],
+      'Airline/Airport': [
+        { key: 'airportTier', label: 'Airport Tier', type: 'radio', options: ['Metro International', 'Domestic Terminal'] },
+        { key: 'terminalZone', label: 'Terminal Zone', type: 'select', options: ['Departure Gate', 'Baggage Claim', 'Security Hold', 'In-Flight / Lounge'] },
+        { key: 'mediaSpec', label: 'Airport Format', type: 'select', options: ['4K Digital Wall', 'Backlit Lightbox', 'Aerobridge Wrap'] }
+      ],
+      Cinema: [
+        { key: 'chain', label: 'Multiplex Chain', type: 'select', options: ['PVR INOX', 'Cinepolis', 'Miraj Cinemas'] },
+        { key: 'adSlot', label: 'Cinema Ad Format', type: 'radio', options: ['On-Screen 20s AV', 'Lobby Digital Standee', 'Seat Back Branding'] },
+        { key: 'screenTier', label: 'Auditorium Tier', type: 'select', options: ['IMAX / Luxe', 'Gold Class', 'Mainstream'] }
+      ],
+      Influencer: [
+        { key: 'platform', label: 'Creator Platform', type: 'radio', options: ['Instagram Reels', 'YouTube Shorts', 'LinkedIn Creators'] },
+        { key: 'tier', label: 'Creator Tier', type: 'select', options: ['Nano (10K–50K)', 'Micro (50K–250K)', 'Macro (250K+)'] },
+        { key: 'niche', label: 'Content Niche', type: 'select', options: ['Tech & Finance', 'Lifestyle & Fashion', 'Food & Travel'] }
+      ],
+      CTV: [
+        { key: 'ottApp', label: 'CTV / OTT Platform', type: 'select', options: ['JioCinema', 'Disney+ Hotstar', 'SonyLIV', 'Amazon MiniTV'] },
+        { key: 'ctvFormat', label: 'CTV Ad Unit', type: 'radio', options: ['Non-Skippable 15s', 'Pause Screen Ad', 'Home Masthead'] }
+      ],
+      Newspaper: [
+        { key: 'pubType', label: 'Publication Type', type: 'radio', options: ['National English Daily', 'Regional Vernacular', 'Business & Financial'] },
+        { key: 'position', label: 'Ad Position', type: 'select', options: ['Front Page Jacket', 'Page 3 Solus', 'Classified Display'] }
+      ],
+      Hyperlocal: [
+        { key: 'medium', label: 'Hyperlocal Medium', type: 'select', options: ['RWA Notice Boards', 'Gate Boom Barriers', 'Kirana & Pharmacy', 'Auto Rickshaw Hoods'] },
+        { key: 'radius', label: 'Catchment Radius', type: 'radio', options: ['1–3 km Pin-Code', '3–5 km Neighbourhood'] }
+      ],
+      BTL: [
+        { key: 'activation', label: 'Activation Format', type: 'select', options: ['Mall Kiosk & Sampling', 'RWA Weekend Carnival', 'Tech Park Roadshow', 'LED Canter Van'] },
+        { key: 'staffing', label: 'Promoter Staffing', type: 'radio', options: ['Promoters Included', 'Space & Setup Only'] }
+      ],
+      Radio: [
+        { key: 'station', label: 'FM Network', type: 'select', options: ['Radio Mirchi', 'Red FM', 'Fever FM', 'Big FM'] },
+        { key: 'daypart', label: 'Broadcast Daypart', type: 'radio', options: ['Morning Drive (7–11 AM)', 'Evening Drive (5–9 PM)', 'RJ Live Mention'] }
+      ],
+      Sports: [
+        { key: 'property', label: 'Sports Property', type: 'select', options: ['Cricket League Perimeter', 'City Marathon Kit', 'Stadium LED Ribbon'] },
+        { key: 'assetType', label: 'Sponsorship Asset', type: 'radio', options: ['LED Boundary', 'Jersey / Bib Logo', 'Broadcast Aston'] }
+      ],
+      Television: [
+        { key: 'tvGenre', label: 'Channel Genre', type: 'select', options: ['Hindi GEC', 'National News', 'Regional Entertainment', 'Music & Youth'] },
+        { key: 'spotType', label: 'TV Spot Format', type: 'radio', options: ['10s FCT Spot', 'Aston Band', 'L-Band'] }
+      ],
+      'Impact Property': [
+        { key: 'impactType', label: 'Iconic Asset', type: 'select', options: ['Metro Station Naming', 'Skywalk Full Wrap', 'Airport Terminal Takeover', 'Building Facade Mesh'] },
+        { key: 'lockIn', label: 'Minimum Tenure', type: 'radio', options: ['3 Months', '6 Months', '12 Months'] }
+      ],
+      'Digital PR': [
+        { key: 'deliverable', label: 'PR Deliverable', type: 'select', options: ['Tier-1 Press Release', 'Founder Interview', 'Industry Listicle'] },
+        { key: 'turnaround', label: 'Publishing SLA', type: 'radio', options: ['48 Hours', '5 Business Days', '14 Days'] }
+      ]
+    };
+
+    // Verified Service Listings Catalog covering Outdoor, Indoor, Digital & all 14 Genres
+    const listings = [
+      {
+        id: 'srv-1',
+        title: 'Necklace Road Prime Arterial Hoarding',
+        category: 'outdoor',
+        genre: 'Outdoor',
+        service: 'Hoardings & Billboards',
+        city: 'Hyderabad',
+        price: 145000,
+        reach: 480000,
+        reachLabel: '4.8L / wk',
+        specLabel: '40 × 20 ft • Backlit',
+        bestFor: 'High-impact brand recall',
+        available: true,
+        badge: 'Available Now',
+        img: 'DATAURI',
+        attrs: { format: 'Hoardings & Billboards', lighting: 'Backlit', corridor: 'CBD Junction' }
+      },
+      {
+        id: 'srv-2',
+        title: 'Inorbit Mall Atrium Digital Kiosk Pack',
+        category: 'indoor',
+        genre: 'Indoor',
+        service: 'Mall Advertising',
+        city: 'Hyderabad',
+        price: 68000,
+        reach: 210000,
+        reachLabel: '2.1L / wk',
+        specLabel: '6 Screens • HD',
+        bestFor: 'Weekend family shoppers',
+        available: true,
+        badge: 'Available Now',
+        img: 'DATAURI',
+        attrs: { venue: 'Shopping Mall', placement: 'Atrium Kiosk' }
+      },
+      {
+        id: 'srv-3',
+        title: 'HITEC City LED DOOH Landmark Screen',
+        category: 'outdoor',
+        genre: 'Outdoor',
+        service: 'LED DOOH',
+        city: 'Hyderabad',
+        price: 185000,
+        reach: 620000,
+        reachLabel: '6.2L / wk',
+        specLabel: '30 × 15 ft • Digital LED',
+        bestFor: 'Tech & enterprise audience',
+        available: true,
+        badge: 'Top Rated',
+        img: 'DATAURI',
+        attrs: { format: 'LED DOOH', lighting: 'Digital LED', corridor: 'CBD Junction' }
+      },
+      {
+        id: 'srv-4',
+        title: 'PVR INOX Multiplex Cinema Network',
+        category: 'indoor',
+        genre: 'Cinema',
+        service: 'Cinema Advertising',
+        city: 'Bengaluru',
+        price: 92000,
+        reach: 180000,
+        reachLabel: '1.8L / wk',
+        specLabel: '12 Screens • 20s AV',
+        bestFor: 'Captive urban youth',
+        available: true,
+        badge: 'Available Now',
+        img: 'DATAURI',
+        attrs: { chain: 'PVR INOX', adSlot: 'On-Screen 20s AV', screenTier: 'IMAX / Luxe' }
+      },
+      {
+        id: 'srv-5',
+        title: 'Outer Ring Road Expressway Unipole',
+        category: 'outdoor',
+        genre: 'Outdoor',
+        service: 'Unipoles',
+        city: 'Bengaluru',
+        price: 165000,
+        reach: 540000,
+        reachLabel: '5.4L / wk',
+        specLabel: '40 × 20 ft • Frontlit',
+        bestFor: 'Daily IT corridor commuters',
+        available: false,
+        badge: 'Next Slot Mar 01',
+        img: 'DATAURI',
+        attrs: { format: 'Unipoles', lighting: 'Frontlit', corridor: 'Arterial Highway' }
+      },
+      {
+        id: 'srv-6',
+        title: 'Bandra & Andheri Bus Shelter Corridor',
+        category: 'outdoor',
+        genre: 'Outdoor',
+        service: 'Bus Shelters',
+        city: 'Mumbai',
+        price: 48000,
+        reach: 290000,
+        reachLabel: '2.9L / wk',
+        specLabel: '5 Shelters • Backlit',
+        bestFor: 'Hyperlocal retail footfall',
+        available: true,
+        badge: 'Available Now',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrDy3PvRmWINRQpjvbb-W5x27xTBhpR46cp7kQU7Ng2auKQhZOMYWdF1vi6SO_R-7AcHWEvNaxPt1xB-SYNt_inBNkbDxF6diC1v5a6X-n6G689RVzEErZBpYwnQe7AcFG1U28ILXUbLY_I243BowfOZLD-kAr83vEZRq6RUCr2ED3QUbuo44PeCzYpTxx7E84nUurEuE3BWGlkkwWtw9q3Hn8DZeoGtRwvZ8jJg6bbXuzsrXTgQDPn4Cm1LU9330Rxtifk',
+        attrs: { format: 'Bus Shelters', lighting: 'Backlit', corridor: 'Metro Corridor' }
+      },
+      {
+        id: 'srv-7',
+        title: 'IGI Terminal 3 Departure Digital Wall',
+        category: 'indoor',
+        genre: 'Airline/Airport',
+        service: 'Airport Advertising',
+        city: 'Delhi NCR',
+        price: 240000,
+        reach: 750000,
+        reachLabel: '7.5L / wk',
+        specLabel: '4K Digital Wall',
+        bestFor: 'Affluent & business flyers',
+        available: true,
+        badge: 'Premium',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrD-E6gglvXnLzw-rj6j0Z_OD9p2ssJmRvyAvhJR8t7zSSBf2EBHcI-QjYrbtyfPWjkZeOc9H4s88lI6f4brodNJZRFOJtKo2nuQUO-MrqXsXF5l1ieqGNGl45R5TTucidjPJVSk4hOa0uROWuWCEq8JXCkqPhNf_99FPbw6PRFRFLj22b9417r0Vhnbzo1J-x5iZ65ZkA-FokCaSRshgJC9HeHsc_EhhXRBEgZMSyv0KjmlESqnMGtQfe2tV7TM',
+        attrs: { airportTier: 'Metro International', terminalZone: 'Departure Gate', mediaSpec: '4K Digital Wall' }
+      },
+      {
+        id: 'srv-8',
+        title: 'RGIA Hyderabad Baggage Claim Lightbox',
+        category: 'indoor',
+        genre: 'Airline/Airport',
+        service: 'Airport Advertising',
+        city: 'Hyderabad',
+        price: 135000,
+        reach: 410000,
+        reachLabel: '4.1L / wk',
+        specLabel: 'Backlit Lightbox',
+        bestFor: 'Arriving corporate travelers',
+        available: true,
+        badge: 'Available Now',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrD-E6gglvXnLzw-rj6j0Z_OD9p2ssJmRvyAvhJR8t7zSSBf2EBHcI-QjYrbtyfPWjkZeOc9H4s88lI6f4brodNJZRFOJtKo2nuQUO-MrqXsXF5l1ieqGNGl45R5TTucidjPJVSk4hOa0uROWuWCEq8JXCkqPhNf_99FPbw6PRFRFLj22b9417r0Vhnbzo1J-x5iZ65ZkA-FokCaSRshgJC9HeHsc_EhhXRBEgZMSyv0KjmlESqnMGtQfe2tV7TM',
+        attrs: { airportTier: 'Domestic Terminal', terminalZone: 'Baggage Claim', mediaSpec: 'Backlit Lightbox' }
+      },
+      {
+        id: 'srv-9',
+        title: 'Performance Social Media Lead Pack',
+        category: 'digital',
+        genre: 'Digital',
+        service: 'Social Media Ads',
+        city: 'Pan-India',
+        price: 42000,
+        reach: 850000,
+        reachLabel: '8.5L / wk',
+        specLabel: 'Meta + LinkedIn',
+        bestFor: 'Direct leads & signups',
+        available: true,
+        badge: 'Instant Start',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrCG6AJOsxpT6je8_j4XFKYIu9KuVzPq-g28_GHC1DI2-5Tt5shtd3A-sA0JAe0IltJqdY3tVmp_bLA3IagJxnTsmIBcCBfxBcZ2AdDuaMsUm8lBO3KFxE4oOyVtRCjkFazFb_QcPZTt-BwRKb9nFw5mX6AwT0WniORE2NeDaQlk-FiFnLmmfjTzU0909MQ0Djaf5u8I3nGLeW2AnzHQUsct5dY_Ac_mwYMpybANrL1vPZsJ-SzHaSr9nsdeQBCdTA',
+        attrs: { channel: 'Meta + LinkedIn', objective: 'Lead Generation' }
+      },
+      {
+        id: 'srv-10',
+        title: 'Google Search & Display Intent Bundle',
+        category: 'digital',
+        genre: 'Digital',
+        service: 'Google Ads',
+        city: 'Pan-India',
+        price: 38000,
+        reach: 640000,
+        reachLabel: '6.4L / wk',
+        specLabel: 'Search + Display',
+        bestFor: 'High-intent buyer capture',
+        available: true,
+        badge: 'Instant Start',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrA6_yB8yCqEroVtzc1qcDROCuONoTuGArmoo6KM2dYIUar7f-JIB65lgF_WrJKCl3HGUmzC1uaUNdn_BoNjxHi8y47Y1eEBfI7_4kK-lvb3_suLI_jjODWcEQ-IFxFJXby9LcAcG3R6V3Qfm0nBShNaRWw03Mu6faoGHCeMPv54lwY7q20F-yJZpzXkJor_oZyyNjndoTOX-dXye3tnrpAtpoq3k7CgmdN3u6YqHjHmf9jQ9DYkw_Q_GJ9VZw',
+        attrs: { channel: 'Google Search', objective: 'Website Traffic' }
+      },
+      {
+        id: 'srv-11',
+        title: 'YouTube & Creator Reels Tech Bundle',
+        category: 'digital',
+        genre: 'Influencer',
+        service: 'Influencer Marketing',
+        city: 'Pan-India',
+        price: 75000,
+        reach: 520000,
+        reachLabel: '5.2L / wk',
+        specLabel: '10 Micro Creators',
+        bestFor: 'Authentic product reviews',
+        available: true,
+        badge: 'Verified Creators',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrCdk5LYQEF-YqG2PVaRHa9aLwztSs3zfYNTTyMDQcUcMYEz6xevBbgTt9ot_fPd3SfpqlGC7HhiKmzt1Z7nZS7YxM3nfYA346RfS6JLNY_GbDirHlhRswTadFsqc44R1uxyODlAkFxVVF68G7VTo2ClKzI8qHAWoL0xN33_SSP49Qk70HqpQNTMWTdIYiNsF070daYJC2deZWZF6s4gXcXDo3TWXVcr5h9XFhjz0pUoZQg7cebSCojO8Ogn_umNpq0XRghS',
+        attrs: { platform: 'Instagram Reels', tier: 'Micro (50K–250K)', niche: 'Tech & Finance' }
+      },
+      {
+        id: 'srv-12',
+        title: 'Corporate Tech Park Lobby & Lift Screens',
+        category: 'indoor',
+        genre: 'Indoor',
+        service: 'Office Branding',
+        city: 'Bengaluru',
+        price: 45000,
+        reach: 140000,
+        reachLabel: '1.4L / wk',
+        specLabel: '20 Towers • Digital',
+        bestFor: 'B2B & SaaS decision makers',
+        available: true,
+        badge: 'Available Now',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrChRpkRQ5byENn_NHh4xGHgY3jxk5rB-k7gEgnOdplOt9IVpNOSEBZqPvgvcZzEIlgHgvv7VE_BS9fqoWsTWXfUtwRaiyrXmEsddaZNxxeE23D1ZLXkRR3RpTss4lZhmqS2cT_O3231xjPriTl8XBJ4LXzw6KJJ95s4NjGECnQ8XD3eKoWEVGT4OB-JYax_AAbfeBLdN_JzZ8ACGJqDCc0PM6gIb1NVopkucyh4OB1XVQjFzPX8BWonCaVh-0i9MRwl',
+        attrs: { venue: 'Corporate Tech Park', placement: 'Lobby Digital' }
+      },
+      {
+        id: 'srv-13',
+        title: 'JioCinema & Hotstar Connected TV Pack',
+        category: 'digital',
+        genre: 'CTV',
+        service: 'CTV Advertising',
+        city: 'Pan-India',
+        price: 115000,
+        reach: 980000,
+        reachLabel: '9.8L / wk',
+        specLabel: 'Non-Skippable 15s',
+        bestFor: 'Smart TV household reach',
+        available: true,
+        badge: 'Instant Start',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrB1COIIIknjmCbaEBcVqsExWWiVZis4EW5PVB-oHjhrdabXtQzaSw696XCRgDJjUDxB1anuLoOt5F09HQhRGys_u-bxRkep41ii8lBvUDI0BMq8bU4KrK1qccdtK-HCXoIjZFgoKdiXpFAI6FY5A63Vq4G9K3xePvipweIiQNcCP_M8IjEVYRBAAqNzJln2WsSaB3JtiuyGVVd1k23nWAAtKVZjVEwAyqTKO92iZn3h4wt_SpMW1OjY07g',
+        attrs: { ottApp: 'JioCinema', ctvFormat: 'Non-Skippable 15s' }
+      },
+      {
+        id: 'srv-14',
+        title: 'Times Metro Front Page Jacket Edition',
+        category: 'outdoor',
+        genre: 'Newspaper',
+        service: 'Print Advertising',
+        city: 'Mumbai',
+        price: 195000,
+        reach: 1100000,
+        reachLabel: '11L / day',
+        specLabel: 'Full Page Jacket',
+        bestFor: 'High-trust launch announcements',
+        available: true,
+        badge: 'Print Ready',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrCO2ci8I9gfBULyLTIuo87D7dSex3Qr1vUZfSTS7LiuVpp5gxSWmHYYGQcW5A1TPJxwb-rYjTqJf13_k_5sHJw7MYdhLYSRNLKLfeRlTWPdnHb1kQ-XzHVhmvq5jpNZ-CZykLwEEEBBdQJkm5SnKlItNgdg-F449C8w2QXUSPiUhi7t_CCeSbbzpEhjIv-EDgm-uCOOTP2Hv4OF-zJFlpYn-4FX4bnaLBncK-JxZJp02TgJjKHIqqwHBm31An9WbKSGSg',
+        attrs: { pubType: 'National English Daily', position: 'Front Page Jacket' }
+      },
+      {
+        id: 'srv-15',
+        title: 'Gated Community RWA & Gate Barrier Pack',
+        category: 'outdoor',
+        genre: 'Hyperlocal',
+        service: 'Hyperlocal Media',
+        city: 'Hyderabad',
+        price: 34000,
+        reach: 95000,
+        reachLabel: '95K / wk',
+        specLabel: '25 Societies • 3 km',
+        bestFor: 'Neighbourhood retail & clinics',
+        available: true,
+        badge: 'Available Now',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrCaajApSRR21q6uXEiwuzh3mXRtJmWOovZu6_NOJY-yawyf4-nyw682IzzJA65VfjJ_VEpwXDGwdmPp4g9RTrSFi4TTA-l-CV9zSYj0tRfQM94ajHUhF0z_avaAiE5zE2h0ZAIwdEHJjExZ6Ce4z77TFuAZhRLnVxNA6lkWHP-_84_6yKRpQ6NHSMqdPl6sYGiDS-hi4Ok2l-gaA0W6G_f2DLcaShsNCV0f1X8mm3fIoAMkr3iYlbFbvXPWVmxDWjqXFw',
+        attrs: { medium: 'Gate Boom Barriers', radius: '1–3 km Pin-Code' }
+      },
+      {
+        id: 'srv-16',
+        title: 'Mall Atrium Sampling Kiosk & Promoters',
+        category: 'indoor',
+        genre: 'BTL',
+        service: 'BTL Activations',
+        city: 'Bengaluru',
+        price: 58000,
+        reach: 65000,
+        reachLabel: '65K / wk',
+        specLabel: '10×10 ft + 2 Promoters',
+        bestFor: 'FMCG & EV test-drive leads',
+        available: true,
+        badge: 'Turnkey Setup',
+        img: 'DATAURI

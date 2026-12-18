@@ -1,0 +1,1096 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adpinz — Add New Hoarding Listing</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1bb953a040dd4db===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'adpinz-yellow': '#FFC400',
+        'adpinz-yellow-hover': '#F2B900',
+        'adpinz-yellow-soft': '#FFF9E2',
+        'adpinz-yellow-tint': '#FEF3C7',
+        'on-adpinz-yellow': '#171717',
+        'sidebar-bg': '#111317',
+        'sidebar-surface': '#1B1E24',
+        'sidebar-text': '#E5E7EB',
+        'sidebar-muted': '#9CA3AF',
+        'sidebar-border': '#262A33',
+        'canvas-bg': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F9FAFB',
+        'on-surface': '#171717',
+        'on-surface-muted': '#667085',
+        'border': '#E5E7EB',
+        'border-subtle': '#F2F4F7',
+        'success': '#12883E',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#166534',
+        'info': '#3473DB',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E40AF',
+        'purple': '#8B5CF6',
+        'purple-bg': '#EDE9FE',
+        'on-purple-bg': '#5B21B6',
+        'warning-bg': '#FEF3C7',
+        'on-warning-bg': '#92400E',
+        'danger': '#DC2626',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'button-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'caption': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style id="adpinz-craft">
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: #FFC400 !important;
+      box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.22) !important;
+      outline: none !important;
+    }
+    button:active, a[class*="bg-adpinz-yellow"]:active {
+      transform: translateY(0.5px);
+    }
+    table thead th {
+      letter-spacing: 0.04em;
+    }
+    table tbody tr {
+      transition: background-color 120ms ease-out;
+    }
+    table tbody tr:hover {
+      background-color: rgba(255, 249, 226, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-sidebar-bg/50 z-30 lg:hidden hidden" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:sticky inset-y-0 left-0 z-40 w-[248px] shrink-0 bg-sidebar-bg text-sidebar-text h-screen flex flex-col border-r border-sidebar-border transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 lg:top-0 max-h-screen overflow-hidden" aria-label="Primary Sidebar">
+      <!-- Brand Header -->
+      <div class="px-5 pt-5 pb-4 border-b border-sidebar-border">
+        <a href="../dashboard/Dashboard.html" class="inline-flex items-center gap-1 group focus-visible:outline-none">
+          <span class="font-headline text-headline-lg text-adpinz-yellow tracking-tight">adpinz</span>
+          <span class="font-label text-caption text-adpinz-yellow" aria-hidden="true">®</span>
+        </a>
+        <p class="font-label text-label-sm text-sidebar-muted mt-1" data-design-text-token="label-sm">Service Provider Dashboard</p>
+      </div>
+
+      <!-- Navigation List -->
+      <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-2" aria-label="Main Navigation">
+        <!-- Dashboard Item (Inactive) -->
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">home</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+
+        <!-- Advertising Services Section -->
+        <div class="pt-3 pb-1 px-3">
+          <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Advertising Services</span>
+        </div>
+
+        <!-- Indoor Group -->
+        <div class="space-y-1">
+          <button type="button" data-nav-group="indoor" aria-expanded="true" class="w-full flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-adpinz-yellow" aria-hidden="true">apartment</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Indoor</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-sidebar-muted transition-transform duration-state-change" data-chevron aria-hidden="true">expand_more</span>
+          </button>
+          <ul data-nav-list="indoor" class="pl-8 pr-2 space-y-1">
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Mall Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Cinema Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Retail Branding</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Lift Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Office Branding</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Airport Advertising</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Outdoor Group (Active child: Hoardings & Billboards) -->
+        <div class="space-y-1">
+          <button type="button" data-nav-group="outdoor" aria-expanded="true" class="w-full flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-adpinz-yellow" aria-hidden="true">featured_video</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Outdoor</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-sidebar-muted transition-transform duration-state-change" data-chevron aria-hidden="true">expand_more</span>
+          </button>
+          <ul data-nav-list="outdoor" class="pl-5 pr-1 space-y-1">
+            <li>
+              <a href="../hoardings/HoardingsList.html" aria-current="page" class="flex items-center gap-2 py-2 px-3 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-md transition-colors duration-state-change">
+                <span class="w-1.5 h-1.5 rounded-full bg-on-adpinz-yellow shrink-0"></span>
+                <span data-design-text-token="label-md">Hoardings &amp; Billboards</span>
+              </a>
+            </li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Unipoles</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Bus Shelters</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Transit Media</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">LED Billboards (DOOH)</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Wall Branding</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Digital Group -->
+        <div class="space-y-1">
+          <button type="button" data-nav-group="digital" aria-expanded="true" class="w-full flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-adpinz-yellow" aria-hidden="true">laptop_mac</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Digital</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-sidebar-muted transition-transform duration-state-change" data-chevron aria-hidden="true">expand_more</span>
+          </button>
+          <ul data-nav-list="digital" class="pl-8 pr-2 space-y-1">
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Social Media Ads</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Google Ads</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">YouTube Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Influencer Marketing</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">OTT Advertising</span></a></li>
+            <li><a href="../hoardings/HoardingsList.html" class="flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"><span class="w-1 h-1 rounded-full bg-sidebar-muted shrink-0"></span><span data-design-text-token="body-sm">Website Banner Ads</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Secondary Operations Navigation -->
+        <div class="pt-3 mt-3 border-t border-sidebar-border space-y-1.5">
+          <div class="px-3 pb-1">
+            <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Operations &amp; Channels</span>
+          </div>
+          <a href="../hoardings/HoardingsList.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">layers</span>
+            <span data-design-text-token="label-lg">My Inventory</span>
+          </a>
+          <a href="../calendar/AvailabilityCalendar.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">date_range</span>
+            <span data-design-text-token="label-lg">Availability Calendar</span>
+          </a>
+          <a href="../bookings/Bookings.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">event_available</span>
+            <span data-design-text-token="label-lg">Bookings</span>
+          </a>
+          <a href="../partners/PartnersAccess.html" class="flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">handshake</span>
+              <span data-design-text-token="label-lg">Partners &amp; Access</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-sidebar-surface text-adpinz-yellow font-label text-label-sm tabular-nums" data-design-text-token="label-sm">08</span>
+          </a>
+          <a href="../enquiries-quotations/EnquiriesQuotations.html" class="flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">mail</span>
+              <span data-design-text-token="label-lg">Enquiries</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-sm tabular-nums" data-design-text-token="label-sm">12</span>
+          </a>
+          <a href="../enquiries-quotations/EnquiriesQuotations.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Quotations</span>
+          </a>
+          <a href="../customers/Customers.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-lg">Customers</span>
+          </a>
+          <a href="../campaigns/CampaignsProof.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">campaign</span>
+            <span data-design-text-token="label-lg">Campaigns &amp; Proof</span>
+          </a>
+          <a href="../payments/PaymentsInvoices.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg">Payments &amp; Invoices</span>
+          </a>
+          <a href="../reports/ReportsAnalytics.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg">Reports &amp; Analytics</span>
+          </a>
+          <a href="../integrations/Integrations.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">sync</span>
+            <span data-design-text-token="label-lg">Integrations</span>
+          </a>
+          <a href="../business-profile/BusinessProfile.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">business</span>
+            <span data-design-text-token="label-lg">Business Profile</span>
+          </a>
+          <a href="../master-data/MasterData.html" class="flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg">Master Data</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-sidebar-surface text-sidebar-text font-label text-label-sm tabular-nums" data-design-text-token="label-sm">16</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header (Shared Shell) -->
+      <header class="min-h-[72px] bg-surface border-b border-border px-page-margin flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="sidebar-toggle" type="button" aria-label="Toggle navigation" class="inline-flex items-center justify-center w-10 h-10 rounded hover:bg-surface-subtle text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-2 min-w-0 flex-wrap">
+            <span class="font-body text-headline-md text-on-surface-muted whitespace-nowrap" data-design-text-token="headline-md">Outdoor</span>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+            <a href="../hoardings/HoardingsList.html" class="font-body text-headline-md text-on-surface-muted hover:text-on-surface whitespace-nowrap transition-colors duration-state-change" data-design-text-token="headline-md">Hoardings</a>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+            <h1 class="font-headline text-headline-lg text-on-surface whitespace-nowrap" data-design-text-token="headline-lg">Add New Listing</h1>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <a href="../hoardings-create/AddHoardingListing.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface focus-visible:ring-offset-2 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="button-md">Add New Service</span>
+          </a>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface hover:bg-surface-subtle text-on-surface border border-border transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-danger ring-2 ring-surface" aria-hidden="true"></span>
+          </button>
+
+          <div class="hidden sm:block h-7 w-px bg-border" aria-hidden="true"></div>
+
+          <button type="button" class="flex items-center gap-3 py-1 px-1.5 rounded hover:bg-surface-subtle transition-colors duration-state-change text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+            <span class="w-9 h-9 rounded-full bg-sidebar-bg text-adpinz-yellow inline-flex items-center justify-center font-label text-label-sm shrink-0">AP</span>
+            <span class="hidden md:flex flex-col">
+              <span class="font-title text-title-md text-on-surface leading-tight" data-design-text-token="title-md">ABC Media Solutions</span>
+              <span class="font-body text-body-sm text-on-surface-muted leading-tight" data-design-text-token="body-sm">Service Provider</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted hidden md:inline-block" aria-hidden="true">keyboard_arrow_down</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Form Content -->
+      <main class="flex-1 p-page-margin space-y-gutter-lg max-w-[1600px] w-full mx-auto">
+
+        <!-- Page Banner -->
+        <section class="relative overflow-hidden rounded-xl border border-border bg-gradient-to-r from-adpinz-yellow-soft via-adpinz-yellow-soft to-surface md:h-[124px] flex flex-col md:flex-row items-stretch justify-between shadow-sm" aria-label="Add New Hoarding Listing Banner">
+          <div class="p-6 flex items-center gap-4 z-10 max-w-2xl">
+            <div class="w-12 h-12 rounded-md bg-adpinz-yellow-tint border border-adpinz-yellow text-on-warning-bg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[26px]" aria-hidden="true">featured_video</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Add New Hoarding Listing</h2>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">List your hoarding property with complete details, highlights, pricing and availability.</p>
+            </div>
+          </div>
+          <div class="relative w-full md:w-[380px] lg:w-[440px] h-28 md:h-full shrink-0 overflow-hidden">
+            <img src="DATAURI" alt="City skyline with Adpinz outdoor billboard" class="w-full h-full object-cover object-center" data-stitch-original-src="9d71f5beb985226b===../../images/welcome_skyline_billboard.jpg">
+            <div class="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-adpinz-yellow-soft to-transparent pointer-events-none hidden md:block" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <!-- Form Grid -->
+        <form id="add-hoarding-form" class="space-y-gutter-lg" onsubmit="return false;">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-md items-start">
+
+            <!-- Left Column (5 cols): Details, Location, Specifications -->
+            <div class="xl:col-span-5 space-y-gutter-md">
+
+              <!-- Listing Details -->
+              <section class="bg-surface border border-border rounded-md p-card-pad shadow-sm space-y-4">
+                <div class="flex items-center gap-2.5 pb-3 border-b border-border-subtle">
+                  <span class="w-8 h-8 rounded bg-adpinz-yellow-soft text-on-warning-bg inline-flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+                  </span>
+                  <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Listing Details</h3>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-1.5">
+                    <label for="service-category" class="block font-label text-label-md text-on-surface">Service Category <span class="text-danger">*</span></label>
+                    <select id="service-category" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+                      <option value="Outdoor" selected>Outdoor Advertising</option>
+                      <option value="Indoor">Indoor Advertising</option>
+                      <option value="Digital">Digital Advertising</option>
+                    </select>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label for="media-genre" class="block font-label text-label-md text-on-surface">Media Genre <span class="text-danger">*</span></label>
+                    <select id="media-genre" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+                      <option value="Outdoor" selected>Outdoor</option>
+                      <option value="Indoor">Indoor</option>
+                      <option value="Digital">Digital</option>
+                      <option value="Airline/Airport">Airline/Airport</option>
+                      <option value="Cinema">Cinema</option>
+                      <option value="Influencer">Influencer</option>
+                      <option value="CTV">CTV</option>
+                      <option value="Newspaper">Newspaper</option>
+                      <option value="Hyperlocal">Hyperlocal</option>
+                      <option value="BTL">BTL</option>
+                      <option value="Radio">Radio</option>
+                      <option value="Sports">Sports</option>
+                      <option value="Television">Television</option>
+                      <option value="Impact Property">Impact Property</option>
+                      <option value="Digital PR">Digital PR</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <label for="ad-type" class="block font-label text-label-md text-on-surface">Service / Ad Type <span class="text-danger">*</span></label>
+                    <span class="font-caption text-caption text-on-surface-muted">Managed by Super Admin</span>
+                  </div>
+                  <select id="ad-type" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+                    <option selected>Hoardings &amp; Billboards</option>
+                    <option>Unipoles</option>
+                    <option>LED Billboards (DOOH)</option>
+                  </select>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label for="listing-title" class="block font-label text-label-md text-on-surface">Listing Title <span class="text-danger">*</span></label>
+                  <input id="listing-title" type="text" value="Hoarding on Necklace Road – High Traffic Location" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+                </div>
+
+                <div class="space-y-1.5">
+                  <label for="listing-description" class="block font-label text-label-md text-on-surface">Description <span class="text-danger">*</span></label>
+                  <textarea id="listing-description" rows="4" maxlength="300" class="w-full rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">Prime hoarding site on Necklace Road with high traffic, excellent visibility and strong brand exposure. Ideal for product launches, brand awareness and city-wide campaigns.</textarea>
+                  <p id="desc-counter" class="text-right font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">175 / 300</p>
+                </div>
+              </section>
+
+              <!-- Location Details -->
+              <section class="bg-surface border border-border rounded-md p-card-pad shadow-sm space-y-4">
+                <div class="flex items-center gap-2.5 pb-3 border-b border-border-subtle">
+                  <span class="w-8 h-8 rounded bg-adpinz-yellow-soft text-on-warning-bg inline-flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span>
+                  </span>
+                  <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Location Details</h3>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-1.5">
+                    <label for="loc-state" class="block font-label text-label-md text-on-surface">State <span class="text-danger">*</span></label>
+                    <select id="loc-state" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+                      <option selected>Telangana</option>
+                      <option>Karnataka</option>
+                      <option>Maharashtra</option>
+                      <option>Tamil Nadu</option>
+                    </select>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label for="loc-city" class="block font-label text-label-md text-on-surface">City <span class="text-danger">*</span></label>
+                    <select id="loc-city" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+                      <option selected>Hyderabad</option>
+                      <option>Warangal</option>
+                      <option>Secunderabad</option>
+                    </select>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label for="loc-area" class="block font-label text-label-md text-on-surface">Area / Landmark <span class="text-danger">*</span></label>
+                    <input id="loc-area" type="text" value="Necklace Road" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+                  </div>
+                  <div class="space-y-1.5">
+                    <label for="loc-pin" class="block font-label text-label-md text-on-surface">Pin Code <span class="text-danger">*</span></label>
+                    <input id="loc-pin" type="text" value="500004" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface tabular-nums focus:border-on-surface focus:ring-0">
+                  </div>
+                </div>
+              </section>
+
+              <!-- Service-Wise Specifications (Wired to Super Admin Templates) -->
+              <section class="bg-surface border border-border rounded-md p-card-pad shadow-sm space-y-4">
+                <div class="flex items-center justify-between gap-2.5 pb-3 border-b border-border-subtle">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded bg-adpinz-yellow-soft text-on-warning-bg inline-flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+                    </span>
+                    <h3 id="specs-section-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Outdoor Specifications</h3>
+                  </div>
+                  <span id="specs-template-badge" class="px-2.5 py-0.5 rounded-full bg-adpinz-yellow-soft border border-adpinz-yellow-tint font-label text-caption text-on-warning-bg">Template: Outdoor</span>
+                </div>
+
+                <div id="dynamic-specs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-1.5">
+                    <label for="spec-size" class="block font-label text-label-md text-on-surface">Size (W x H) <span class="text-danger">*</span></label>
+                    <select id="spec-size" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+                      <option selected>60 ft x 20 ft</option>
+                      <option>50 ft x 20 ft</option>
+                      <option>40 ft x 15 ft</option>
+                      <option>30 ft x 10 ft</option>
+                    </select>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label for="spec-media" class="block font-label text-label-md text-on-surface">Media Type <span class="text-danger">*</span></label>
+                    <select id="spec-media" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+                      <option selected>Static</option>
+                      <option>Digital (DOOH)</option>
+                    </select>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label for="spec-facing" class="block font-label text-label-md text-on-surface">Facing / Direction</label>
+                    <select id="spec-facing" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+                      <option selected>Towards Tank Bund</option>
+                      <option>Towards Khairatabad</option>
+                      <option>Both Sides</option>
+                    </select>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label for="spec-illumination" class="block font-label text-label-md text-on-surface">Illumination</label>
+                    <select id="spec-illumination" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+                      <option selected>Backlit (Night Visibility)</option>
+                      <option>Frontlit (Floodlights)</option>
+                      <option>Non-lit</option>
+                    </select>
+                  </div>
+                </div>
+              </section>
+
+            </div>
+
+            <!-- Right Column (7 cols): Upload Media, Highlights, Map + Pricing -->
+            <div class="xl:col-span-7 space-y-gutter-md">
+
+              <!-- Upload Media -->
+              <section class="bg-surface border border-border rounded-md p-card-pad shadow-sm space-y-4">
+                <div class="flex items-start gap-3 pb-3 border-b border-border-subtle">
+                  <span class="w-8 h-8 rounded bg-adpinz-yellow-soft text-on-warning-bg inline-flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_library</span>
+                  </span>
+                  <div>
+                    <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Upload Media</h3>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Upload clear photos and location images of the hoarding.</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <!-- Preview 1 -->
+                  <div class="relative rounded overflow-hidden border border-border h-32 group">
+                    <img src="DATAURI" alt="Daytime hoarding view" class="w-full h-full object-cover" data-stitch-original-src="ee8e067f0a34e193===../../images/hoarding_necklace_road.jpg">
+                    <button type="button" aria-label="Remove image 1" class="absolute top-2 right-2 w-7 h-7 rounded bg-surface/95 border border-border text-danger inline-flex items-center justify-center shadow-sm hover:bg-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
+                  <!-- Preview 2 -->
+                  <div class="relative rounded overflow-hidden border border-border h-32 group">
+                    <img src="DATAURI" alt="Angle hoarding view" class="w-full h-full object-cover" data-stitch-original-src="7686a11bdaaeb9c1===../../images/hoarding_hitech_city.jpg">
+                    <button type="button" aria-label="Remove image 2" class="absolute top-2 right-2 w-7 h-7 rounded bg-surface/95 border border-border text-danger inline-flex items-center justify-center shadow-sm hover:bg-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
+                  <!-- Preview 3 -->
+                  <div class="relative rounded overflow-hidden border border-border h-32 group">
+                    <img src="DATAURI" alt="Night backlit hoarding view" class="w-full h-full object-cover" data-stitch-original-src="39d4e1061198379d===../../images/hoarding_night_backlit.jpg">
+                    <button type="button" aria-label="Remove image 3" class="absolute top-2 right-2 w-7 h-7 rounded bg-surface/95 border border-border text-danger inline-flex items-center justify-center shadow-sm hover:bg-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
+                  <!-- Upload Dropzone -->
+                  <label class="h-32 rounded border-2 border-dashed border-border bg-surface-subtle hover:border-on-surface-muted transition-colors duration-state-change flex flex-col items-center justify-center text-center p-3 cursor-pointer">
+                    <span class="material-symbols-outlined text-[24px] text-on-surface-muted mb-1" aria-hidden="true">cloud_upload</span>
+                    <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Add Photos / Videos</span>
+                    <span class="font-body text-caption text-on-surface-muted mt-0.5" data-design-text-token="caption">JPG, PNG, MP4 (Max 50 MB)</span>
+                    <input type="file" multiple accept="image/*,video/mp4" class="sr-only">
+                  </label>
+                </div>
+              </section>
+
+              <!-- Property Highlights / Key Metrics -->
+              <section class="bg-surface border border-adpinz-yellow rounded-md p-card-pad shadow-sm space-y-4">
+                <div class="flex items-start gap-3 pb-3 border-b border-border-subtle">
+                  <span class="w-8 h-8 rounded bg-adpinz-yellow-soft text-on-warning-bg inline-flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">star</span>
+                  </span>
+                  <div>
+                    <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Property Highlights / Key Metrics</h3>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Add measurable highlights and key advantages of this location.</p>
+                  </div>
+                </div>
+
+                <!-- 6 Editable Key Metric Cards (2 rows x 3 cols) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <!-- Traffic -->
+                  <div class="rounded-md bg-adpinz-yellow-soft/60 border border-adpinz-yellow-tint p-3 space-y-2">
+                    <label for="metric-traffic" class="flex items-center gap-2 font-label text-label-md text-on-surface">
+                      <span class="material-symbols-outlined text-[18px] text-on-warning-bg" aria-hidden="true">directions_car</span>
+                      <span>Traffic <span class="text-danger">*</span></span>
+                    </label>
+                    <div class="flex items-center gap-1.5">
+                      <input id="metric-traffic" type="text" value="2,50,000" class="w-full min-w-0 h-9 px-2 rounded border-border bg-surface font-body text-body-sm text-on-surface tabular-nums focus:border-on-surface focus:ring-0">
+                      <select aria-label="Traffic unit" class="w-[96px] h-9 px-1.5 rounded border-border bg-surface font-body text-caption text-on-surface focus:border-on-surface focus:ring-0 shrink-0">
+                        <option selected>Vehicles/Day</option>
+                        <option>Vehicles/Hr</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Views / Impressions -->
+                  <div class="rounded-md bg-adpinz-yellow-soft/60 border border-adpinz-yellow-tint p-3 space-y-2">
+                    <label for="metric-views" class="flex items-center gap-2 font-label text-label-md text-on-surface">
+                      <span class="material-symbols-outlined text-[18px] text-on-warning-bg" aria-hidden="true">visibility</span>
+                      <span>Views / Impressions <span class="text-danger">*</span></span>
+                    </label>
+                    <div class="flex items-center gap-1.5">
+                      <input id="metric-views" type="text" value="5,00,000" class="w-full min-w-0 h-9 px-2 rounded border-border bg-surface font-body text-body-sm text-on-surface tabular-nums focus:border-on-surface focus:ring-0">
+                      <select aria-label="Impressions frequency" class="w-20 h-9 px-1.5 rounded border-border bg-surface font-body text-caption text-on-surface focus:border-on-surface focus:ring-0 shrink-0">
+                        <option selected>Daily</option>
+                        <option>Weekly</option>
+                        <option>Monthly</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Population Density -->
+                  <div class="rounded-md bg-adpinz-yellow-soft/60 border border-adpinz-yellow-tint p-3 space-y-2">
+                    <label for="metric-density" class="flex items-center gap-2 font-label text-label-md text-on-surface">
+                      <span class="material-symbols-outlined text-[18px] text-on-warning-bg" aria-hidden="true">groups</span>
+                      <span>Population Density <span class="text-danger">*</span></span>
+                    </label>
+                    <select id="metric-density" class="w-full h-9 px-2.5 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                      <option selected>High</option>
+                      <option>Very High</option>
+                      <option>Medium</option>
+                    </select>
+                  </div>
+
+                  <!-- Visibility -->
+                  <div class="rounded-md bg-adpinz-yellow-soft/60 border border-adpinz-yellow-tint p-3 space-y-2">
+                    <label for="metric-visibility" class="flex items-center gap-2 font-label text-label-md text-on-surface">
+                      <span class="material-symbols-outlined text-[18px] text-on-warning-bg" aria-hidden="true">center_focus_strong</span>
+                      <span>Visibility <span class="text-danger">*</span></span>
+                    </label>
+                    <select id="metric-visibility" class="w-full h-9 px-2.5 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                      <option selected>Excellent</option>
+                      <option>Prime (Unobstructed)</option>
+                      <option>Good</option>
+                    </select>
+                  </div>
+
+                  <!-- Surroundings -->
+                  <div class="rounded-md bg-adpinz-yellow-soft/60 border border-adpinz-yellow-tint p-3 space-y-2">
+                    <label for="metric-surroundings" class="flex items-center gap-2 font-label text-label-md text-on-surface">
+                      <span class="material-symbols-outlined text-[18px] text-on-warning-bg" aria-hidden="true">location_on</span>
+                      <span>Surroundings <span class="text-danger">*</span></span>
+                    </label>
+                    <input id="metric-surroundings" type="text" value="Hotels, Malls" class="w-full h-9 px-2.5 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                  </div>
+
+                  <!-- Brand Exposure -->
+                  <div class="rounded-md bg-adpinz-yellow-soft/60 border border-adpinz-yellow-tint p-3 space-y-2">
+                    <label for="metric-exposure" class="flex items-center gap-2 font-label text-label-md text-on-surface">
+                      <span class="material-symbols-outlined text-[18px] text-on-warning-bg" aria-hidden="true">trending_up</span>
+                      <span>Brand Exposure <span class="text-danger">*</span></span>
+                    </label>
+                    <select id="metric-exposure" class="w-full h-9 px-2.5 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                      <option selected>High</option>
+                      <option>City-Wide Reach</option>
+                      <option>Premium</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Additional Highlights (Optional) -->
+                <div class="space-y-1.5 pt-1">
+                  <label for="additional-highlights" class="block font-label text-label-md text-on-surface">
+                    Additional Highlights <span class="font-body text-body-sm text-on-surface-muted">(Optional)</span>
+                  </label>
+                  <div class="relative">
+                    <input id="additional-highlights" type="text" maxlength="250" value="Located on a prime arterial road, close to major commercial and tourist areas with long-distance visibility." class="w-full h-10 pl-3 pr-16 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                    <span id="highlights-counter" class="absolute right-3 top-1/2 -translate-y-1/2 font-body text-caption text-on-surface-muted tabular-nums">107 / 250</span>
+                  </div>
+                </div>
+
+                <!-- Highlight Tags (Optional) -->
+                <div class="space-y-2">
+                  <span class="block font-label text-label-md text-on-surface">
+                    Highlight Tags <span class="font-body text-body-sm text-on-surface-muted">(Optional)</span>
+                  </span>
+                  <div id="highlight-tags-list" class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle border border-border font-label text-label-sm text-on-surface">
+                      <span>High Traffic</span>
+                      <button type="button" data-remove-tag aria-label="Remove High Traffic" class="text-on-surface-muted hover:text-on-surface inline-flex items-center">
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                      </button>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle border border-border font-label text-label-sm text-on-surface">
+                      <span>Long Distance View</span>
+                      <button type="button" data-remove-tag aria-label="Remove Long Distance View" class="text-on-surface-muted hover:text-on-surface inline-flex items-center">
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                      </button>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle border border-border font-label text-label-sm text-on-surface">
+                      <span>Prime Location</span>
+                      <button type="button" data-remove-tag aria-label="Remove Prime Location" class="text-on-surface-muted hover:text-on-surface inline-flex items-center">
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                      </button>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle border border-border font-label text-label-sm text-on-surface">
+                      <span>24×7 Exposure</span>
+                      <button type="button" data-remove-tag aria-label="Remove 24x7 Exposure" class="text-on-surface-muted hover:text-on-surface inline-flex items-center">
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                      </button>
+                    </span>
+                    <button id="add-tag-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface border border-border hover:bg-surface-subtle font-label text-label-sm text-on-surface transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
+                      <span>Add Tag</span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Bottom Row: Location Map + Pricing & Availability -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+
+                <!-- Location Map -->
+                <section class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex flex-col justify-between gap-4">
+                  <div class="flex items-center gap-2.5 pb-3 border-b border-border-subtle">
+                    <span class="w-8 h-8 rounded bg-adpinz-yellow-soft text-on-warning-bg inline-flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">map</span>
+                    </span>
+                    <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Location Map</h3>
+                  </div>
+
+                  <div class="rounded overflow-hidden border border-border h-36 bg-surface-subtle">
+                    <img src="DATAURI" alt="Map pin at Necklace Road, Hyderabad" class="w-full h-full object-cover" data-stitch-original-src="19a351ecadc7754b===../../images/location_map_necklace_road.jpg">
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="flex items-center gap-1.5 font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                      <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">location_on</span>
+                      <span>Necklace Road, Hyderabad, Telangana – 500004</span>
+                    </p>
+                    <a href="#map-preview" class="inline-flex items-center gap-1 font-label text-label-sm text-info hover:underline whitespace-nowrap shrink-0" data-design-text-token="label-sm">
+                      <span>View on Map</span>
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                    </a>
+                  </div>
+                </section>
+
+                <!-- Pricing & Availability -->
+                <section class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex flex-col justify-between gap-4">
+                  <div class="flex items-center gap-2.5 pb-3 border-b border-border-subtle">
+                    <span class="w-8 h-8 rounded bg-adpinz-yellow-soft text-on-warning-bg inline-flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">currency_rupee</span>
+                    </span>
+                    <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Pricing &amp; Availability</h3>
+                  </div>
+
+                  <div class="space-y-4">
+                    <div class="space-y-1.5">
+                      <label for="rental-price" class="block font-label text-label-md text-on-surface">Rental Price <span class="text-danger">*</span></label>
+                      <div class="flex items-center gap-2">
+                        <div class="flex-1 min-w-0 relative">
+                          <span class="absolute left-3 top-1/2 -translate-y-1/2 font-label text-label-md text-on-surface-muted">₹</span>
+                          <input id="rental-price" type="text" value="3,00,000" class="w-full h-10 pl-7 pr-3 rounded border-border bg-surface font-body text-body-md text-on-surface tabular-nums focus:border-on-surface focus:ring-0">
+                        </div>
+                        <select aria-label="Billing cycle" class="w-[112px] shrink-0 h-10 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                          <option selected>Per Month</option>
+                          <option>Per Week</option>
+                          <option>Per Campaign</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                      <div class="space-y-1.5">
+                        <label for="min-duration" class="block font-label text-label-md text-on-surface">Minimum Booking Duration <span class="text-danger">*</span></label>
+                        <select id="min-duration" class="w-full h-10 rounded border-border bg-surface font-body text-body-sm text-on-surface focus:border-on-surface focus:ring-0">
+                          <option selected>1 Month</option>
+                          <option>15 Days</option>
+                          <option>3 Months</option>
+                        </select>
+                      </div>
+
+                      <div class="space-y-1.5">
+                        <span class="block font-label text-label-md text-on-surface">Availability <span class="text-danger">*</span></span>
+                        <button id="availability-toggle" type="button" role="switch" aria-checked="true" class="w-full h-10 px-3 rounded-full border border-border bg-success-bg text-on-success-bg inline-flex items-center justify-center font-label text-label-md transition-colors duration-state-change">
+                          <span class="flex items-center gap-2">
+                            <span class="w-6 h-3.5 rounded-full bg-success inline-flex items-center justify-end p-0.5 shrink-0">
+                              <span class="w-2.5 h-2.5 rounded-full bg-surface block"></span>
+                            </span>
+                            <span data-design-text-token="label-md">Available</span>
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Form Action Footer -->
+          <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
+            <a href="../hoardings/HoardingsList.html" class="inline-flex items-center justify-center h-10 px-6 rounded bg-surface hover:bg-surface-subtle text-on-surface border border-border font-button text-button-md transition-colors duration-state-change">
+              <span data-design-text-token="button-md">Cancel</span>
+            </a>
+            <button type="button" class="inline-flex items-center justify-center h-10 px-6 rounded bg-surface hover:bg-surface-subtle text-on-surface border border-border font-button text-button-md transition-colors duration-state-change">
+              <span data-design-text-token="button-md">Save as Draft</span>
+            </button>
+            <button type="submit" class="inline-flex items-center justify-center h-10 px-7 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md transition-colors duration-state-change">
+              <span data-design-text-token="button-md">Publish Listing</span>
+            </button>
+          </div>
+        </form>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('sidebar-toggle');
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+
+      function setMobileSidebar(open) {
+        if (!sidebar || !backdrop) return;
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          if (window.innerWidth < 1024) {
+            setMobileSidebar(sidebar.classList.contains('-translate-x-full'));
+          } else {
+            sidebar.classList.toggle('hidden');
+          }
+        });
+      }
+
+      if (backdrop) {
+        backdrop.addEventListener('click', function () { setMobileSidebar(false); });
+      }
+
+      document.querySelectorAll('[data-nav-group]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const group = btn.getAttribute('data-nav-group');
+          const list = document.querySelector('[data-nav-list="' + group + '"]');
+          const chevron = btn.querySelector('[data-chevron]');
+          if (!list) return;
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          list.hidden = expanded;
+          if (chevron) chevron.style.transform = expanded ? 'rotate(-90deg)' : 'rotate(0deg)';
+        });
+      });
+
+      const desc = document.getElementById('listing-description');
+      const counter = document.getElementById('desc-counter');
+      if (desc && counter) {
+        desc.addEventListener('input', function () {
+          counter.textContent = desc.value.length + ' / 300';
+        });
+      }
+
+      const highlightsInput = document.getElementById('additional-highlights');
+      const highlightsCounter = document.getElementById('highlights-counter');
+      if (highlightsInput && highlightsCounter) {
+        highlightsInput.addEventListener('input', function () {
+          highlightsCounter.textContent = highlightsInput.value.length + ' / 250';
+        });
+      }
+
+      const tagsList = document.getElementById('highlight-tags-list');
+      const addTagBtn = document.getElementById('add-tag-btn');
+      if (tagsList) {
+        tagsList.addEventListener('click', function (e) {
+          const removeBtn = e.target.closest('[data-remove-tag]');
+          if (removeBtn && removeBtn.parentElement) {
+            removeBtn.parentElement.remove();
+          }
+        });
+      }
+      if (addTagBtn && tagsList) {
+        addTagBtn.addEventListener('click', function () {
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle border border-border font-label text-label-sm text-on-surface';
+          chip.innerHTML = '<span>LED Ready</span><button type="button" data-remove-tag aria-label="Remove LED Ready" class="text-on-surface-muted hover:text-on-surface inline-flex items-center"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span></button>';
+          tagsList.insertBefore(chip, addTagBtn);
+        });
+      }
+
+      const availBtn = document.getElementById('availability-toggle');
+      if (availBtn) {
+        availBtn.addEventListener('click', function () {
+          const isAvail = availBtn.getAttribute('aria-checked') === 'true';
+          availBtn.setAttribute('aria-checked', String(!isAvail));
+          const switchTrack = availBtn.querySelector('span > span:first-child');
+          const label = availBtn.querySelector('span > span:last-child');
+          const icon = availBtn.querySelector('.material-symbols-outlined');
+          if (isAvail) {
+            availBtn.className = 'w-full h-10 px-3 rounded-full border border-border bg-surface-subtle text-on-surface-muted inline-flex items-center justify-between font-label text-label-md transition-colors duration-state-change';
+            if (switchTrack) switchTrack.className = 'w-6 h-3.5 rounded-full bg-on-surface-muted inline-flex items-center justify-start p-0.5 shrink-0';
+            if (label) label.textContent = 'Unavailable';
+            if (icon) icon.textContent = 'cancel';
+          } else {
+            availBtn.className = 'w-full h-10 px-3 rounded-full border border-border bg-success-bg text-on-success-bg inline-flex items-center justify-between font-label text-label-md transition-colors duration-state-change';
+            if (switchTrack) switchTrack.className = 'w-6 h-3.5 rounded-full bg-success inline-flex items-center justify-end p-0.5 shrink-0';
+            if (label) label.textContent = 'Available';
+            if (icon) icon.textContent = 'check_circle';
+          }
+        });
+      }
+      // Hydrate form dropdowns from shared Master Data store (localStorage)
+      try {
+        const raw = localStorage.getItem('adpinz_master_data_v1');
+        if (raw) {
+          const store = JSON.parse(raw);
+          const bindSelect = function (id, key) {
+            const el = document.getElementById(id);
+            const entry = store && store[key];
+            if (!el || !entry || !Array.isArray(entry.options) || !entry.options.length) return;
+            const prev = el.value;
+            el.innerHTML = '';
+            entry.options.forEach(function (opt) {
+              const o = document.createElement('option');
+              o.textContent = opt;
+              o.value = opt;
+              if (opt === prev) o.selected = true;
+              el.appendChild(o);
+            });
+          };
+          bindSelect('ad-type', 'ad_type');
+          bindSelect('spec-size', 'spec_size');
+          bindSelect('spec-media', 'spec_media');
+          bindSelect('spec-facing', 'spec_facing');
+          bindSelect('spec-illumination', 'spec_illumination');
+          bindSelect('loc-state', 'geo_states');
+          bindSelect('loc-city', 'geo_cities');
+        }
+      } catch (e) {}
+
+      // Wire Service Category, Media Genre & Service-Wise Listing Creation Templates (from Super Admin)
+      const defaultServicesByCat = {
+        Outdoor: ['Hoardings & Billboards', 'Unipoles', 'Bus Shelters', 'Transit Media', 'LED Billboards (DOOH)', 'Wall Branding'],
+        Indoor: ['Mall Advertising', 'Cinema Advertising', 'Retail Branding', 'Lift Advertising', 'Office Branding', 'Airport Advertising'],
+        Digital: ['Social Media Ads', 'Google Ads', 'YouTube Advertising', 'Influencer Marketing', 'OTT / CTV Advertising', 'Website Banner Ads']
+      };
+      const defaultTemplates = {
+        'Outdoor': [
+          { label: 'Size (W x H)', type: 'Select', options: '60 ft x 20 ft, 50 ft x 20 ft, 40 ft x 15 ft, 30 ft x 10 ft', required: true },
+          { label: 'Media Type', type: 'Select', options: 'Static, Digital (DOOH)', required: true },
+          { label: 'Facing / Direction', type: 'Select', options: 'Towards Tank Bund, Towards Khairatabad, Both Sides', required: false },
+          { label: 'Illumination', type: 'Select', options: 'Backlit (Night Visibility), Frontlit (Floodlights), Non-lit', required: true }
+        ],
+        'Indoor': [
+          { label: 'Venue Type', type: 'Select', options: 'Shopping Mall, Tech Park, Residential', required: true },
+          { label: 'Screen / Kiosk Count', type: 'Number', options: '6 Screens', required: true },
+          { label: 'Display Format', type: 'Select', options: 'Digital Standee, Atrium Banner, Lift LED', required: true },
+          { label: 'Weekly Footfall', type: 'Number', options: '2,10,000 / wk', required: true }
+        ],
+        'Airline/Airport': [
+          { label: 'Terminal & Zone', type: 'Select', options: 'Departure, Arrival, Baggage Claim, Lounge', required: true },
+          { label: 'Display Format', type: 'Select', options: '4K Digital Wall, Backlit Lightbox, Aerobridge', required: true },
+          { label: 'Passenger Profile', type: 'Select', options: 'Domestic, International, Business Flyers', required: false },
+          { label: 'Monthly Flyers Reach', type: 'Number', options: '7,50,000 / wk', required: true }
+        ],
+        'Cinema': [
+          { label: 'Multiplex Chain', type: 'Select', options: 'PVR INOX, Cinepolis, AMB Cinemas', required: true },
+          { label: 'Screen Count', type: 'Number', options: '12 Screens', required: true },
+          { label: 'Ad Format', type: 'Select', options: '20s AV Spot, Mute Slide, Seat Branding', required: true },
+          { label: 'Movie Tier', type: 'Select', options: 'Blockbuster, IMAX, Gold Class', required: false }
+        ],
+        'Influencer': [
+          { label: 'Platform', type: 'Select', options: 'Instagram Reels, YouTube, LinkedIn', required: true },
+          { label: 'Creator Tier', type: 'Select', options: 'Nano, Micro (10K-100K), Macro', required: true },
+          { label: 'Deliverables', type: 'Select', options: '1 Reel + 2 Stories, Dedicated Video', required: true },
+          { label: 'Turnaround Days', type: 'Number', options: '5 Days', required: false }
+        ],
+        'Digital': [
+          { label: 'Channel', type: 'Select', options: 'Meta + Instagram, Google Search, YouTube', required: true },
+          { label: 'Campaign Objective', type: 'Select', options: 'Lead Gen, Brand Awareness, App Installs', required: true },
+          { label: 'Targeting Geography', type: 'Text', options: 'Pan-India, Metro Cities', required: true }
+        ],
+        'CTV': [
+          { label: 'OTT Platform', type: 'Select', options: 'JioCinema, Disney+ Hotstar, SonyLIV', required: true },
+          { label: 'Spot Duration', type: 'Select', options: 'Non-Skippable 15s, 20s Mid-roll', required: true },
+          { label: 'Target Devices', type: 'Select', options: 'Smart TV, FireTV, Apple TV', required: false }
+        ],
+        'Newspaper': [
+          { label: 'Publication', type: 'Select', options: 'Times of India, Eenadu, Hindu', required: true },
+          { label: 'Edition / City', type: 'Text', options: 'Mumbai, Hyderabad, Delhi NCR', required: true },
+          { label: 'Ad Position', type: 'Select', options: 'Front Page Jacket, Page 3, Classified', required: true }
+        ],
+        'Hyperlocal': [
+          { label: 'Touchpoint', type: 'Select', options: 'Gated Society, RWA Notice Board, Gate Barrier', required: true },
+          { label: 'Societies Covered', type: 'Number', options: '25 Societies', required: true },
+          { label: 'Radius (km)', type: 'Number', options: '3 km', required: false }
+        ],
+        'BTL': [
+          { label: 'Activation Type', type: 'Select', options: 'Mall Kiosk, Canter Van, Corporate Pop-up', required: true },
+          { label: 'Stall Size', type: 'Select', options: '10x10 ft, 20x10 ft', required: true },
+          { label: 'Promoters Included', type: 'Number', options: '2 Promoters', required: false }
+        ],
+        'Radio': [
+          { label: 'Station', type: 'Select', options: 'Red FM, Radio Mirchi, Fever FM', required: true },
+          { label: 'Timeband', type: 'Select', options: 'Morning Drive, Evening Drive, All Day', required: true },
+          { label: 'Spot Duration', type: 'Select', options: '10s, 20s, RJ Mention', required: true }
+        ],
+        'Sports': [
+          { label: 'Tournament / Property', type: 'Select', options: 'T20 League, ISL, Marathon', required: true },
+          { label: 'Asset Type', type: 'Select', options: 'Perimeter LED, Jersey Patch, Broadcast Bug', required: true }
+        ],
+        'Television': [
+          { label: 'Channel Genre', type: 'Select', options: 'National News, GEC, Regional', required: true },
+          { label: 'Ad Format', type: 'Select', options: 'Aston Band, L-Band, 10s FCT', required: true }
+        ],
+        'Impact Property': [
+          { label: 'Property Type', type: 'Select', options: 'Metro Station Naming, Airport Walkway, Landmark Wrap', required: true },
+          { label: 'Minimum Tenure', type: 'Select', options: '3 Months, 6 Months, 12 Months', required: true }
+        ],
+        'Digital PR': [
+          { label: 'Publication Tier', type: 'Select', options: 'Tier-1 Business, Tech Media, Startup Press', required: true },
+          { label: 'Turnaround Time', type: 'Select', options: '48 Hours, 5 Business Days', required: true }
+        ]
+      };
+
+      let adminTemplates = defaultTemplates;
+      try {
+        const cfgRaw = localStorage.getItem('adpinz_catalog_config_v1');
+        if (cfgRaw) {
+          const cfg = JSON.parse(cfgRaw);
+          if (cfg && cfg.templates) adminTemplates = Object.assign({}, defaultTemplates, cfg.templates);
+        }
+      } catch (e) {}
+
+      const catSelect = document.getElementById('service-category');
+      const genreSelect = document.getElementById('media-genre');
+      const adTypeSelect = document.getElementById('ad-type');
+      const specsGrid = document.getElementById('dynamic-specs-grid');
+      const specsTitle = document.getElementById('specs-section-title');
+      const specsBadge = document.getElementById('specs-template-badge');
+
+      function renderDynamicSpecs(genre) {
+        if (!specsGrid) return;
+        const fields = adminTemplates[genre] || adminTemplates['Outdoor'];
+        if (specsTitle) specsTitle.textContent = genre + ' Specifications';
+        if (specsBadge) specsBadge.textContent = 'Template: ' + genre;
+        specsGrid.innerHTML = fields.map(function (f) {
+          const reqStar = f.required ? ' <span class="text-danger">*</span>' : '';
+          if (f.type === 'Select') {
+            const opts = String(f.options || '').split(',').map(function (o) { return o.trim(); }).filter(Boolean);
+            return '<div class="space-y-1.5">' +
+              '<label class="block font-label text-label-md text-on-surface">' + f.label + reqStar + '</label>' +
+              '<select class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">' +
+                opts.map(function (o) { return '<option>' + o + '</option>'; }).join('') +
+              '</select>' +
+            '</div>';
+          }
+          return '<div class="space-y-1.5">' +
+            '<label class="block font-label text-label-md text-on-surface">' + f.label + reqStar + '</label>' +
+            '<input type="' + (f.type === 'Number' ? 'text' : 'text') + '" value="' + (f.options || '') + '" class="w-full h-10 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0" />' +
+          '</div>';
+        }).join('');
+      }
+
+      if (catSelect && adTypeSelect) {
+        catSelect.addEventListener('change', function () {
+          const list = defaultServicesByCat[catSelect.value] || defaultServicesByCat.Outdoor;
+          adTypeSelect.innerHTML = list.map(function (s) { return '<option>' + s + '</option>'; }).join('');
+          if (genreSelect) {
+            genreSelect.value = catSelect.value;
+            renderDynamicSpecs(genreSelect.value);
+          }
+        });
+      }
+      if (genreSelect) {
+        genreSelect.addEventListener('change', function () {
+          renderDynamicSpecs(genreSelect.value);
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

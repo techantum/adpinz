@@ -1,0 +1,41 @@
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+
+export async function requireUser() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    throw Object.assign(new Error("Unauthorized"), { status: 401 });
+  }
+  if (session.user.status === "SUSPENDED" || session.user.status === "INACTIVE") {
+    throw Object.assign(new Error("This account cannot access Adpinz right now."), { status: 403 });
+  }
+  return session.user;
+}
+
+export async function requireRole(slugs: string[]) {
+  const user = await requireUser();
+  if (user.onboardingStatus && user.onboardingStatus !== "COMPLETE") {
+    throw Object.assign(new Error("Complete onboarding to continue."), { status: 403 });
+  }
+  if (!user.roleSlug || !slugs.includes(user.roleSlug)) {
+    throw Object.assign(new Error("Forbidden"), { status: 403 });
+  }
+  return user;
+}
+
+export async function hasPermission(moduleKey: string, action: "canView" | "canCreate" | "canEdit" | "canDelete") {
+  const user = await requireUser();
+  if (!user.roleSlug) return false;
+  const role = await prisma.role.findUnique({
+    where: { slug: user.roleSlug },
+    include: { permissions: { where: { moduleKey } } },
+  });
+  return Boolean(role?.permissions[0]?.[action]);
+}
+
+export function jsonError(error: unknown) {
+  const status = typeof error === "object" && error && "status" in error ? Number(error.status) : 500;
+  const message = error instanceof Error ? error.message : "Unexpected error";
+  const code = typeof error === "object" && error && "code" in error ? String(error.code) : undefined;
+  return Response.json({ error: message, code }, { status: status || 500 });
+}

@@ -1,0 +1,567 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adpinz — Service Providers &amp; KYC</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1bb953a040dd4db===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'adpinz-yellow': '#FFC400',
+        'adpinz-yellow-hover': '#F2B900',
+        'adpinz-yellow-soft': '#FFF9E2',
+        'adpinz-yellow-tint': '#FEF3C7',
+        'on-adpinz-yellow': '#171717',
+        'sidebar-bg': '#111317',
+        'sidebar-surface': '#1B1E24',
+        'sidebar-text': '#E5E7EB',
+        'sidebar-muted': '#9CA3AF',
+        'sidebar-border': '#262A33',
+        'canvas-bg': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F9FAFB',
+        'on-surface': '#171717',
+        'on-surface-muted': '#667085',
+        'border': '#E5E7EB',
+        'border-subtle': '#F2F4F7',
+        'success': '#12883E',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#166534',
+        'info': '#3473DB',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E40AF',
+        'purple': '#8B5CF6',
+        'purple-bg': '#EDE9FE',
+        'on-purple-bg': '#5B21B6',
+        'warning-bg': '#FEF3C7',
+        'on-warning-bg': '#92400E',
+        'danger': '#DC2626',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'button-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'caption': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style id="adpinz-craft">
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: #FFC400 !important;
+      box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.22) !important;
+      outline: none !important;
+    }
+    button:active, a[class*="bg-adpinz-yellow"]:active {
+      transform: translateY(0.5px);
+    }
+    table thead th {
+      letter-spacing: 0.04em;
+    }
+    table tbody tr {
+      transition: background-color 120ms ease-out;
+    }
+    table tbody tr:hover {
+      background-color: rgba(255, 249, 226, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex relative">
+
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-sidebar-bg/50 z-30 lg:hidden hidden" aria-hidden="true"></div>
+
+    <!-- Left Sidebar (Identical Super Admin Shell) -->
+    <aside id="app-sidebar" class="fixed lg:sticky inset-y-0 left-0 z-40 w-[248px] shrink-0 bg-sidebar-bg text-sidebar-text h-screen flex flex-col border-r border-sidebar-border transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 lg:top-0 max-h-screen overflow-hidden" aria-label="Super Admin Sidebar">
+      <div class="px-5 pt-5 pb-4 border-b border-sidebar-border">
+        <a href="../admin-dashboard/AdminDashboard.html" class="inline-flex items-center gap-1 group focus-visible:outline-none">
+          <span class="font-headline text-headline-lg text-adpinz-yellow tracking-tight">adpinz</span>
+          <span class="font-label text-caption text-adpinz-yellow" aria-hidden="true">®</span>
+        </a>
+        <p class="font-label text-label-sm text-sidebar-muted mt-1" data-design-text-token="label-sm">Super Admin Console</p>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-1.5" aria-label="Super Admin Navigation">
+        <div class="px-3 pb-1">
+          <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Platform Control</span>
+        </div>
+
+        <a href="../admin-dashboard/AdminDashboard.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Overview</span>
+        </a>
+
+        <a href="AdminProviders.html" class="flex items-center justify-between px-3 py-2.5 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-lg transition-colors duration-state-change" aria-current="page">
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+            <span data-design-text-token="label-lg">Providers &amp; KYC</span>
+          </span>
+          <span id="sidebar-kyc-count" class="px-2 py-0.5 rounded-full bg-sidebar-bg text-adpinz-yellow font-label text-label-sm tabular-nums" data-design-text-token="label-sm">04</span>
+        </a>
+
+        <a href="../admin-inventory/AdminInventory.html" class="flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg">Inventory Queue</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-sidebar-surface text-adpinz-yellow font-label text-label-sm tabular-nums" data-design-text-token="label-sm">18</span>
+        </a>
+
+        <a href="../admin-bookings/AdminBookings.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">payments</span>
+          <span data-design-text-token="label-lg">Bookings &amp; Payouts</span>
+        </a>
+
+        <a href="../admin-roles/AdminRoles.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">admin_panel_settings</span>
+          <span data-design-text-token="label-lg">Roles &amp; Features</span>
+        </a>
+
+        <a href="../admin-catalog/AdminCatalog.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">category</span>
+          <span data-design-text-token="label-lg">Genres &amp; Services</span>
+        </a>
+
+        <a href="../admin-cms/AdminCMS.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">web</span>
+          <span data-design-text-token="label-lg">Website CMS</span>
+        </a>
+
+        <a href="../admin-settings/AdminSettings.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">tune</span>
+          <span data-design-text-token="label-lg">Settings &amp; Rates</span>
+        </a>
+
+        <div class="pt-4 mt-4 border-t border-sidebar-border space-y-1.5">
+          <div class="px-3 pb-1">
+            <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Quick Portals</span>
+          </div>
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-lg">Provider Portal</span>
+          </a>
+          <a href="../home/AdpinzHome.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">public</span>
+            <span data-design-text-token="label-lg">Public Marketplace</span>
+          </a>
+          <a href="../auth-role/AuthRoleSelect.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-sidebar-muted" aria-hidden="true">swap_horiz</span>
+            <span data-design-text-token="label-lg">Switch Role</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header -->
+      <header class="min-h-[72px] bg-surface border-b border-border px-page-margin flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <button id="sidebar-toggle" type="button" aria-label="Toggle navigation" class="inline-flex items-center justify-center w-10 h-10 rounded hover:bg-surface-subtle text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Service Providers &amp; KYC</h1>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <button id="export-report-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface focus-visible:ring-offset-2 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+            <span data-design-text-token="button-md">Export Report</span>
+          </button>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface hover:bg-surface-subtle text-on-surface border border-border transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-danger ring-2 ring-surface" aria-hidden="true"></span>
+          </button>
+
+          <div class="hidden sm:block h-7 w-px bg-border" aria-hidden="true"></div>
+
+          <a href="../auth-role/AuthRoleSelect.html" class="flex items-center gap-3 py-1 px-1.5 rounded hover:bg-surface-subtle transition-colors duration-state-change text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+            <span class="w-9 h-9 rounded-full bg-sidebar-bg text-adpinz-yellow inline-flex items-center justify-center font-label text-label-sm shrink-0">SA</span>
+            <span class="hidden md:flex flex-col">
+              <span class="font-title text-title-md text-on-surface leading-tight" data-design-text-token="title-md">Vikram Deshmukh</span>
+              <span class="font-body text-body-sm text-on-surface-muted leading-tight" data-design-text-token="body-sm">Super Admin</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted hidden md:inline-block" aria-hidden="true">keyboard_arrow_down</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin space-y-gutter-lg max-w-[1600px] w-full mx-auto">
+
+        <!-- KPI Row -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex flex-col justify-between min-h-[116px]">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Total Agencies</span>
+              <span class="w-9 h-9 rounded bg-adpinz-yellow-soft text-on-warning-bg inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">business</span></span>
+            </div>
+            <div class="flex items-baseline gap-2.5 mt-2">
+              <span class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">192</span>
+              <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">+8 this month</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex flex-col justify-between min-h-[116px]">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Pending KYC Review</span>
+              <span class="w-9 h-9 rounded bg-warning-bg text-on-warning-bg inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">hourglass_top</span></span>
+            </div>
+            <div class="flex items-baseline gap-2.5 mt-2">
+              <span id="kpi-pending-kyc" class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">04</span>
+              <span class="font-label text-label-sm text-on-warning-bg" data-design-text-token="label-sm">Avg SLA 18h</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex flex-col justify-between min-h-[116px]">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Verified Active</span>
+              <span class="w-9 h-9 rounded bg-success-bg text-on-success-bg inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">verified</span></span>
+            </div>
+            <div class="flex items-baseline gap-2.5 mt-2">
+              <span id="kpi-verified" class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">184</span>
+              <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">95.8% pass</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-card-pad shadow-sm flex flex-col justify-between min-h-[116px]">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Suspended / Hold</span>
+              <span class="w-9 h-9 rounded bg-surface-subtle text-danger inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">block</span></span>
+            </div>
+            <div class="flex items-baseline gap-2.5 mt-2">
+              <span class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">04</span>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Compliance hold</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Filter Bar & Table -->
+        <section class="bg-surface border border-border rounded-md shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-border flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-status-tab="all" class="px-3.5 py-1.5 rounded-full bg-sidebar-bg text-sidebar-text font-label text-label-sm transition-colors duration-state-change">All Providers</button>
+              <button type="button" data-status-tab="Pending KYC" class="px-3.5 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">Pending KYC (4)</button>
+              <button type="button" data-status-tab="Verified" class="px-3.5 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">Verified</button>
+              <button type="button" data-status-tab="Suspended" class="px-3.5 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">Suspended</button>
+            </div>
+            <div class="relative w-full sm:w-72">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+              <input id="provider-search" type="search" placeholder="Search agency, GSTIN, or city..." class="w-full h-10 pl-9 pr-3 rounded border border-border bg-surface text-body-sm text-on-surface placeholder:text-on-surface-muted">
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-subtle border-b border-border">
+                  <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">Agency Name</span></th>
+                  <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">City &amp; Primary Media</span></th>
+                  <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">GSTIN / PAN</span></th>
+                  <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">Active Units</span></th>
+                  <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted"><span data-design-text-token="label-sm">KYC Status</span></th>
+                  <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted text-right"><span data-design-text-token="label-sm">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="providers-tbody" class="divide-y divide-border-subtle">
+                <tr data-status="Pending KYC" class="h-16">
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-3">
+                      <span class="w-9 h-9 rounded-full bg-adpinz-yellow-soft border border-adpinz-yellow-tint text-on-warning-bg inline-flex items-center justify-center font-label text-label-sm shrink-0">DO</span>
+                      <div>
+                        <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Deccan Outdoor Media Pvt Ltd</p>
+                        <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Raghavendra Rao · +91 98480 21901</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Hyderabad</p>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Outdoor Hoardings &amp; Unipoles</p>
+                  </td>
+                  <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">36AABCD4812F1Z4</span></td>
+                  <td class="px-4 py-3"><span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">14</span></td>
+                  <td class="px-4 py-3"><span data-badge class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-bg text-on-warning-bg font-label text-label-sm" data-design-text-token="label-sm">Pending KYC</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" data-action="approve" class="px-3 py-1.5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-label text-label-sm transition-colors duration-state-change">Approve</button>
+                      <button type="button" data-action="inspect" class="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm transition-colors duration-state-change">Docs</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-status="Pending KYC" class="h-16">
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-3">
+                      <span class="w-9 h-9 rounded-full bg-info-bg text-on-info-bg inline-flex items-center justify-center font-label text-label-sm shrink-0">MP</span>
+                      <div>
+                        <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">MetroPulse Transit Ads LLP</p>
+                        <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Neha Kulkarni · +91 98201 44510</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Mumbai</p>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Metro Pillars &amp; Bus Shelters</p>
+                  </td>
+                  <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">27AAEFM9102K1Z8</span></td>
+                  <td class="px-4 py-3"><span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">22</span></td>
+                  <td class="px-4 py-3"><span data-badge class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-bg text-on-warning-bg font-label text-label-sm" data-design-text-token="label-sm">Pending KYC</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" data-action="approve" class="px-3 py-1.5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-label text-label-sm transition-colors duration-state-change">Approve</button>
+                      <button type="button" data-action="inspect" class="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm transition-colors duration-state-change">Docs</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-status="Verified" class="h-16">
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-3">
+                      <span class="w-9 h-9 rounded-full bg-sidebar-bg text-adpinz-yellow inline-flex items-center justify-center font-label text-label-sm shrink-0">AB</span>
+                      <div>
+                        <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">ABC Media Solutions</p>
+                        <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Suresh Nair · +91 99001 77820</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Hyderabad, Bengaluru</p>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">DOOH, Malls &amp; Hoardings</p>
+                  </td>
+                  <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">29AABCA7719M1Z1</span></td>
+                  <td class="px-4 py-3"><span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">48</span></td>
+                  <td class="px-4 py-3"><span data-badge class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm" data-design-text-token="label-sm">Verified</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <a href="../dashboard/Dashboard.html" class="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm transition-colors duration-state-change">View Portal</a>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-status="Verified" class="h-16">
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-3">
+                      <span class="w-9 h-9 rounded-full bg-purple-bg text-on-purple-bg inline-flex items-center justify-center font-label text-label-sm shrink-0">SO</span>
+                      <div>
+                        <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Skyline Outdoor Networks</p>
+                        <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Arjun Mehta · +91 98112 65090</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Bengaluru, Delhi NCR</p>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Airport &amp; Expressway Unipoles</p>
+                  </td>
+                  <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">07AABCS3321D1Z9</span></td>
+                  <td class="px-4 py-3"><span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">64</span></td>
+                  <td class="px-4 py-3"><span data-badge class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm" data-design-text-token="label-sm">Verified</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" data-action="inspect" class="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm transition-colors duration-state-change">Docs</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-status="Suspended" class="h-16">
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-3">
+                      <span class="w-9 h-9 rounded-full bg-surface-subtle text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm shrink-0">VN</span>
+                      <div>
+                        <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Vista Neon Displays</p>
+                        <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Kiran Patel · +91 97240 11234</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Ahmedabad</p>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">LED Billboards</p>
+                  </td>
+                  <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">24AABCV5519G1Z2</span></td>
+                  <td class="px-4 py-3"><span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">06</span></td>
+                  <td class="px-4 py-3"><span data-badge class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-subtle border border-border text-danger font-label text-label-sm" data-design-text-token="label-sm">Suspended</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" data-action="approve" class="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm transition-colors duration-state-change">Reinstate</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="admin-toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-md bg-sidebar-bg text-sidebar-text shadow-lg border border-sidebar-border">
+    <span class="material-symbols-outlined text-[18px] text-adpinz-yellow" aria-hidden="true">check_circle</span>
+    <span id="admin-toast-text" class="font-label text-label-md" data-design-text-token="label-md">Updated</span>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('app-sidebar');
+      var toggleBtn = document.getElementById('sidebar-toggle');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      function setSidebar(open) {
+        if (!sidebar || !backdrop) return;
+        sidebar.classList.toggle('-translate-x-full', !open);
+        backdrop.classList.toggle('hidden', !open);
+      }
+      if (toggleBtn) toggleBtn.addEventListener('click', function () {
+        setSidebar(sidebar.classList.contains('-translate-x-full'));
+      });
+      if (backdrop) backdrop.addEventListener('click', function () { setSidebar(false); });
+
+      var toast = document.getElementById('admin-toast');
+      var toastText = document.getElementById('admin-toast-text');
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        setTimeout(function () {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2500);
+      }
+
+      var currentTab = 'all';
+      var searchInput = document.getElementById('provider-search');
+      var rows = document.querySelectorAll('#providers-tbody tr');
+
+      function applyFilters() {
+        var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        rows.forEach(function (row) {
+          var status = row.getAttribute('data-status');
+          var text = row.textContent.toLowerCase();
+          var matchTab = currentTab === 'all' || status === currentTab;
+          var matchQuery = !q || text.indexOf(q) !== -1;
+          row.hidden = !(matchTab && matchQuery);
+        });
+      }
+
+      document.querySelectorAll('[data-status-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentTab = btn.getAttribute('data-status-tab');
+          document.querySelectorAll('[data-status-tab]').forEach(function (b) {
+            var active = b === btn;
+            b.className = active
+              ? 'px-3.5 py-1.5 rounded-full bg-sidebar-bg text-sidebar-text font-label text-label-sm transition-colors duration-state-change'
+              : 'px-3.5 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors duration-state-change';
+          });
+          applyFilters();
+        });
+      });
+
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+
+      document.querySelectorAll('[data-action="approve"]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var row = btn.closest('tr');
+          row.setAttribute('data-status', 'Verified');
+          var badge = row.querySelector('[data-badge]');
+          if (badge) {
+            badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm';
+            badge.textContent = 'Verified';
+          }
+          btn.textContent = 'Verified ✓';
+          btn.disabled = true;
+          btn.className = 'px-3 py-1.5 rounded bg-success-bg text-on-success-bg font-label text-label-sm';
+          showToast('Agency KYC approved and activated on marketplace.');
+        });
+      });
+
+      document.querySelectorAll('[data-action="inspect"]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showToast('GSTIN, PAN, and Municipal Permit verified (PDFs valid).');
+        });
+      });
+
+      var exportBtn = document.getElementById('export-report-btn');
+      if (exportBtn) exportBtn.addEventListener('click', function () {
+        showToast('Provider KYC directory exported to CSV.');
+      });
+    })();
+  </script>
+
+
+</body></html>

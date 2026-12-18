@@ -1,0 +1,595 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum KycStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum ListingStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  BOOKED
+  BLOCKED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  IN_EXECUTION
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  UPI
+  CARD
+  NETBANKING
+  PO_NEFT
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum EnquiryStatus {
+  NEW
+  QUOTED
+  CLOSED
+}
+
+enum QuotationStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
+enum OnboardingStatus {
+  PENDING_ROLE
+  PENDING_PROFILE
+  COMPLETE
+}
+
+enum ProviderOnboardingStatus {
+  PROFILE_INCOMPLETE
+  VERIFICATION_PENDING
+  SUBMITTED_FOR_APPROVAL
+  UNDER_REVIEW
+  APPROVED
+  CHANGES_REQUIRED
+  SUSPENDED
+  INACTIVE
+}
+
+enum OtpPurpose {
+  EMAIL_LOGIN
+  MOBILE_VERIFY
+  EMAIL_CHANGE
+  MOBILE_CHANGE
+  STEP_UP
+  IDENTITY_CHECK
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+model User {
+  id                String           @id @default(cuid())
+  email             String           @unique
+  name              String
+  phone             String?
+  phoneCountryCode  String?          @default("+91")
+  phoneVerifiedAt   DateTime?
+  avatarUrl         String?
+  googleId          String?          @unique
+  emailVerified     DateTime?
+  activeRoleId      String?
+  status            AccountStatus    @default(ACTIVE)
+  onboardingStatus  OnboardingStatus @default(COMPLETE)
+  city              String?
+  companyName       String?
+  termsAcceptedAt   DateTime?
+  pendingEmail      String?
+  createdAt         DateTime         @default(now())
+
+  activeRole   Role?                 @relation("ActiveRole", fields: [activeRoleId], references: [id])
+  roles        UserRole[]
+  provider     ServiceProvider?
+  memberships  ProviderMembership[]
+  customer     Customer?
+  partner      Partner?
+  cartItems    CartItem[]
+  campaigns    Campaign[]            @relation("AdvertiserCampaigns")
+  bookings     Booking[]             @relation("AdvertiserBookings")
+  activities   AuthActivity[]
+  invitations     Invitation[]          @relation("InvitedBy")
+  stepUpGrants    StepUpGrant[]
+  checkoutIntents CheckoutIntent[]
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model OtpToken {
+  id          String     @id @default(cuid())
+  destination String
+  purpose     OtpPurpose @default(EMAIL_LOGIN)
+  code        String
+  expiresAt   DateTime
+  attempts    Int        @default(0)
+  consumedAt  DateTime?
+  createdAt   DateTime   @default(now())
+
+  @@index([destination, purpose])
+}
+
+model OtpThrottle {
+  id            String    @id @default(cuid())
+  destination   String
+  purpose       OtpPurpose
+  sendCount     Int       @default(0)
+  windowStart   DateTime  @default(now())
+  lastSentAt    DateTime  @default(now())
+  lockedUntil   DateTime?
+
+  @@unique([destination, purpose])
+}
+
+model AuthActivity {
+  id        String   @id @default(cuid())
+  userId    String?
+  email     String?
+  action    String
+  detail    String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+}
+
+model StepUpGrant {
+  id        String   @id @default(cuid())
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model ProviderMembership {
+  id         String   @id @default(cuid())
+  providerId String
+  userId     String
+  roleTitle  String   @default("Owner / Admin")
+  status     String   @default("ACTIVE")
+  createdAt  DateTime @default(now())
+
+  provider ServiceProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, userId])
+}
+
+model Invitation {
+  id          String           @id @default(cuid())
+  email       String
+  providerId  String
+  roleTitle   String
+  invitedById String
+  status      InvitationStatus @default(PENDING)
+  expiresAt   DateTime
+  createdAt   DateTime         @default(now())
+
+  provider  ServiceProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  invitedBy User            @relation("InvitedBy", fields: [invitedById], references: [id])
+
+  @@index([email, status])
+}
+
+model Role {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String
+  isSystem    Boolean @default(true)
+
+  permissions FeaturePermission[]
+  users       UserRole[]
+  activeUsers User[]              @relation("ActiveRole")
+}
+
+model FeaturePermission {
+  id        String  @id @default(cuid())
+  roleId    String
+  moduleKey String
+  canView   Boolean @default(false)
+  canCreate Boolean @default(false)
+  canEdit   Boolean @default(false)
+  canDelete Boolean @default(false)
+  role      Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, moduleKey])
+}
+
+model ServiceCategory {
+  id           String  @id @default(cuid())
+  name         String
+  slug         String  @unique
+  icon         String
+  displayOrder Int     @default(0)
+  isActive     Boolean @default(true)
+
+  genres   Genre[]
+  listings MediaListing[]
+  templates ListingTemplate[]
+}
+
+model Genre {
+  id               String  @id @default(cuid())
+  name             String
+  slug             String  @unique
+  categoryId       String
+  icon             String  @default("category")
+  filterSchemaJson Json
+  isActive         Boolean @default(true)
+  webNav           Boolean @default(true)
+  providerEnabled  Boolean @default(true)
+
+  category  ServiceCategory @relation(fields: [categoryId], references: [id])
+  listings  MediaListing[]
+  templates ListingTemplate[]
+}
+
+model ListingTemplate {
+  id               String @id @default(cuid())
+  genreId          String
+  categoryId       String
+  name             String
+  fieldsSchemaJson Json
+
+  genre    Genre           @relation(fields: [genreId], references: [id])
+  category ServiceCategory @relation(fields: [categoryId], references: [id])
+}
+
+model ServiceProvider {
+  id                 String                    @id @default(cuid())
+  userId             String                    @unique
+  companyName        String
+  contactName        String                    @default("")
+  primaryCategory    String                    @default("")
+  gstNumber          String
+  kycStatus          KycStatus                 @default(PENDING)
+  onboardingStatus   ProviderOnboardingStatus  @default(PROFILE_INCOMPLETE)
+  commissionRate     Decimal                   @db.Decimal(5, 2)
+  address            String
+  city               String                    @default("Hyderabad")
+  bankAccount        String                    @default("")
+  logoPath           String?
+  isVerified         Boolean                   @default(false)
+  preferencesJson    Json                      @default("{}")
+
+  user        User                  @relation(fields: [userId], references: [id])
+  memberships ProviderMembership[]
+  invitations Invitation[]
+  listings    MediaListing[]
+  bookings    Booking[]
+  customers   Customer[]
+  partners    Partner[]
+  enquiries   Enquiry[]
+  payments    Payment[]
+}
+
+model MediaListing {
+  id             String         @id @default(cuid())
+  providerId     String
+  categoryId     String
+  genreId        String
+  title          String
+  slug           String         @unique
+  city           String
+  area           String
+  address        String
+  dimensions     String
+  illumination   String
+  pricePerMonth  Decimal        @db.Decimal(12, 2)
+  status         ListingStatus  @default(ACTIVE)
+  approvalStatus ApprovalStatus @default(PENDING)
+  attributesJson Json
+  imagesJson     Json
+  createdAt      DateTime       @default(now())
+
+  provider     ServiceProvider      @relation(fields: [providerId], references: [id])
+  category     ServiceCategory      @relation(fields: [categoryId], references: [id])
+  genre        Genre                @relation(fields: [genreId], references: [id])
+  availability ListingAvailability[]
+  cartItems    CartItem[]
+  bookings     Booking[]
+  quotations   QuotationItem[]
+}
+
+model ListingAvailability {
+  id        String             @id @default(cuid())
+  listingId String
+  startDate DateTime
+  endDate   DateTime
+  status    AvailabilityStatus @default(AVAILABLE)
+  listing   MediaListing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+model Customer {
+  id         String  @id @default(cuid())
+  providerId String?
+  userId     String? @unique
+  name       String
+  email      String
+  phone      String?
+  company    String?
+  city       String?
+  address    String?
+
+  provider  ServiceProvider? @relation(fields: [providerId], references: [id])
+  user      User?            @relation(fields: [userId], references: [id])
+  enquiries Enquiry[]
+  bookings  Booking[]
+}
+
+model Partner {
+  id         String  @id @default(cuid())
+  providerId String
+  userId     String? @unique
+  name       String
+  email      String
+  phone      String?
+  roleTitle  String
+  status     String  @default("ACTIVE")
+
+  provider ServiceProvider @relation(fields: [providerId], references: [id])
+  user     User?           @relation(fields: [userId], references: [id])
+}
+
+model MasterDropdown {
+  id       String  @id @default(cuid())
+  groupKey String
+  label    String
+  value    String
+  isActive Boolean @default(true)
+
+  @@unique([groupKey, value])
+}
+
+model Enquiry {
+  id         String        @id @default(cuid())
+  providerId String
+  customerId String?
+  listingId  String?
+  subject    String
+  message    String
+  status     EnquiryStatus @default(NEW)
+  createdAt  DateTime      @default(now())
+
+  provider   ServiceProvider @relation(fields: [providerId], references: [id])
+  customer   Customer?       @relation(fields: [customerId], references: [id])
+  quotations Quotation[]
+}
+
+model Quotation {
+  id         String          @id @default(cuid())
+  enquiryId  String?
+  providerId String
+  customerId String?
+  title      String
+  status     QuotationStatus @default(DRAFT)
+  subtotal   Decimal         @db.Decimal(12, 2)
+  gstAmount  Decimal         @db.Decimal(12, 2)
+  total      Decimal         @db.Decimal(12, 2)
+  createdAt  DateTime        @default(now())
+
+  enquiry  Enquiry?        @relation(fields: [enquiryId], references: [id])
+  items    QuotationItem[]
+}
+
+model QuotationItem {
+  id          String  @id @default(cuid())
+  quotationId String
+  listingId   String?
+  description String
+  months      Int     @default(1)
+  unitPrice   Decimal @db.Decimal(12, 2)
+  amount      Decimal @db.Decimal(12, 2)
+
+  quotation Quotation     @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  listing   MediaListing? @relation(fields: [listingId], references: [id])
+}
+
+model CartItem {
+  id                String   @id @default(cuid())
+  userId            String
+  listingId         String
+  durationMonths    Int      @default(1)
+  startDate         DateTime
+  customOptionsJson Json?
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing MediaListing @relation(fields: [listingId], references: [id])
+
+  @@unique([userId, listingId])
+}
+
+model Campaign {
+  id           String   @id @default(cuid())
+  name         String
+  advertiserId String
+  brandName    String
+  status       String   @default("ACTIVE")
+  createdAt    DateTime @default(now())
+
+  advertiser User      @relation("AdvertiserCampaigns", fields: [advertiserId], references: [id])
+  bookings   Booking[]
+}
+
+model Booking {
+  id           String        @id @default(cuid())
+  campaignId   String?
+  campaignName String
+  advertiserId String
+  providerId   String
+  listingId    String
+  customerId   String?
+  startDate    DateTime
+  endDate      DateTime
+  subtotal     Decimal       @db.Decimal(12, 2)
+  discount     Decimal       @db.Decimal(12, 2) @default(0)
+  gstAmount    Decimal       @db.Decimal(12, 2)
+  totalAmount  Decimal       @db.Decimal(12, 2)
+  status       BookingStatus @default(PENDING)
+  createdAt    DateTime      @default(now())
+
+  campaign   Campaign?        @relation(fields: [campaignId], references: [id])
+  advertiser User             @relation("AdvertiserBookings", fields: [advertiserId], references: [id])
+  provider   ServiceProvider  @relation(fields: [providerId], references: [id])
+  listing    MediaListing     @relation(fields: [listingId], references: [id])
+  customer   Customer?        @relation(fields: [customerId], references: [id])
+  payments   Payment[]
+  invoice    Invoice?
+  proofs     SiteProof[]
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  bookingId     String
+  providerId    String?
+  transactionId String        @unique
+  paymentMethod PaymentMethod
+  amount        Decimal       @db.Decimal(12, 2)
+  status        PaymentStatus @default(PENDING)
+  paidAt        DateTime?
+  notes         String?
+
+  booking  Booking          @relation(fields: [bookingId], references: [id])
+  provider ServiceProvider? @relation(fields: [providerId], references: [id])
+}
+
+model Invoice {
+  id            String   @id @default(cuid())
+  bookingId     String   @unique
+  invoiceNumber String   @unique
+  amount        Decimal  @db.Decimal(12, 2)
+  gstAmount     Decimal  @db.Decimal(12, 2)
+  issuedAt      DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+}
+
+model SiteProof {
+  id         String   @id @default(cuid())
+  bookingId  String
+  imagePath  String
+  gpsCoords  String?
+  notes      String?
+  uploadedAt DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+}
+
+model SiteBranding {
+  id              String @id @default("default")
+  logoLightPath   String
+  logoDarkPath    String
+  faviconPath     String
+  primaryColor    String
+  secondaryColor  String
+  fontHeading     String
+  fontBody        String
+  phone           String
+  email           String
+  address         String
+  socialLinksJson Json
+}
+
+model CmsPage {
+  id              String  @id @default(cuid())
+  slug            String  @unique
+  title           String
+  metaTitle       String
+  metaDescription String
+  ogImagePath     String?
+  sectionsJson    Json
+  footerScripts   String?
+  isPublished     Boolean @default(true)
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model PlatformSetting {
+  id                     String  @id @default("default")
+  gstRate                Decimal @db.Decimal(5, 2)
+  defaultCommission      Decimal @db.Decimal(5, 2)
+  currency               String  @default("INR")
+  otpExpiryMinutes       Int     @default(10)
+  otpMaxAttempts         Int     @default(5)
+  otpMaxResends          Int     @default(5)
+  resendCooldownSeconds  Int     @default(30)
+  stepUpMinutes          Int     @default(15)
+  highValueBookingAmount Decimal @default(500000) @db.Decimal(12, 2)
+}
+
+model CheckoutIntent {
+  id              String   @id @default(cuid())
+  userId          String
+  razorpayOrderId String   @unique
+  campaignName    String
+  brandName       String
+  paymentMethod   PaymentMethod
+  amount          Decimal  @db.Decimal(12, 2)
+  status          String   @default("CREATED")
+  resultJson      Json?
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

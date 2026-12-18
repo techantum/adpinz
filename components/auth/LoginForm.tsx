@@ -1,0 +1,253 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import { signIn } from "next-auth/react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AuthShell } from "@/components/auth/AuthShell";
+
+declare global {
+  interface Window {
+    grecaptcha?: {
+      ready: (cb: () => void) => void;
+      execute: (siteKey: string, options: { action: string }) => Promise<string>;
+    };
+  }
+}
+
+async function recaptchaToken() {
+  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+  if (!siteKey) return "";
+  if (!window.grecaptcha) {
+    await new Promise<void>((resolve, reject) => {
+      const existing = document.querySelector<HTMLScriptElement>("script[data-adpinz-recaptcha]");
+      if (existing) {
+        existing.addEventListener("load", () => resolve());
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
+      script.async = true;
+      script.dataset.adpinzRecaptcha = "1";
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("reCAPTCHA failed to load"));
+      document.head.appendChild(script);
+    }).catch(() => undefined);
+  }
+  if (!window.grecaptcha) return "";
+  await new Promise<void>((resolve) => window.grecaptcha?.ready(() => resolve()));
+  try {
+    return await window.grecaptcha.execute(siteKey, { action: "login" });
+  } catch {
+    return "";
+  }
+}
+
+export function LoginForm() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [sent, setSent] = useState(false);
+  const [masked, setMasked] = useState("");
+  const [hint, setHint] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setTimeout(() => setCooldown((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
+
+  async function sendOtp() {
+    setBusy(true);
+    setError("");
+    const token = await recaptchaToken();
+    const response = await fetch("/api/otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, recaptchaToken: token }),
+    });
+    const data = await response.json();
+    setBusy(false);
+    if (!response.ok) {
+      setError(data.error || "Unable to send the verification code.");
+      if (data.cooldownSeconds) setCooldown(data.cooldownSeconds);
+      return;
+    }
+    setSent(true);
+    setMasked(data.maskedEmail || email);
+    setCooldown(data.cooldownSeconds || 30);
+    if (data.devOtp) {
+      setHint(`Development code: ${data.devOtp}`);
+    } else {
+      setHint("We've sent a verification code to your email address.");
+    }
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (!sent) {
+      await sendOtp();
+      return;
+    }
+    setBusy(true);
+    setError("");
+    const verified = await fetch("/api/otp/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, otp }),
+    });
+    const payload = await verified.json();
+    if (!verified.ok) {
+      setBusy(false);
+      setError(payload.error || "The verification code is incorrect. Please try again.");
+      return;
+    }
+    const result = await signIn("otp", { email, otp, remember: remember ? "1" : "0", redirect: false });
+    if (result?.error) {
+      setBusy(false);
+      setError("Unable to start your session. Request a new code to continue.");
+      return;
+    }
+    const next = await fetch(`/api/auth/next?next=${encodeURIComponent(params.get("next") || "")}`);
+    const route = await next.json();
+    setBusy(false);
+    router.push(route.href || "/campaigns");
+    router.refresh();
+  }
+
+  async function continueWithGoogle() {
+    setError("");
+    const status = await fetch("/api/integrations").then((response) => response.json());
+    if (!status.google) {
+      setError("Google sign-in is not configured yet. Continue with email OTP.");
+      return;
+    }
+    await signIn("google", { callbackUrl: params.get("next") || "/campaigns" });
+  }
+
+  return (
+    <AuthShell>
+      <div className="w-full max-w-[460px] space-y-6 rounded-xl border border-surface/50 bg-surface/85 p-6 shadow-xl backdrop-blur-md sm:p-8">
+        <div className="space-y-1.5 text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-adpinz-yellow/50 bg-adpinz-yellow-soft px-3 py-1 font-label text-caption text-on-adpinz-yellow">
+            <span className="material-symbols-outlined text-[14px]">mark_email_read</span>
+            Passwordless Sign In
+          </span>
+          <h1 className="font-display text-headline-lg text-on-surface">{sent ? "Verify Your Email" : "Welcome to Adpinz"}</h1>
+          <p className="font-body text-body-md text-on-surface">
+            {sent ? "We've sent a verification code to your email address." : "Enter your email address to securely access Adpinz."}
+          </p>
+        </div>
+
+        <form onSubmit={onSubmit} className="space-y-4">
+          {!sent ? (
+            <div>
+              <label htmlFor="login-email" className="mb-1.5 block font-label text-label-md text-on-surface">
+                Email Address
+              </label>
+              <div className="relative">
+                <span className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-muted">
+                  mail
+                </span>
+                <input
+                  id="login-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@company.com"
+                  className="h-11 w-full rounded-lg border border-border bg-surface/90 pl-10 pr-3.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3 rounded-xl border border-adpinz-yellow/60 bg-adpinz-yellow-soft/80 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="login-otp" className="font-label text-label-md text-on-surface">
+                  Enter 6-Digit Email OTP
+                </label>
+                <button
+                  type="button"
+                  disabled={cooldown > 0 || busy}
+                  onClick={sendOtp}
+                  className="font-label text-caption text-info hover:underline disabled:text-on-surface-muted"
+                >
+                  {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend OTP"}
+                </button>
+              </div>
+              <input
+                id="login-otp"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={otp}
+                onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="Enter 6-digit code"
+                className="h-11 w-full rounded-lg border border-border bg-surface px-3.5 text-center font-body text-body-md tracking-widest text-on-surface tabular-nums focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow"
+              />
+              <p className="text-center font-caption text-caption text-on-surface">
+                Code sent to <span className="font-semibold">{masked}</span>
+              </p>
+              {hint ? <p className="text-center font-caption text-caption text-on-surface-muted">{hint}</p> : null}
+              <button
+                type="button"
+                onClick={() => {
+                  setSent(false);
+                  setOtp("");
+                  setError("");
+                }}
+                className="w-full font-label text-caption text-info hover:underline"
+              >
+                Change Email
+              </button>
+            </div>
+          )}
+
+          {!sent ? (
+            <label className="flex items-center gap-2 font-body text-body-sm text-on-surface">
+              <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+              Remember this device
+            </label>
+          ) : null}
+
+          {error ? <p className="font-body text-body-sm text-danger">{error}</p> : null}
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-adpinz-yellow font-button text-button-md text-on-adpinz-yellow shadow-sm transition-colors hover:bg-adpinz-yellow-hover"
+          >
+            <span>{busy ? "Please wait..." : sent ? "Verify OTP" : "Continue"}</span>
+            <span className="material-symbols-outlined text-[18px]">{sent ? "arrow_forward" : "send"}</span>
+          </button>
+        </form>
+
+        <div className="relative flex items-center py-1">
+          <div className="flex-grow border-t border-border" />
+          <span className="px-3 font-caption text-caption uppercase text-on-surface">or</span>
+          <div className="flex-grow border-t border-border" />
+        </div>
+
+        <button
+          type="button"
+          id="google-login-btn"
+          onClick={() => void continueWithGoogle()}
+          className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-border bg-surface/95 font-button text-label-md text-on-surface shadow-sm transition-colors hover:bg-surface"
+        >
+          <span className="material-symbols-outlined text-[18px] text-info">g_mobiledata</span>
+          <span>Continue with Google</span>
+        </button>
+
+        <div className="border-t border-border pt-4 text-center">
+          <p className="text-balance font-body text-caption text-on-surface">
+            Mobile number is only requested when you perform a sensitive business action—never required to sign in.
+          </p>
+        </div>
+      </div>
+    </AuthShell>
+  );
+}

@@ -1,0 +1,1100 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adpinz — Campaign Cart (Your Bag)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1bb953a040dd4db===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'adpinz-yellow': '#FFC400',
+        'adpinz-yellow-hover': '#F2B900',
+        'adpinz-yellow-soft': '#FFF9E2',
+        'adpinz-yellow-tint': '#FEF3C7',
+        'on-adpinz-yellow': '#171717',
+        'sidebar-bg': '#111317',
+        'sidebar-surface': '#1B1E24',
+        'sidebar-text': '#E5E7EB',
+        'sidebar-muted': '#9CA3AF',
+        'sidebar-border': '#262A33',
+        'canvas-bg': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F9FAFB',
+        'on-surface': '#171717',
+        'on-surface-muted': '#667085',
+        'border': '#E5E7EB',
+        'border-subtle': '#F2F4F7',
+        'success': '#12883E',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#166534',
+        'info': '#3473DB',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E40AF',
+        'purple': '#8B5CF6',
+        'purple-bg': '#EDE9FE',
+        'on-purple-bg': '#5B21B6',
+        'warning-bg': '#FEF3C7',
+        'on-warning-bg': '#92400E',
+        'danger': '#DC2626',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'button-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'caption': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style id="adpinz-craft">
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: #FFC400 !important;
+      box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.22) !important;
+      outline: none !important;
+    }
+    button:active, a[class*="bg-adpinz-yellow"]:active {
+      transform: translateY(0.5px);
+    }
+    table thead th {
+      letter-spacing: 0.04em;
+    }
+    table tbody tr {
+      transition: background-color 120ms ease-out;
+    }
+    table tbody tr:hover {
+      background-color: rgba(255, 249, 226, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-surface border-b border-border">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+      <a href="../home/AdpinzHome.html" class="flex items-center gap-2 shrink-0">
+        <span class="w-8 h-8 rounded bg-adpinz-yellow flex items-center justify-center text-on-adpinz-yellow">
+          <span class="material-symbols-outlined text-[20px]">campaign</span>
+        </span>
+        <span class="font-display text-headline-md text-on-surface tracking-tight">adpinz<sup class="text-caption text-on-surface-muted ml-0.5 font-bold">®</sup></span>
+      </a>
+
+      <form action="../services-list/ServicesList.html" method="get" class="hidden md:flex flex-1 max-w-[440px] relative">
+        <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
+        <input type="text" name="q" placeholder="Search &#34;Inorbit Mall&#34; or &#34;Outdoor Hoardings&#34;" class="w-full h-10 pl-10 pr-4 rounded-full border border-border bg-surface-subtle font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+      </form>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="../hoardings-create/AddHoardingListing.html" class="hidden lg:inline-flex items-center gap-1.5 h-10 px-3.5 rounded border border-border bg-surface hover:bg-surface-subtle font-button text-label-md text-on-surface transition-colors whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-muted">add_business</span>
+          List Your Inventory
+        </a>
+        <a href="../advertiser-dashboard/AdvertiserDashboard.html" class="hidden sm:inline-flex items-center gap-1.5 h-10 px-3 rounded border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-on-surface transition-colors whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-muted">campaign</span>
+          My Campaigns
+        </a>
+        <a href="CampaignCart.html" class="relative inline-flex items-center gap-1.5 h-10 px-3.5 rounded border-2 border-adpinz-yellow bg-adpinz-yellow-soft font-label text-label-md text-on-adpinz-yellow transition-colors whitespace-nowrap">
+          <span class="material-symbols-outlined text-[19px]">shopping_bag</span>
+          <span>Your Bag</span>
+          <span id="header-bag-count" class="px-1.5 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-caption tabular-nums">1</span>
+        </a>
+        <a href="../login/Login.html" class="inline-flex items-center gap-1.5 h-10 px-4 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px]">login</span>
+          Login
+        </a>
+      </div>
+    </div>
+
+    <!-- Secondary Primary-Color Service Categories Bar (Centered) -->
+    <nav aria-label="Service categories" class="bg-adpinz-yellow border-t border-adpinz-yellow-hover text-on-adpinz-yellow">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-11 flex items-center justify-center gap-6 overflow-x-auto">
+        <a href="../services-list/ServicesList.html?category=outdoor" class="inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-[16px]">signpost</span> Outdoor
+        </a>
+        <a href="../services-list/ServicesList.html?category=indoor" class="inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-[16px]">storefront</span> Indoor
+        </a>
+        <a href="../services-list/ServicesList.html?category=digital" class="inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-[16px]">tv</span> Digital
+        </a>
+        <a href="../services-list/ServicesList.html?category=indoor&amp;service=Mall+Advertising" class="inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-[16px]">shopping_bag</span> Mall Media
+        </a>
+        <a href="../services-list/ServicesList.html?category=outdoor&amp;service=Transit+Media" class="inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-[16px]">directions_bus</span> Transit
+        </a>
+        <a href="../services-list/ServicesList.html?category=indoor&amp;service=Cinema+Advertising" class="inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-[16px]">movie</span> Cinema
+        </a>
+        <a href="../services-list/ServicesList.html?category=indoor&amp;service=Airport+Advertising" class="inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-[16px]">flight</span> Airport
+        </a>
+        <a href="../services-list/ServicesList.html?category=outdoor&amp;service=Hoardings+%26+Billboards" class="inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-[16px]">view_carousel</span> Hoardings
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Page Title -->
+    <div class="flex items-center gap-2.5">
+      <span class="material-symbols-outlined text-[26px] text-on-surface">shopping_cart</span>
+      <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Campaign Cart</h1>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Column: Bag Items & Payment Help -->
+      <div class="lg:col-span-8 space-y-4">
+        <!-- Select All Bar -->
+        <div class="bg-surface border border-border rounded-xl px-5 py-3.5 flex items-center justify-between shadow-sm">
+          <label class="flex items-center gap-3 cursor-pointer">
+            <input id="select-all-cb" type="checkbox" checked class="rounded text-adpinz-yellow focus:ring-adpinz-yellow border-border">
+            <span class="font-label text-label-md text-on-surface">Select All</span>
+          </label>
+          <button id="clear-selected-btn" type="button" aria-label="Remove selected items" class="text-on-surface-muted hover:text-danger transition-colors">
+            <span class="material-symbols-outlined text-[20px]">delete_outline</span>
+          </button>
+        </div>
+
+        <!-- Cart Items Container -->
+        <div id="cart-items-list" class="space-y-4"></div>
+
+        <!-- Missed Something? -->
+        <div class="bg-surface border border-border rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <p class="font-title text-title-md text-on-surface">Missed something?</p>
+          <a href="../services-list/ServicesList.html" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-button text-label-md text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            Add More Items
+          </a>
+        </div>
+
+        <!-- Payment Help & FAQs (Competitor-inspired) -->
+        <section class="bg-surface border border-border rounded-xl p-5 space-y-4 shadow-sm">
+          <div class="flex items-center gap-3 pb-3 border-b border-border-subtle">
+            <span class="w-10 h-10 rounded-lg bg-surface-subtle border border-border flex items-center justify-center text-on-surface-muted">
+              <span class="material-symbols-outlined text-[20px]">credit_card</span>
+            </span>
+            <div>
+              <h2 class="font-title text-title-md text-on-surface">Payment Help</h2>
+              <p class="font-body text-caption text-on-surface-muted">Learn more about payment terms and booking conditions</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg bg-surface-subtle border border-border-subtle flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="w-28 h-20 rounded-lg overflow-hidden bg-surface border border-border shrink-0">
+              <img src="DATAURI" alt="Adpinz payment support specialist" class="w-full h-full object-cover" data-stitch-original-src="cd3acc96a8a743b0===../../images/illustration_payment_support.jpg">
+            </div>
+            <div class="space-y-1.5">
+              <p class="font-title text-title-md text-on-surface">Need Assistance?</p>
+              <ul class="font-body text-body-sm text-on-surface-muted space-y-1">
+                <li>• Email: <span class="text-on-surface font-medium">ad@adpinz.com</span></li>
+                <li>• Phone: <span class="text-on-surface font-medium tabular-nums">+91 800-555-0192</span></li>
+                <li>• Available: Mon–Sat, 9 AM – 6 PM IST</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-4 rounded-lg bg-surface-subtle border border-border-subtle">
+              <p class="font-label text-label-md text-on-surface">Q: Is my payment refundable?</p>
+              <p class="font-body text-body-sm text-on-surface-muted mt-1">A: Yes, if your campaign is not executed for any reason, the entire amount is refunded with zero deductions.</p>
+            </div>
+            <div class="p-4 rounded-lg bg-surface-subtle border border-border-subtle">
+              <p class="font-label text-label-md text-on-surface">Q: Can I pay after campaign execution?</p>
+              <p class="font-body text-body-sm text-on-surface-muted mt-1">A: Advance booking confirmation is required to lock media dates; enterprise credit terms are available for verified agencies.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Campaign Value Summary & Trust Signals -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="bg-surface border border-border rounded-xl p-6 space-y-5 shadow-sm">
+          <div class="flex items-center gap-2 pb-3 border-b border-border-subtle">
+            <span class="material-symbols-outlined text-[20px] text-on-surface">receipt_long</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Campaign Value</h2>
+          </div>
+
+          <div class="space-y-3 font-body text-body-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-on-surface-muted">Item Total</span>
+              <span id="summary-item-total" class="font-medium text-on-surface tabular-nums">₹1,65,000</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-on-surface-muted">Adpinz Partner Discount</span>
+              <span id="summary-discount" class="font-medium text-success tabular-nums">- ₹15,000</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-on-surface-muted">Campaign Handling Charges</span>
+              <span class="font-medium text-on-surface tabular-nums">₹0</span>
+            </div>
+            <div class="pt-3 border-t border-border-subtle flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface">Subtotal</span>
+              <span id="summary-subtotal" class="font-label text-label-md text-on-surface tabular-nums">₹1,50,000</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-on-surface-muted">Total Tax (18% GST)</span>
+              <span id="summary-tax" class="font-medium text-on-surface tabular-nums">₹27,000</span>
+            </div>
+            <div class="pt-3 border-t border-border flex items-center justify-between">
+              <div>
+                <p class="font-headline text-headline-md text-on-surface">Final Price</p>
+                <p class="font-caption text-caption text-on-surface-muted">Incl. all taxes and charges</p>
+              </div>
+              <span id="summary-final" class="font-headline text-headline-md text-on-surface tabular-nums">₹1,77,000</span>
+            </div>
+          </div>
+
+          <button id="move-to-campaign-btn" type="button" class="w-full h-12 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow shadow-sm transition-colors flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">campaign</span>
+            <span>Move to My Campaign</span>
+          </button>
+        </div>
+
+        <!-- Why Brands Trust Adpinz -->
+        <div class="bg-surface border border-border rounded-xl p-5 space-y-4 shadow-sm">
+          <h3 class="font-title text-title-md text-on-surface">Why brands trust Adpinz</h3>
+          <div class="space-y-3.5">
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-full bg-success-bg text-on-success-bg flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]">verified</span>
+              </span>
+              <div>
+                <p class="font-label text-label-md text-on-surface">100% refundable before execution</p>
+                <p class="font-caption text-caption text-on-surface-muted">Cancel anytime before mounting/playback starts for a full refund.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-full bg-warning-bg text-on-warning-bg flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]">fact_check</span>
+              </span>
+              <div>
+                <p class="font-label text-label-md text-on-surface">Creative checked &amp; approved</p>
+                <p class="font-caption text-caption text-on-surface-muted">We validate dimensions and specs before print or LED upload.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-full bg-info-bg text-on-info-bg flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]">support_agent</span>
+              </span>
+              <div>
+                <p class="font-label text-label-md text-on-surface">Dedicated Campaign Manager</p>
+                <p class="font-caption text-caption text-on-surface-muted">Single point of contact for approvals, GPS proofs, and updates.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal 1: Mandatory Mobile Number Verification Gate (Required for Google/Email users before booking) -->
+  <div id="mobile-gate-modal" hidden class="fixed inset-0 z-50 bg-sidebar-bg/70 flex items-center justify-center p-4">
+    <div class="bg-surface border border-border rounded-xl max-w-[460px] w-full p-6 space-y-5 shadow-lg">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-lg bg-adpinz-yellow-soft flex items-center justify-center text-on-adpinz-yellow">
+            <span class="material-symbols-outlined text-[22px]">smartphone</span>
+          </span>
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Verify Mobile Number</h2>
+            <p class="font-caption text-caption text-on-surface-muted">Mandatory for bookings &amp; campaign execution</p>
+          </div>
+        </div>
+        <button id="close-mobile-gate" type="button" class="text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+
+      <p class="font-body text-body-sm text-on-surface-muted">
+        Required only at checkout to confirm media bookings and receive live execution updates.
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label for="gate-mobile" class="block font-label text-label-md text-on-surface mb-1">Mobile Number</label>
+          <div class="flex gap-2">
+            <input id="gate-mobile" type="tel" placeholder="+91 98765 43210" class="flex-1 h-11 px-3.5 rounded-lg border border-border bg-surface font-body text-body-md text-on-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+            <button id="send-gate-otp-btn" type="button" class="h-11 px-4 rounded-lg border border-border bg-surface-subtle hover:bg-surface font-button text-label-md text-on-surface">Send OTP</button>
+          </div>
+        </div>
+        <div id="gate-otp-row" hidden>
+          <label for="gate-otp" class="block font-label text-label-md text-on-surface mb-1">Enter 4-Digit OTP</label>
+          <input id="gate-otp" type="text" maxlength="4" value="4829" class="w-full h-11 px-3.5 rounded-lg border border-border bg-surface font-body text-body-md text-on-surface tabular-nums focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow">
+        </div>
+      </div>
+
+      <button id="verify-gate-btn" type="button" class="w-full h-11 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors">
+        Verify &amp; Continue to Campaign
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal 2: Add to Your Media Space / Create Campaign (Competitor-inspired) -->
+  <div id="campaign-space-modal" hidden class="fixed inset-0 z-50 bg-sidebar-bg/70 flex items-center justify-center p-4">
+    <div class="bg-surface border border-border rounded-xl max-w-[820px] w-full overflow-hidden shadow-lg">
+      <div class="bg-sidebar-bg text-surface px-6 py-4 flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-surface">Add to your media space</h2>
+        <button id="close-space-modal" type="button" class="text-sidebar-muted hover:text-surface">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- Filter Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-label text-label-sm text-on-surface-muted mb-1">Campaign Name</label>
+            <input id="filter-camp-name" type="text" placeholder="Filter Campaign Name" class="w-full h-10 px-3 rounded-lg border border-border bg-surface-subtle font-body text-body-sm text-on-surface">
+          </div>
+          <div>
+            <label class="block font-label text-label-sm text-on-surface-muted mb-1">Brand Name</label>
+            <input id="filter-brand-name" type="text" placeholder="Filter Brand Name" class="w-full h-10 px-3 rounded-lg border border-border bg-surface-subtle font-body text-body-sm text-on-surface">
+          </div>
+          <div>
+            <label class="block font-label text-label-sm text-on-surface-muted mb-1">Status</label>
+            <select id="filter-camp-status" class="w-full h-10 px-3 rounded-lg border border-border bg-surface-subtle font-body text-body-sm text-on-surface">
+              <option value="all">All</option>
+              <option value="New">New</option>
+              <option value="Planning">Planning</option>
+              <option value="Approved">Approved</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="In Execution">In Execution</option>
+              <option value="Ended">Ended</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick Create Campaign Form -->
+        <div class="p-4 rounded-xl bg-adpinz-yellow-soft/60 border border-adpinz-yellow/50 space-y-3">
+          <p class="font-title text-title-md text-on-surface">Launch New Campaign</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="new-camp-name" type="text" value="Q1 Hyderabad Brand Awareness" placeholder="Campaign Name" class="h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface">
+            <input id="new-camp-brand" type="text" value="FinEdge Wealth" placeholder="Brand Name" class="h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface">
+          </div>
+        </div>
+
+        <!-- Success Banner -->
+        <div id="campaign-created-banner" hidden class="p-4 rounded-lg bg-success-bg text-on-success-bg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="font-label text-label-md">Campaign launched! Your active campaigns dashboard is now unlocked.</p>
+          <a href="../advertiser-dashboard/AdvertiserDashboard.html" class="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-label-md text-on-adpinz-yellow shrink-0">
+            <span>Open Your Campaigns</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-border-subtle">
+          <button id="cancel-space-btn" type="button" class="h-10 px-4 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-button text-label-md text-on-surface">Cancel</button>
+          <button id="submit-campaign-btn" type="button" class="h-10 px-5 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow inline-flex items-center gap-1.5">
+            <span>Continue to Payment</span>
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Payment Gateway -->
+  <div id="payment-gateway-modal" hidden class="fixed inset-0 z-50 bg-sidebar-bg/75 flex items-center justify-center p-4">
+    <div class="bg-surface border border-border rounded-xl max-w-[560px] w-full overflow-hidden shadow-xl">
+      <div class="bg-sidebar-bg text-surface px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-lg bg-adpinz-yellow text-on-adpinz-yellow flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">lock</span>
+          </span>
+          <div>
+            <h2 class="font-headline text-headline-md text-surface">Adpinz Secure Checkout</h2>
+            <p id="pg-campaign-meta" class="font-caption text-caption text-sidebar-muted">Q1 Hyderabad Brand Awareness · FinEdge Wealth</p>
+          </div>
+        </div>
+        <button id="close-pg-modal" type="button" class="text-sidebar-muted hover:text-surface">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- Order Amount Strip -->
+        <div class="p-4 rounded-lg bg-adpinz-yellow-soft/60 border border-adpinz-yellow/50 flex items-center justify-between gap-4">
+          <div>
+            <p class="font-caption text-caption text-on-surface-muted uppercase tracking-wider">Payable Amount (Incl. 18% GST)</p>
+            <p id="pg-payable-amount" class="font-display text-headline-lg text-on-surface tabular-nums mt-0.5">₹1,77,000</p>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg font-label text-caption">
+            <span class="material-symbols-outlined text-[14px]">verified_user</span>
+            100% Escrow Protected
+          </span>
+        </div>
+
+        <!-- Payment Method Tabs -->
+        <div class="grid grid-cols-4 gap-2" role="tablist">
+          <button type="button" data-pg-tab="upi" class="pg-tab-btn h-10 px-2 rounded-lg border-2 border-adpinz-yellow bg-adpinz-yellow-soft font-label text-label-sm text-on-adpinz-yellow flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">qr_code_2</span>
+            <span>UPI</span>
+          </button>
+          <button type="button" data-pg-tab="card" class="pg-tab-btn h-10 px-2 rounded-lg border border-border bg-surface-subtle hover:bg-surface font-label text-label-sm text-on-surface flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">credit_card</span>
+            <span>Card</span>
+          </button>
+          <button type="button" data-pg-tab="netbanking" class="pg-tab-btn h-10 px-2 rounded-lg border border-border bg-surface-subtle hover:bg-surface font-label text-label-sm text-on-surface flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">account_balance</span>
+            <span>NetBanking</span>
+          </button>
+          <button type="button" data-pg-tab="neft" class="pg-tab-btn h-10 px-2 rounded-lg border border-border bg-surface-subtle hover:bg-surface font-label text-label-sm text-on-surface flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">receipt_long</span>
+            <span>PO / NEFT</span>
+          </button>
+        </div>
+
+        <!-- UPI Panel -->
+        <div id="pg-panel-upi" class="pg-panel space-y-3">
+          <div>
+            <label for="pg-upi-id" class="block font-label text-label-sm text-on-surface mb-1">Enter UPI ID / VPA</label>
+            <input id="pg-upi-id" type="text" value="finance@okaxis" placeholder="yourname@okaxis" class="w-full h-11 px-3.5 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface">
+          </div>
+          <div class="grid grid-cols-4 gap-2 pt-1">
+            <button type="button" class="pg-upi-app h-9 rounded-lg border border-border bg-surface-subtle hover:border-adpinz-yellow font-label text-caption text-on-surface">GPay</button>
+            <button type="button" class="pg-upi-app h-9 rounded-lg border border-border bg-surface-subtle hover:border-adpinz-yellow font-label text-caption text-on-surface">PhonePe</button>
+            <button type="button" class="pg-upi-app h-9 rounded-lg border border-border bg-surface-subtle hover:border-adpinz-yellow font-label text-caption text-on-surface">Paytm</button>
+            <button type="button" class="pg-upi-app h-9 rounded-lg border border-border bg-surface-subtle hover:border-adpinz-yellow font-label text-caption text-on-surface">BHIM</button>
+          </div>
+        </div>
+
+        <!-- Card Panel -->
+        <div id="pg-panel-card" hidden class="pg-panel space-y-3">
+          <div>
+            <label for="pg-card-num" class="block font-label text-label-sm text-on-surface mb-1">Card Number</label>
+            <input id="pg-card-num" type="text" value="4532 •••• •••• 8841" class="w-full h-11 px-3.5 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface tabular-nums">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="pg-card-exp" class="block font-label text-label-sm text-on-surface mb-1">Expiry (MM/YY)</label>
+              <input id="pg-card-exp" type="text" value="08/29" class="w-full h-11 px-3.5 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface tabular-nums">
+            </div>
+            <div>
+              <label for="pg-card-cvv" class="block font-label text-label-sm text-on-surface mb-1">CVV</label>
+              <input id="pg-card-cvv" type="password" value="842" maxlength="4" class="w-full h-11 px-3.5 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface tabular-nums">
+            </div>
+          </div>
+        </div>
+
+        <!-- NetBanking Panel -->
+        <div id="pg-panel-netbanking" hidden class="pg-panel space-y-3">
+          <label for="pg-bank-select" class="block font-label text-label-sm text-on-surface mb-1">Select Corporate / Retail Bank</label>
+          <select id="pg-bank-select" class="w-full h-11 px-3.5 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface">
+            <option value="HDFC Bank">HDFC Bank</option>
+            <option value="ICICI Bank">ICICI Bank</option>
+            <option value="State Bank of India">State Bank of India</option>
+            <option value="Axis Bank">Axis Bank</option>
+            <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+          </select>
+        </div>
+
+        <!-- Corporate PO / NEFT Panel -->
+        <div id="pg-panel-neft" hidden class="pg-panel space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="pg-gstin" class="block font-label text-label-sm text-on-surface mb-1">Company GSTIN</label>
+              <input id="pg-gstin" type="text" value="36AABCF4821M1Z9" class="w-full h-11 px-3.5 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface uppercase">
+            </div>
+            <div>
+              <label for="pg-po-num" class="block font-label text-label-sm text-on-surface mb-1">PO / UTR Reference</label>
+              <input id="pg-po-num" type="text" value="PO-2027-FIN-091" class="w-full h-11 px-3.5 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface">
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-2 border-t border-border-subtle">
+          <button id="back-to-space-btn" type="button" class="h-11 px-4 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-button text-label-md text-on-surface">Back</button>
+          <button id="confirm-payment-btn" type="button" class="flex-1 h-11 px-5 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow shadow-sm transition-colors inline-flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">verified_user</span>
+            <span id="confirm-payment-label">Pay ₹1,77,000 Securely</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Post-Payment Success Popup -->
+  <div id="payment-success-modal" hidden class="fixed inset-0 z-50 bg-sidebar-bg/75 flex items-center justify-center p-4">
+    <div class="bg-surface border border-border rounded-xl max-w-[500px] w-full p-6 space-y-5 shadow-xl text-center">
+      <div class="w-16 h-16 mx-auto rounded-full bg-success-bg text-on-success-bg flex items-center justify-center">
+        <span class="material-symbols-outlined text-[36px]" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+      </div>
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-caption">Booking Confirmed</span>
+        <h2 class="font-display text-headline-lg text-on-surface">Payment Successful!</h2>
+        <p class="font-body text-body-sm text-on-surface-muted">Your media slots are locked and your campaign is now live in Your Campaigns.</p>
+      </div>
+
+      <div class="bg-surface-subtle border border-border rounded-xl p-4 text-left space-y-2.5 font-body text-body-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-on-surface-muted">Transaction ID</span>
+          <span id="ps-tx-id" class="font-mono font-medium text-on-surface tabular-nums">TXN-ADP-894210</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-on-surface-muted">GST Invoice No.</span>
+          <span id="ps-inv-id" class="font-mono font-medium text-on-surface tabular-nums">INV-2027-4418</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-on-surface-muted">Campaign</span>
+          <span id="ps-camp-name" class="font-medium text-on-surface">Q1 Hyderabad Brand Awareness</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-on-surface-muted">Payment Method</span>
+          <span id="ps-method" class="font-medium text-on-surface">UPI Instant</span>
+        </div>
+        <div class="pt-2 border-t border-border flex items-center justify-between">
+          <span class="font-label text-label-md text-on-surface">Amount Paid</span>
+          <span id="ps-amount" class="font-headline text-headline-md text-success tabular-nums">₹1,77,000</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-1">
+        <a href="../advertiser-dashboard/AdvertiserDashboard.html" class="flex-1 h-11 px-5 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow inline-flex items-center justify-center gap-2 transition-colors">
+          <span>Open Your Campaigns</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </a>
+        <a href="../services-list/ServicesList.html" class="h-11 px-4 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-button text-label-md text-on-surface inline-flex items-center justify-center transition-colors">
+          Browse More Media
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified CMS-Wired Dark Charcoal Footer -->
+  <footer class="bg-sidebar-bg text-sidebar-text border-t border-sidebar-border mt-12">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 space-y-10">
+      <!-- Top Columns: Brand + Platform + Genres + Newsletter -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-sidebar-border">
+        <div class="lg:col-span-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded bg-adpinz-yellow flex items-center justify-center text-on-adpinz-yellow">
+              <span class="material-symbols-outlined text-[20px]">campaign</span>
+            </span>
+            <span id="cms-ftr-wordmark" class="font-display text-headline-md text-surface">adpinz<sup class="text-caption text-adpinz-yellow ml-0.5">®</sup></span>
+          </div>
+          <p id="cms-ftr-bio" class="font-body text-body-sm text-sidebar-muted text-balance">
+            Enterprise advertising marketplace for Indoor, Outdoor, and Digital media.
+          </p>
+          <div class="space-y-1.5 pt-1 font-body text-body-sm text-sidebar-text">
+            <p class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-adpinz-yellow">call</span> <span id="cms-ftr-phone">+91 800-555-0192</span></p>
+            <p class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-adpinz-yellow">mail</span> <span id="cms-ftr-email">hello@adpinz.com</span></p>
+            <p class="flex items-start gap-2 text-sidebar-muted"><span class="material-symbols-outlined text-[16px] text-adpinz-yellow mt-0.5">location_on</span> <span id="cms-ftr-address">Level 8, Trendz Orbit, Hitech City Main Road, Hyderabad, Telangana 500081</span></p>
+          </div>
+          <div id="cms-ftr-socials" class="flex flex-wrap items-center gap-2 pt-2">
+            <a href="https://linkedin.com/company/adpinz" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">LinkedIn</a>
+            <a href="https://instagram.com/adpinz.india" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">Instagram</a>
+            <a href="https://x.com/adpinz" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">X</a>
+            <a href="https://youtube.com/@adpinz" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">YouTube</a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2">
+          <h3 class="font-title text-title-md text-surface mb-4">Platform</h3>
+          <ul class="space-y-2.5 font-body text-body-sm text-sidebar-muted">
+            <li><a href="../home/AdpinzHome.html" class="hover:text-surface transition-colors">Home</a></li>
+            <li><a href="../services-list/ServicesList.html" class="hover:text-surface transition-colors">Explore All Media</a></li>
+            <li><a href="../advertiser-dashboard/AdvertiserDashboard.html" class="hover:text-surface transition-colors">My Campaigns</a></li>
+            <li><a href="../campaign-cart/CampaignCart.html" class="hover:text-surface transition-colors">Campaign Cart</a></li>
+            <li><a href="../dashboard/Dashboard.html" class="hover:text-surface transition-colors">Service Provider Portal</a></li>
+            <li><a href="../hoardings-create/AddHoardingListing.html" class="hover:text-surface transition-colors">List Your Media Space</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3">
+          <h3 class="font-title text-title-md text-surface mb-4">Popular Genres</h3>
+          <ul id="cms-ftr-genres" class="grid grid-cols-2 gap-x-4 gap-y-2 font-body text-body-sm text-sidebar-muted">
+            <li><a href="../services-list/ServicesList.html?genre=Outdoor" class="hover:text-surface transition-colors">Outdoor</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=Indoor" class="hover:text-surface transition-colors">Indoor</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=Digital" class="hover:text-surface transition-colors">Digital</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=Airline%2FAirport" class="hover:text-surface transition-colors">Airline/Airport</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=Cinema" class="hover:text-surface transition-colors">Cinema</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=Influencer" class="hover:text-surface transition-colors">Influencer</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=CTV" class="hover:text-surface transition-colors">CTV</a></li>
+            <li><a href="../services-list/ServicesList.html?genre=Radio" class="hover:text-surface transition-colors">Radio</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3 space-y-3">
+          <h3 id="cms-ftr-nl-title" class="font-title text-title-md text-surface">Media Alerts Newsletter</h3>
+          <p id="cms-ftr-nl-sub" class="font-body text-body-sm text-sidebar-muted">Get weekly rate drops, seasonal inventory alerts, and city benchmarks.</p>
+          <form class="space-y-2" onsubmit="event.preventDefault();">
+            <input id="cms-ftr-nl-input" type="email" placeholder="Your Work Email" class="w-full h-10 px-3.5 rounded border border-sidebar-border bg-sidebar-surface font-body text-body-sm text-surface placeholder:text-sidebar-muted focus:border-adpinz-yellow focus:ring-0">
+            <button id="cms-ftr-nl-btn" type="submit" class="w-full h-10 px-4 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-label-md text-on-adpinz-yellow transition-colors">Subscribe</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Category-Wise Services Directory (Wired from Super Admin Catalog) -->
+      <div class="space-y-4 pb-8 border-b border-sidebar-border">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-title text-title-md text-surface">All Advertising Services by Category</h3>
+          <a href="../services-list/ServicesList.html" class="font-label text-label-sm text-adpinz-yellow hover:underline">View Full Directory →</a>
+        </div>
+        <div id="cms-ftr-services-by-category" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <p class="font-label text-label-md text-adpinz-yellow mb-2.5">Indoor Advertising</p>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-body-sm text-sidebar-muted">
+              <li><a href="../services-list/ServicesList.html?category=indoor&amp;service=Mall+Advertising" class="hover:text-surface">Mall Advertising</a></li>
+              <li><a href="../services-list/ServicesList.html?category=indoor&amp;service=Cinema+Advertising" class="hover:text-surface">Cinema Advertising</a></li>
+              <li><a href="../services-list/ServicesList.html?category=indoor&amp;service=Retail+Branding" class="hover:text-surface">Retail Branding</a></li>
+              <li><a href="../services-list/ServicesList.html?category=indoor&amp;service=Lift+Advertising" class="hover:text-surface">Lift Advertising</a></li>
+              <li><a href="../services-list/ServicesList.html?category=indoor&amp;service=Office+Branding" class="hover:text-surface">Office Branding</a></li>
+              <li><a href="../services-list/ServicesList.html?category=indoor&amp;service=Airport+Advertising" class="hover:text-surface">Airport Advertising</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="font-label text-label-md text-adpinz-yellow mb-2.5">Outdoor Advertising</p>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-body-sm text-sidebar-muted">
+              <li><a href="../services-list/ServicesList.html?category=outdoor&amp;service=Hoardings+%26+Billboards" class="hover:text-surface">Hoardings &amp; Billboards</a></li>
+              <li><a href="../services-list/ServicesList.html?category=outdoor&amp;service=Unipoles" class="hover:text-surface">Unipoles</a></li>
+              <li><a href="../services-list/ServicesList.html?category=outdoor&amp;service=Bus+Shelters" class="hover:text-surface">Bus Shelters</a></li>
+              <li><a href="../services-list/ServicesList.html?category=outdoor&amp;service=Transit+Media" class="hover:text-surface">Transit Media</a></li>
+              <li><a href="../services-list/ServicesList.html?category=outdoor&amp;service=LED+Billboards+(DOOH)" class="hover:text-surface">LED Billboards (DOOH)</a></li>
+              <li><a href="../services-list/ServicesList.html?category=outdoor&amp;service=Wall+Branding" class="hover:text-surface">Wall Branding</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="font-label text-label-md text-adpinz-yellow mb-2.5">Digital Advertising</p>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-body-sm text-sidebar-muted">
+              <li><a href="../services-list/ServicesList.html?category=digital&amp;service=Social+Media+Ads" class="hover:text-surface">Social Media Ads</a></li>
+              <li><a href="../services-list/ServicesList.html?category=digital&amp;service=Google+Ads" class="hover:text-surface">Google Ads</a></li>
+              <li><a href="../services-list/ServicesList.html?category=digital&amp;service=YouTube+Advertising" class="hover:text-surface">YouTube Advertising</a></li>
+              <li><a href="../services-list/ServicesList.html?category=digital&amp;service=Influencer+Marketing" class="hover:text-surface">Influencer Marketing</a></li>
+              <li><a href="../services-list/ServicesList.html?category=digital&amp;service=OTT+Advertising" class="hover:text-surface">OTT Advertising</a></li>
+              <li><a href="../services-list/ServicesList.html?category=digital&amp;service=Website+Banner+Ads" class="hover:text-surface">Website Banner Ads</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyright -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 font-body text-body-sm text-sidebar-muted">
+        <p id="cms-ftr-copy">© 2026 Adpinz Technologies Pvt. Ltd. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="../home/AdpinzHome.html#contact" class="hover:text-surface transition-colors">Terms &amp; Conditions</a>
+          <a href="../home/AdpinzHome.html#contact" class="hover:text-surface transition-colors">Privacy Policy</a>
+          <a href="../home/AdpinzHome.html#contact" class="hover:text-surface transition-colors">Contact Us</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script data-stitch-original-script="ee8e067f0a34e193===../../images/hoarding_necklace_road.jpg">
+    (function () {
+      const BAG_KEY = 'adpinz_campaign_bag_v1';
+      const CAMP_KEY = 'adpinz_advertiser_campaigns_v1';
+      const AUTH_KEY = 'adpinz_auth_user';
+
+      // Hydrate Category-Wise Services & Genres in Footer from Super Admin Catalog
+      try {
+        const rawCat = localStorage.getItem('adpinz_catalog_config_v1');
+        if (rawCat) {
+          const cfg = JSON.parse(rawCat);
+          const ftrCats = document.getElementById('cms-ftr-services-by-category');
+          if (ftrCats && Array.isArray(cfg.categories) && cfg.categories.length) {
+            ftrCats.innerHTML = cfg.categories.map(function (c) {
+              const svcs = (c.services || []).filter(function (s) { return s.active !== false; });
+              return '<div>' +
+                '<p class="font-label text-label-md text-adpinz-yellow mb-2.5">' + c.name + ' Advertising</p>' +
+                '<ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-body-sm text-sidebar-muted">' +
+                  svcs.map(function (s) {
+                    return '<li><a href="../services-list/ServicesList.html?category=' + encodeURIComponent(c.name.toLowerCase()) + '&service=' + encodeURIComponent(s.name) + '" class="hover:text-surface">' + s.name + '</a></li>';
+                  }).join('') +
+                '</ul>' +
+              '</div>';
+            }).join('');
+          }
+          const ftrGenres = document.getElementById('cms-ftr-genres');
+          if (ftrGenres && Array.isArray(cfg.genres) && cfg.genres.length) {
+            ftrGenres.innerHTML = cfg.genres.filter(function (g) { return g.webNav !== false; }).slice(0, 10).map(function (g) {
+              return '<li><a href="../services-list/ServicesList.html?genre=' + encodeURIComponent(g.name) + '" class="hover:text-surface transition-colors">' + g.name + '</a></li>';
+            }).join('');
+          }
+        }
+      } catch (e) {}
+
+      // Hydrate Page SEO, Branding & Footer from CMS
+      try {
+        const rawCms = localStorage.getItem('adpinz_website_cms_v1');
+        if (rawCms) {
+          const cms = JSON.parse(rawCms);
+          if (cms.pages && cms.pages.cart) {
+            const p = cms.pages.cart;
+            const secMap = {};
+            if (Array.isArray(p.sections)) {
+              p.sections.forEach(function (s) {
+                secMap[s.id] = {};
+                (s.fields || []).forEach(function (f) { secMap[s.id][f.key] = f.value; });
+              });
+            }
+            if (p.seoTitle) document.title = p.seoTitle;
+            const h1 = document.querySelector('main h1');
+            if (h1 && secMap.header && secMap.header.heroTitle) h1.textContent = secMap.header.heroTitle;
+            [
+              ['description', p.seoDesc],
+              ['keywords', p.seoKeywords],
+              ['robots', p.robots]
+            ].forEach(function (pair) {
+              if (!pair[1]) return;
+              let meta = document.querySelector('meta[name="' + pair[0] + '"]');
+              if (!meta) { meta = document.createElement('meta'); meta.name = pair[0]; document.head.appendChild(meta); }
+              meta.content = pair[1];
+            });
+          }
+          if (cms.footer) {
+            const bio = document.getElementById('cms-ftr-bio');
+            if (bio && cms.footer.bio) bio.textContent = cms.footer.bio;
+            const ph = document.getElementById('cms-ftr-phone');
+            if (ph && cms.footer.phone) ph.textContent = cms.footer.phone;
+            const em = document.getElementById('cms-ftr-email');
+            if (em && cms.footer.email) em.textContent = cms.footer.email;
+            const cp = document.getElementById('cms-ftr-copy');
+            if (cp && cms.footer.copyright) cp.textContent = cms.footer.copyright;
+          }
+          if (cms.branding) {
+            const b = cms.branding;
+            const addr = document.getElementById('cms-ftr-address');
+            if (addr && b.address) addr.textContent = b.address;
+            const ph = document.getElementById('cms-ftr-phone');
+            if (ph && b.phone) ph.textContent = b.phone;
+            const em = document.getElementById('cms-ftr-email');
+            if (em && b.email) em.textContent = b.email;
+            const soc = document.getElementById('cms-ftr-socials');
+            if (soc && b.social) {
+              const items = [
+                ['LinkedIn', b.social.linkedin],
+                ['Instagram', b.social.instagram],
+                ['X', b.social.x],
+                ['YouTube', b.social.youtube],
+                ['WhatsApp', b.social.whatsapp]
+              ].filter(function (x) { return x[1]; });
+              if (items.length) {
+                soc.innerHTML = items.map(function (x) {
+                  return '<a href="' + x[1] + '" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-sidebar-surface border border-sidebar-border font-caption text-caption text-sidebar-text hover:border-adpinz-yellow transition-colors">' + x[0] + '</a>';
+                }).join('');
+              }
+            }
+            if (b.colors) {
+              const r = document.documentElement.style;
+              if (b.colors.primary) r.setProperty('--brand-primary', b.colors.primary);
+              if (b.colors.hover) r.setProperty('--brand-hover', b.colors.hover);
+              if (b.colors.dark) r.setProperty('--brand-dark', b.colors.dark);
+              if (b.colors.canvas) r.setProperty('--brand-canvas', b.colors.canvas);
+            }
+          }
+        }
+      } catch (e) {}
+
+      function formatINR(num) {
+        return '₹' + Number(num).toLocaleString('en-IN');
+      }
+
+      function getBag() {
+        try {
+          const raw = localStorage.getItem(BAG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        return [
+          {
+            id: 'necklace-led-loop',
+            title: 'Digital LED Loop (10s Spot)',
+            mediaName: 'Necklace Road Junction LED Hoarding',
+            city: 'Hyderabad',
+            price: 150000,
+            qty: 1,
+            unit: 'Month',
+            img: 'DATAURI',
+            selected: true
+          }
+        ];
+      }
+
+      function saveBag(bag) {
+        try { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); } catch (e) {}
+      }
+
+      function renderCart() {
+        const bag = getBag();
+        const listEl = document.getElementById('cart-items-list');
+        document.getElementById('header-bag-count').textContent = String(bag.length);
+
+        let itemTotal = 0;
+        listEl.innerHTML = bag.map(function (item, idx) {
+          const lineTotal = item.price * item.qty;
+          if (item.selected !== false) itemTotal += lineTotal;
+          return (
+            '<div class="bg-surface border border-border rounded-xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+              '<div class="flex items-start gap-4">' +
+                '<input type="checkbox" data-idx="' + idx + '" class="item-cb mt-2 rounded text-adpinz-yellow focus:ring-adpinz-yellow border-border" ' + (item.selected !== false ? 'checked' : '') + ' />' +
+                '<img src="' + item.img + '" alt="' + item.mediaName + '" class="w-16 h-16 rounded-lg object-cover border border-border shrink-0" />' +
+                '<div class="space-y-1">' +
+                  '<h3 class="font-title text-title-md text-on-surface">' + item.title + '</h3>' +
+                  '<p class="font-body text-body-sm text-on-surface-muted">' + item.mediaName + ' · ' + item.city + '</p>' +
+                  '<div class="flex flex-wrap items-center gap-2 pt-2">' +
+                    '<div class="inline-flex items-center border border-border rounded-lg bg-surface-subtle">' +
+                      '<button type="button" data-dec="' + idx + '" class="w-8 h-8 flex items-center justify-center text-on-surface hover:bg-surface">-</button>' +
+                      '<span class="px-3 font-label text-label-sm tabular-nums">' + item.qty + ' ' + item.unit + '</span>' +
+                      '<button type="button" data-inc="' + idx + '" class="w-8 h-8 flex items-center justify-center text-on-surface hover:bg-surface">+</button>' +
+                    '</div>' +
+                    '<a href="../service-detail/ServiceDetail.html" class="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-label text-label-sm text-info inline-flex items-center">Customize</a>' +
+                    '<button type="button" data-remove="' + idx + '" class="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-label text-label-sm text-danger">Remove</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="text-right shrink-0">' +
+                '<p class="font-caption text-caption text-on-surface-muted tabular-nums">' + formatINR(item.price) + ' / ' + item.unit + '</p>' +
+                '<p class="font-headline text-headline-md text-on-surface tabular-nums mt-0.5">' + formatINR(lineTotal) + '</p>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        const discount = Math.round(itemTotal * 0.10);
+        const subtotal = itemTotal - discount;
+        const tax = Math.round(subtotal * 0.18);
+        const finalPrice = subtotal + tax;
+
+        document.getElementById('summary-item-total').textContent = formatINR(itemTotal);
+        document.getElementById('summary-discount').textContent = '- ' + formatINR(discount);
+        document.getElementById('summary-subtotal').textContent = formatINR(subtotal);
+        document.getElementById('summary-tax').textContent = formatINR(tax);
+        document.getElementById('summary-final').textContent = formatINR(finalPrice);
+
+        listEl.querySelectorAll('[data-inc]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const bagNow = getBag();
+            bagNow[Number(b.getAttribute('data-inc'))].qty += 1;
+            saveBag(bagNow);
+            renderCart();
+          });
+        });
+        listEl.querySelectorAll('[data-dec]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const bagNow = getBag();
+            const i = Number(b.getAttribute('data-dec'));
+            if (bagNow[i].qty > 1) bagNow[i].qty -= 1;
+            saveBag(bagNow);
+            renderCart();
+          });
+        });
+        listEl.querySelectorAll('[data-remove]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const bagNow = getBag();
+            bagNow.splice(Number(b.getAttribute('data-remove')), 1);
+            saveBag(bagNow);
+            renderCart();
+          });
+        });
+      }
+
+      renderCart();
+
+      const mobileModal = document.getElementById('mobile-gate-modal');
+      const spaceModal = document.getElementById('campaign-space-modal');
+      const pgModal = document.getElementById('payment-gateway-modal');
+      const successModal = document.getElementById('payment-success-modal');
+      let selectedPgMethod = 'UPI Instant';
+
+      function isMobileVerified() {
+        try {
+          const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || '{}');
+          return Boolean(auth.mobileVerified && auth.mobile);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      document.getElementById('move-to-campaign-btn').addEventListener('click', function () {
+        if (!isMobileVerified()) {
+          mobileModal.hidden = false;
+        } else {
+          spaceModal.hidden = false;
+        }
+      });
+
+      document.getElementById('close-mobile-gate').addEventListener('click', function () {
+        mobileModal.hidden = true;
+      });
+      document.getElementById('send-gate-otp-btn').addEventListener('click', function () {
+        document.getElementById('gate-otp-row').hidden = false;
+      });
+      document.getElementById('verify-gate-btn').addEventListener('click', function () {
+        const mob = document.getElementById('gate-mobile').value.trim() || '+91 98765 43210';
+        try {
+          const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || '{}');
+          auth.mobile = mob;
+          auth.mobileVerified = true;
+          localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+        } catch (e) {}
+        mobileModal.hidden = true;
+        spaceModal.hidden = false;
+      });
+
+      document.getElementById('close-space-modal').addEventListener('click', function () { spaceModal.hidden = true; });
+      document.getElementById('cancel-space-btn').addEventListener('click', function () { spaceModal.hidden = true; });
+
+      document.getElementById('submit-campaign-btn').addEventListener('click', function () {
+        const campName = document.getElementById('new-camp-name').value.trim() || 'Q1 Hyderabad Brand Awareness';
+        const brandName = document.getElementById('new-camp-brand').value.trim() || 'FinEdge Wealth';
+        const payable = document.getElementById('summary-final').textContent;
+        document.getElementById('pg-campaign-meta').textContent = campName + ' · ' + brandName;
+        document.getElementById('pg-payable-amount').textContent = payable;
+        document.getElementById('confirm-payment-label').textContent = 'Pay ' + payable + ' Securely';
+        spaceModal.hidden = true;
+        pgModal.hidden = false;
+      });
+
+      document.getElementById('close-pg-modal').addEventListener('click', function () { pgModal.hidden = true; });
+      document.getElementById('back-to-space-btn').addEventListener('click', function () {
+        pgModal.hidden = true;
+        spaceModal.hidden = false;
+      });
+
+      document.querySelectorAll('.pg-tab-btn').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const target = tab.getAttribute('data-pg-tab');
+          const labels = { upi: 'UPI Instant', card: 'Credit / Debit Card', netbanking: 'NetBanking', neft: 'Corporate PO / NEFT' };
+          selectedPgMethod = labels[target] || 'UPI Instant';
+          document.querySelectorAll('.pg-tab-btn').forEach(function (t) {
+            const active = t.getAttribute('data-pg-tab') === target;
+            t.className = active
+              ? 'pg-tab-btn h-10 px-2 rounded-lg border-2 border-adpinz-yellow bg-adpinz-yellow-soft font-label text-label-sm text-on-adpinz-yellow flex items-center justify-center gap-1.5'
+              : 'pg-tab-btn h-10 px-2 rounded-lg border border-border bg-surface-subtle hover:bg-surface font-label text-label-sm text-on-surface flex items-center justify-center gap-1.5';
+          });
+          document.querySelectorAll('.pg-panel').forEach(function (p) {
+            p.hidden = p.id !== ('pg-panel-' + target);
+          });
+        });
+      });
+
+      document.getElementById('confirm-payment-btn').addEventListener('click', function () {
+        const btn = this;
+        const lbl = document.getElementById('confirm-payment-label');
+        const originalText = lbl.textContent;
+        btn.disabled = true;
+        lbl.textContent = 'Processing Payment...';
+
+        setTimeout(function () {
+          const campName = document.getElementById('new-camp-name').value.trim() || 'Q1 Hyderabad Brand Awareness';
+          const brandName = document.getElementById('new-camp-brand').value.trim() || 'FinEdge Wealth';
+          const payable = document.getElementById('summary-final').textContent;
+          const txId = 'TXN-ADP-' + Math.floor(100000 + Math.random() * 899999);
+          const invId = 'INV-2027-' + Math.floor(1000 + Math.random() * 8999);
+
+          try {
+            const existing = JSON.parse(localStorage.getItem(CAMP_KEY) || '[]');
+            existing.unshift({
+              id: 'CMP-' + Math.floor(1000 + Math.random() * 9000),
+              name: campName,
+              brand: brandName,
+              status: 'In Execution',
+              spots: getBag().length,
+              budget: payable,
+              dates: 'Jan 05 – Feb 04, 2027',
+              txId: txId,
+              invoiceId: invId,
+              paymentMethod: selectedPgMethod
+            });
+            localStorage.setItem(CAMP_KEY, JSON.stringify(existing));
+          } catch (e) {}
+
+          document.getElementById('ps-tx-id').textContent = txId;
+          document.getElementById('ps-inv-id').textContent = invId;
+          document.getElementById('ps-camp-name').textContent = campName;
+          document.getElementById('ps-method').textContent = selectedPgMethod;
+          document.getElementById('ps-amount').textContent = payable;
+
+          btn.disabled = false;
+          lbl.textContent = originalText;
+          pgModal.hidden = true;
+          successModal.hidden = false;
+        }, 500);
+      });
+    })();
+  </script>
+
+
+</body></html>
