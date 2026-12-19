@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { inr } from "@/lib/format";
 import { markAdpinzHydrated } from "@/components/stitch/hydration";
+import { toInternalAdminPath } from "@/lib/portal-href";
 
 type Portal = {
   user: { id: string; name: string; email: string };
@@ -42,7 +43,7 @@ type Portal = {
   categoryGmv: { name: string; amount: number; percent: number }[];
   cityStats: { city: string; units: number; agencies: number; gmv: number }[];
   analytics?: { activeUsers: number; sessions: number; pageViews: number } | null;
-  integrations?: { resend: boolean; razorpay: boolean; places: boolean; recaptcha: boolean; ga4: boolean; google: boolean };
+  integrations?: { resend: boolean; razorpay: boolean; places: boolean; recaptcha: boolean; recaptchaKeysPresent?: boolean; ga4: boolean; google: boolean };
 };
 
 type Provider = {
@@ -56,6 +57,7 @@ type Provider = {
   primaryCategory: string;
   kycStatus: string;
   listings: number;
+  slug?: string;
 };
 
 type Listing = {
@@ -297,7 +299,7 @@ function sectionEntries(sections: unknown) {
 }
 
 export function AdminHydrator() {
-  const pathname = usePathname();
+  const pathname = toInternalAdminPath(usePathname());
   const router = useRouter();
   const portalRef = useRef<Portal | null>(null);
   const activeRoleId = useRef("");
@@ -515,12 +517,12 @@ export function AdminHydrator() {
                   : `<button type="button" data-kyc="${esc(provider.id)}" data-status="APPROVED" class="px-3 py-1.5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-label text-label-sm">Approve</button>
                      <button type="button" data-kyc="${esc(provider.id)}" data-status="REJECTED" class="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm">Reject</button>`;
               return `<tr data-status="${esc(label)}" class="h-16">
-                <td class="px-4 py-3"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-adpinz-yellow-soft border border-adpinz-yellow-tint text-on-warning-bg inline-flex items-center justify-center font-label text-label-sm shrink-0">${esc(initials(provider.companyName))}</span><div><p class="font-label text-label-md text-on-surface">${esc(provider.companyName)}</p><p class="font-body text-body-sm text-on-surface-muted">${esc(provider.contactName || provider.email)}${provider.phone ? ` · ${esc(provider.phone)}` : ""}</p></div></div></td>
+                <td class="px-4 py-3"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-adpinz-yellow-soft border border-adpinz-yellow-tint text-on-warning-bg inline-flex items-center justify-center font-label text-label-sm shrink-0">${esc(initials(provider.companyName))}</span><div><p class="font-label text-label-md text-on-surface">${esc(provider.companyName)}</p><p class="font-body text-body-sm text-on-surface-muted">${esc(provider.contactName || provider.email)}${provider.phone ? ` · ${esc(provider.phone)}` : ""}</p><p class="font-body text-body-sm text-on-surface-muted">Workspace ${esc(provider.slug || "")}</p></div></div></td>
                 <td class="px-4 py-3"><p class="font-label text-label-md text-on-surface">${esc(provider.city)}</p><p class="font-body text-body-sm text-on-surface-muted">${esc(provider.primaryCategory || "Media agency")}</p></td>
                 <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface tabular-nums">${esc(provider.gstNumber || "—")}</span></td>
                 <td class="px-4 py-3"><span class="font-label text-label-md text-on-surface tabular-nums">${provider.listings}</span></td>
                 <td class="px-4 py-3"><span class="${badgeClass(kind)}">${esc(label)}</span></td>
-                <td class="px-4 py-3 text-right"><div class="inline-flex items-center gap-2">${action}</div></td>
+                <td class="px-4 py-3 text-right"><div class="inline-flex items-center gap-2"><button type="button" data-slug="${esc(provider.id)}" data-current="${esc(provider.slug || "")}" class="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm">Slug</button>${action}</div></td>
               </tr>`;
             })
             .join("")
@@ -872,7 +874,12 @@ export function AdminHydrator() {
       if (!status) return;
       const note = Array.from(document.querySelectorAll("main p")).find((node) => (node.textContent || "").includes("Email OTP / Google login"));
       if (note) {
-        note.textContent = `Email OTP uses ${status.resend ? "Resend" : "console mail"}. Razorpay ${status.razorpay ? "live" : "offline"}. Google Places ${status.places ? "live" : "offline"}. reCAPTCHA ${status.recaptcha ? "live" : "offline"}. GA4 ${status.ga4 ? "live" : "waiting for a complete service account"}. Google login ${status.google ? "configured" : "awaiting OAuth client IDs"}.`;
+        const recaptchaLabel = status.recaptcha
+          ? "live"
+          : status.recaptchaKeysPresent
+            ? "waiting for the distinct secret key"
+            : "offline";
+        note.textContent = `Email OTP uses ${status.resend ? "Resend" : "console mail"}. Razorpay ${status.razorpay ? "live" : "offline"}. Google Places ${status.places ? "live" : "offline"}. reCAPTCHA ${recaptchaLabel}. GA4 ${status.ga4 ? "live" : "waiting for a complete service account"}. Google login ${status.google ? "configured" : "awaiting OAuth client IDs"}.`;
       }
     }
 
@@ -930,6 +937,17 @@ export function AdminHydrator() {
       document.getElementById("providers-tbody")?.addEventListener(
         "click",
         async (event) => {
+          const slugBtn = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-slug]");
+          if (slugBtn) {
+            const next = window.prompt("Workspace slug", slugBtn.dataset.current || "");
+            if (!next) return;
+            const payload = await adminAction({ action: "provider-slug", id: slugBtn.dataset.slug, slug: next });
+            if (payload) {
+              toast("Workspace URL updated.");
+              await reload();
+            }
+            return;
+          }
           const btn = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-kyc]");
           if (!btn) return;
           const payload = await adminAction({ action: "kyc", id: btn.dataset.kyc, status: btn.dataset.status });

@@ -1,14 +1,12 @@
 import { prisma } from "@/lib/prisma";
-import { jsonError, requireRole } from "@/lib/guards";
+import { jsonError, requireProvider } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 import { getProviderChecklist } from "@/lib/provider-onboarding";
 import { integrationStatus } from "@/lib/integrations";
 
 export async function GET() {
   try {
-    const user = await requireRole(["provider"]);
-    if (!user.providerId) return Response.json({ error: "Provider profile missing." }, { status: 400 });
-    const providerId = user.providerId;
+    const { user, providerId } = await requireProvider();
 
     const [provider, listings, bookings, customers, partners, enquiries, quotations, payments, masters, genres, slots, proofs, checklist] =
       await Promise.all([
@@ -109,6 +107,7 @@ export async function GET() {
         approvalStatus: listing.approvalStatus,
         genreId: listing.genreId,
         genre: listing.genre.name,
+        genreSlug: listing.genre.slug,
         category: listing.category.name,
         categorySlug: listing.category.slug,
         image: Array.isArray(listing.imagesJson) ? String(listing.imagesJson[0] || "/images/hoarding_necklace_road.jpg") : "/images/hoarding_necklace_road.jpg",

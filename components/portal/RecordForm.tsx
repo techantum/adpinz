@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImageUpload } from "@/components/ui/ImageUpload";
 import { MobileGate } from "@/components/auth/MobileGate";
+import { goToHref } from "@/lib/portal-href";
 
 export function RecordForm({
   resource,
@@ -67,7 +68,7 @@ export function RecordForm({
       setError(data.error || "Save failed");
       return;
     }
-    router.push(redirectTo);
+    goToHref(redirectTo, router.push);
     router.refresh();
   }
 
@@ -115,7 +116,7 @@ export function RecordForm({
             body: JSON.stringify(pendingPayload),
           });
           if (retry.ok) {
-            router.push(redirectTo);
+            goToHref(redirectTo, router.push);
             router.refresh();
           }
         }}

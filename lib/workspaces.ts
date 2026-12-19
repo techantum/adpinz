@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { portalOrigin, type PortalKind } from "@/lib/portal";
 
 export type Workspace = {
   id: string;
@@ -8,7 +9,11 @@ export type Workspace = {
   href: string;
 };
 
-export async function listWorkspaces(userId: string): Promise<Workspace[]> {
+function origin(portal: PortalKind, host?: string | null) {
+  return portalOrigin(portal, host || "localhost:3000", process.env.NODE_ENV === "production" ? "https" : "http");
+}
+
+export async function listWorkspaces(userId: string, host?: string | null): Promise<Workspace[]> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
@@ -28,19 +33,33 @@ export async function listWorkspaces(userId: string): Promise<Workspace[]> {
       label: user.companyName || user.name || "Advertiser",
       subtitle: slugs.has("agency") && !slugs.has("advertiser") ? "Agency" : "Advertiser",
       roleSlug: slugs.has("advertiser") ? "advertiser" : "agency",
-      href: "/campaigns",
+      href: `${origin("customer", host)}/dashboard`,
     });
   }
 
-  const provider = user.provider || user.memberships[0]?.provider;
-  if (provider || slugs.has("provider")) {
-    workspaces.push({
-      id: provider?.id || "provider",
-      label: provider?.companyName || "Service Provider",
-      subtitle: "Service Provider",
-      roleSlug: "provider",
-      href: "/provider/dashboard",
-    });
+  const providers = new Map<string, { id: string; companyName: string; slug: string }>();
+  if (user.provider) providers.set(user.provider.id, user.provider);
+  for (const membership of user.memberships) providers.set(membership.provider.id, membership.provider);
+
+  if (providers.size || slugs.has("provider")) {
+    for (const provider of providers.values()) {
+      workspaces.push({
+        id: provider.id,
+        label: provider.companyName || "Service Provider",
+        subtitle: "Service Provider",
+        roleSlug: "provider",
+        href: `${origin("provider", host)}/${provider.slug}/dashboard`,
+      });
+    }
+    if (!providers.size) {
+      workspaces.push({
+        id: "provider",
+        label: "Service Provider",
+        subtitle: "Service Provider",
+        roleSlug: "provider",
+        href: `${origin("provider", host)}/login`,
+      });
+    }
   }
 
   if (slugs.has("superadmin")) {
@@ -49,15 +68,15 @@ export async function listWorkspaces(userId: string): Promise<Workspace[]> {
       label: "Adpinz Admin",
       subtitle: "Admin Dashboard",
       roleSlug: "superadmin",
-      href: "/admin/dashboard",
+      href: `${origin("admin", host)}/dashboard`,
     });
   }
 
   return workspaces;
 }
 
-export function dashboardForRole(roleSlug: string | null | undefined) {
-  if (roleSlug === "provider") return "/provider/dashboard";
-  if (roleSlug === "superadmin") return "/admin/dashboard";
-  return "/campaigns";
+export function dashboardForRole(roleSlug: string | null | undefined, host?: string | null) {
+  if (roleSlug === "provider") return `${origin("provider", host)}/`;
+  if (roleSlug === "superadmin") return `${origin("admin", host)}/dashboard`;
+  return `${origin("customer", host)}/dashboard`;
 }

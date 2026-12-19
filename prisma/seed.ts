@@ -201,6 +201,7 @@ async function main() {
     data: {
       userId: providerUser.id,
       companyName: "ABC Media Solutions",
+      slug: "abc-media",
       contactName: "ABC Media Solutions",
       primaryCategory: "Outdoor",
       gstNumber: "36AABCA1234F1Z5",
@@ -219,6 +220,7 @@ async function main() {
     data: {
       userId: pendingProviderUser.id,
       companyName: "Deccan Outdoor Media Pvt Ltd",
+      slug: "deccan-outdoor",
       contactName: "Deccan Outdoor Media",
       primaryCategory: "Outdoor",
       gstNumber: "36AABCD4812F1Z4",

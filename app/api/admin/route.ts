@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { jsonError, requireRole } from "@/lib/guards";
+import { normalizeProviderSlug, uniqueProviderSlug } from "@/lib/provider-slug";
 
 const schema = z.object({
   action: z.string().min(1),
@@ -73,6 +74,22 @@ export async function POST(request: Request) {
                   ? "SUSPENDED"
                   : "UNDER_REVIEW",
         },
+      });
+      return Response.json(provider);
+    }
+
+    if (body.action === "provider-slug") {
+      if (!body.id || !body.slug) return Response.json({ error: "Enter a workspace slug." }, { status: 400 });
+      const current = await prisma.serviceProvider.findUnique({ where: { id: String(body.id) } });
+      if (!current) return Response.json({ error: "Provider not found." }, { status: 404 });
+      const requested = normalizeProviderSlug(body.slug);
+      const nextSlug = requested === current.slug ? current.slug : await uniqueProviderSlug(requested, current.id);
+      if (nextSlug !== requested) {
+        return Response.json({ error: "That workspace slug is already in use." }, { status: 409 });
+      }
+      const provider = await prisma.serviceProvider.update({
+        where: { id: current.id },
+        data: { previousSlug: current.slug, slug: nextSlug },
       });
       return Response.json(provider);
     }

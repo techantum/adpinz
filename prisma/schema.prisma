@@ -297,6 +297,8 @@ model ServiceProvider {
   id                 String                    @id @default(cuid())
   userId             String                    @unique
   companyName        String
+  slug               String                    @unique
+  previousSlug       String?
   contactName        String                    @default("")
   primaryCategory    String                    @default("")
   gstNumber          String

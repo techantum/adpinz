@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { inr } from "@/lib/format";
+import { categoryLabel, inferListingService, listingPackages } from "@/lib/service-catalog";
 import { markAdpinzHydrated } from "@/components/stitch/hydration";
 import { bindPlacesAutocomplete } from "@/lib/places-client";
+import { getRecaptchaToken, preloadRecaptcha } from "@/lib/recaptcha-client";
 
 declare global {
   interface Window {
@@ -41,6 +43,7 @@ type DetailListing = {
   price: number;
   image: string;
   genre: string;
+  categorySlug: string;
   provider: string;
   available: boolean;
 };
@@ -272,25 +275,57 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
 
     function hydrateDetail() {
       if (!listing) return;
+      const service = inferListingService(listing);
+      const packages = listingPackages(listing);
       setText("media-title", listing.title);
       setText("crumb-title", listing.title);
+      setText("crumb-category", categoryLabel(listing.categorySlug));
+      const crumb = document.getElementById("crumb-category") as HTMLAnchorElement | null;
+      if (crumb) crumb.href = `/services?category=${listing.categorySlug}`;
       setText("stat-size", listing.dimensions);
       setText("stat-city", listing.city);
+      setText("stat-area", listing.area);
       setText("media-about", `${listing.title} at ${listing.address}. ${listing.dimensions} • ${listing.illumination}. Partner: ${listing.provider}.`);
+      setText("media-type", `${listing.genre} · ${listing.illumination}`);
+      setText("media-category", service);
+      setText("media-provider", listing.provider);
       const hero = document.getElementById("media-hero-img") as HTMLImageElement | null;
       if (hero) {
         hero.src = listing.image;
         hero.alt = listing.title;
       }
       document.title = `${listing.title} · Adpinz`;
-      const providerLabel = Array.from(document.querySelectorAll("p")).find((node) => node.textContent?.trim() === "Service Provider");
-      if (providerLabel?.nextElementSibling) providerLabel.nextElementSibling.textContent = listing.provider;
-      document.querySelectorAll<HTMLElement>(".add-to-bag-btn").forEach((button) => {
-        const priceNode = button.closest("article, div")?.querySelector(".tabular-nums");
-        if (priceNode && button.dataset.addOption === "Digital LED Loop (10s Spot)") {
-          priceNode.childNodes.forEach((node) => {
-            if (node.nodeType === Node.TEXT_NODE && node.textContent?.includes("₹")) node.textContent = `${inr(listing.price)} `;
-          });
+      document.querySelectorAll("article h3").forEach((heading, index) => {
+        const pack = packages[index];
+        if (!pack || index > 2) return;
+        heading.textContent = pack.name;
+        const description = heading.nextElementSibling;
+        if (description) description.textContent = pack.description;
+        const article = heading.closest("article");
+        const image = article?.querySelector("img");
+        if (image) {
+          image.src = listing.image;
+          image.alt = pack.name;
+        }
+        const priceNode = article?.querySelector(".tabular-nums");
+        if (priceNode) priceNode.childNodes.forEach((node) => {
+          if (node.nodeType === Node.TEXT_NODE && node.textContent?.includes("₹")) node.textContent = `${inr(pack.price)} `;
+        });
+        article?.querySelectorAll<HTMLElement>(".add-to-bag-btn").forEach((button) => {
+          button.dataset.addOption = pack.name;
+          button.dataset.addPrice = String(pack.price);
+        });
+      });
+      document.querySelectorAll("table tbody tr").forEach((row, index) => {
+        const pack = packages[index];
+        if (!pack) return;
+        const cells = row.querySelectorAll("td");
+        if (cells[0]) cells[0].textContent = pack.name;
+        if (cells[1]) cells[1].textContent = `${inr(pack.price)} / Month`;
+        const button = row.querySelector<HTMLElement>(".add-to-bag-btn");
+        if (button) {
+          button.dataset.addOption = pack.name;
+          button.dataset.addPrice = String(pack.price);
         }
       });
     }
@@ -353,7 +388,7 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
       }
       const response = await fetch("/api/campaigns");
       if (response.status === 401) {
-        window.location.href = "/login?next=/campaigns";
+        window.location.href = `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
         return;
       }
       const campaigns = (await response.json()) as Campaign[];
@@ -398,10 +433,11 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
       on(form, "submit", async (event) => {
         event.preventDefault();
         const email = input?.value.trim() || "";
+        const recaptchaToken = await getRecaptchaToken("newsletter");
         const response = await fetch("/api/newsletter", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ email, recaptchaToken }),
         });
         const button = document.getElementById("cms-ftr-nl-btn");
         if (button) button.textContent = response.ok ? "Subscribed" : "Enter a valid email";
@@ -711,6 +747,7 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
     }
 
     async function boot() {
+      void preloadRecaptcha();
       bindNewsletter();
       bindLiveActions();
       await refreshBagCount();

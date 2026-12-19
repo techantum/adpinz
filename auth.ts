@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { consumeOtp } from "@/lib/otp";
 import { logAuthActivity } from "@/lib/activity";
 import { clearLoginTicket, readLoginTicket } from "@/lib/login-ticket";
+import { googleOAuthConfigured, googleOAuthCredentials, readGoogleHandoff, readGoogleReturn, safeAuthOrigin } from "@/lib/google-auth";
+import { detectPortal } from "@/lib/portal";
 
 async function loadUserContext(userId: string) {
   const user = await prisma.user.findUnique({
@@ -63,13 +65,24 @@ async function findOrCreateUser(email: string, extras?: { name?: string | null; 
   return created;
 }
 
-const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+const googleCredentials = googleOAuthCredentials();
+const googleEnabled = googleOAuthConfigured();
+
+const cookieDomain = process.env.AUTH_COOKIE_DOMAIN || undefined;
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
   secret: process.env.AUTH_SECRET,
   session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
   pages: { signIn: "/login" },
+  cookies: cookieDomain
+    ? {
+        sessionToken: {
+          name: process.env.NODE_ENV === "production" ? "__Secure-authjs.session-token" : "authjs.session-token",
+          options: { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production", domain: cookieDomain },
+        },
+      }
+    : undefined,
   providers: [
     Credentials({
       id: "otp",
@@ -94,6 +107,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           if (!result.ok) return null;
         }
 
+        const existing = await prisma.user.findUnique({ where: { email } });
+        if (!existing) {
+          const { headers } = await import("next/headers");
+          const host = (await headers()).get("host");
+          const { detectPortal } = await import("@/lib/portal");
+          if (detectPortal(host) === "admin") return null;
+        }
         const user = await findOrCreateUser(email);
         await logAuthActivity({
           userId: user.id,
@@ -104,22 +124,53 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return loadUserContext(user.id);
       },
     }),
+    Credentials({
+      id: "handoff",
+      name: "Google handoff",
+      credentials: { token: { label: "Token", type: "text" } },
+      async authorize(credentials) {
+        const userId = await readGoogleHandoff(String(credentials?.token || ""));
+        if (!userId) return null;
+        return loadUserContext(userId);
+      },
+    }),
     ...(googleEnabled
       ? [
           Google({
-            clientId: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            clientId: googleCredentials.clientId,
+            clientSecret: googleCredentials.clientSecret,
           }),
         ]
       : []),
   ],
   callbacks: {
-    async signIn({ user, account }) {
-      if (account?.provider !== "google" || !user.email) return true;
-      await findOrCreateUser(user.email.toLowerCase(), {
+    async signIn({ user, account, profile }) {
+      if (account?.provider !== "google") return true;
+      const email = user.email?.trim().toLowerCase();
+      if (!email) return false;
+      if (profile && "email_verified" in profile && profile.email_verified === false) return false;
+
+      const stored = await readGoogleReturn();
+      const { headers } = await import("next/headers");
+      const host = stored ? new URL(stored.origin).host : (await headers()).get("host");
+      const existing = await prisma.user.findUnique({ where: { email } });
+      if (!existing && detectPortal(host) === "admin") return false;
+
+      const googleId = account.providerAccountId;
+      if (existing?.googleId && existing.googleId !== googleId) return false;
+      const linked = await prisma.user.findUnique({ where: { googleId } });
+      if (linked && linked.email !== email) return false;
+
+      const saved = await findOrCreateUser(email, {
         name: user.name,
         image: user.image,
-        googleId: account.providerAccountId,
+        googleId,
+      });
+      await logAuthActivity({
+        userId: saved.id,
+        email,
+        action: "GOOGLE_LOGIN",
+        detail: "Signed in with Google.",
       });
       return true;
     },
@@ -133,6 +184,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
       void trigger;
       return token;
+    },
+    async redirect({ url, baseUrl }) {
+      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      if (safeAuthOrigin(url)) return url;
+      return baseUrl;
     },
     async session({ session, token }) {
       session.user.id = String(token.id || "");

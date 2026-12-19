@@ -7,6 +7,7 @@ export async function GET() {
     razorpay: status.razorpay,
     places: status.places,
     recaptcha: status.recaptcha,
+    recaptchaKeysPresent: status.recaptchaKeysPresent,
     ga4: status.ga4,
     google: status.google,
     recaptchaSiteKey: status.recaptchaSiteKey,

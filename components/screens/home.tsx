@@ -2738,7 +2738,7 @@ export function HomeScreen() {
               </a>
 
 
-              <a href={"/#contact"} className={"hover:text-surface transition-colors"}>
+              <a href={"/contact"} className={"hover:text-surface transition-colors"}>
                 Contact Us
               </a>
 

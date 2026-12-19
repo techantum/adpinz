@@ -110,7 +110,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Mall%20Advertising"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Mall Advertising
@@ -120,7 +120,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Cinema%20Advertising"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Cinema Advertising
@@ -130,7 +130,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Retail%20Branding"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Retail Branding
@@ -140,7 +140,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Lift%20Advertising"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Lift Advertising
@@ -150,7 +150,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Office%20Branding"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Office Branding
@@ -160,7 +160,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Airport%20Advertising"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Airport Advertising
@@ -213,7 +213,7 @@ export function HoardingEditScreen() {
                 <li>
 
 
-                  <a href={"/provider/hoardings"} aria-current={"page"} className={"flex items-center gap-2 py-2 px-3 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-md transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Hoardings%20%26%20Billboards"} className={"flex items-center gap-2 py-2 px-3 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-md transition-colors duration-state-change"}>
 
 
                     <span className={"w-1.5 h-1.5 rounded-full bg-on-adpinz-yellow shrink-0"} />
@@ -231,7 +231,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Unipoles"} className={"flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Unipoles
@@ -241,7 +241,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Bus%20Shelters"} className={"flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Bus Shelters
@@ -251,7 +251,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Transit%20Media"} className={"flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Transit Media
@@ -261,7 +261,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=LED%20Billboards%20(DOOH)"} className={"flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       LED Billboards (DOOH)
@@ -271,7 +271,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Wall%20Branding"} className={"flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Wall Branding
@@ -322,7 +322,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Social%20Media%20Ads"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Social Media Ads
@@ -332,7 +332,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Google%20Ads"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Google Ads
@@ -342,7 +342,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=YouTube%20Advertising"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       YouTube Advertising
@@ -352,7 +352,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Influencer%20Marketing"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Influencer Marketing
@@ -362,7 +362,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=OTT%20Advertising"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       OTT Advertising
@@ -372,7 +372,7 @@ export function HoardingEditScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Website%20Banner%20Ads"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Website Banner Ads
@@ -805,7 +805,7 @@ export function HoardingEditScreen() {
 
 
                 <h2 className={"font-headline text-headline-md text-on-surface"} data-design-text-token={"headline-md"}>
-                  Edit Hoarding Listing
+                  Edit Listing
                 </h2>
 
 
@@ -843,7 +843,7 @@ export function HoardingEditScreen() {
 
 
                   <span data-design-text-token={"button-md"}>
-                    Back to Hoardings
+                    Back to Inventory
                   </span>
 
 

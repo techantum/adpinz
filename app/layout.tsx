@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthSessionProvider } from "@/components/auth/SessionProvider";
+import { PortalLinks } from "@/components/stitch/PortalLinks";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -31,12 +32,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var p=location.pathname;if(p==='/'||p.indexOf('/services')===0||p==='/cart'||p==='/campaigns'||p.indexOf('/provider')===0||p.indexOf('/admin')===0){document.documentElement.setAttribute('data-adpinz-hydrating','1');}}catch(e){}})();`,
+            __html: `(function(){try{var p=location.pathname;var h=location.hostname;var auth=p==='/login'||p.indexOf('/login/')===0||p.indexOf('/onboarding')===0||p==='/select-role'||p==='/select-workspace'||p.indexOf('/invite')===0||p==='/access-denied'||p==='/profile'||p.indexOf('/account')===0||p==='/contact';var live=!auth&&(p==='/'||p.indexOf('/services')===0||p==='/cart'||p==='/campaigns'||p==='/dashboard'||p.indexOf('/provider')===0||p.indexOf('/admin')===0||h.indexOf('provider.')===0||h.indexOf('admin.')===0||h.indexOf('app.')===0);if(live){document.documentElement.setAttribute('data-adpinz-hydrating','1');window.setTimeout(function(){document.documentElement.removeAttribute('data-adpinz-hydrating');},3000);}var A='data-cursor-ref';function strip(n){if(!n)return;if(n.nodeType===1){if(n.hasAttribute(A))n.removeAttribute(A);var f=n.querySelectorAll('['+A+']');for(var i=0;i<f.length;i++)f[i].removeAttribute(A);}else if(n.querySelectorAll){var g=n.querySelectorAll('['+A+']');for(var j=0;j<g.length;j++)g[j].removeAttribute(A);}}strip(document.documentElement);var obs=new MutationObserver(function(rs){for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type==='attributes'&&r.target&&r.target.hasAttribute&&r.target.hasAttribute(A))r.target.removeAttribute(A);if(r.addedNodes){for(var k=0;k<r.addedNodes.length;k++)strip(r.addedNodes[k]);}}});obs.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:[A]});var stop=function(){try{obs.disconnect();}catch(e){}};window.addEventListener('adpinz:hydrated',stop);window.setTimeout(stop,3000);}catch(e){}})();`,
           }}
         />
       </head>
       <body className="min-h-full bg-canvas-bg font-body text-on-surface antialiased">
-        <AuthSessionProvider>{children}</AuthSessionProvider>
+        <AuthSessionProvider>
+          {children}
+          <PortalLinks />
+        </AuthSessionProvider>
       </body>
     </html>
   );

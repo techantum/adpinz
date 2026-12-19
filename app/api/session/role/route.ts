@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return Response.json({ error: "Invalid workspace" }, { status: 400 });
 
-  const workspaces = await listWorkspaces(session.user.id);
+  const workspaces = await listWorkspaces(session.user.id, request.headers.get("host"));
   const match = workspaces.find(
     (item) => item.roleSlug === parsed.data.roleSlug || item.id === parsed.data.workspaceId
   );

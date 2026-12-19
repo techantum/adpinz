@@ -4,43 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
-
-declare global {
-  interface Window {
-    grecaptcha?: {
-      ready: (cb: () => void) => void;
-      execute: (siteKey: string, options: { action: string }) => Promise<string>;
-    };
-  }
-}
-
-async function recaptchaToken() {
-  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-  if (!siteKey) return "";
-  if (!window.grecaptcha) {
-    await new Promise<void>((resolve, reject) => {
-      const existing = document.querySelector<HTMLScriptElement>("script[data-adpinz-recaptcha]");
-      if (existing) {
-        existing.addEventListener("load", () => resolve());
-        return;
-      }
-      const script = document.createElement("script");
-      script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
-      script.async = true;
-      script.dataset.adpinzRecaptcha = "1";
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error("reCAPTCHA failed to load"));
-      document.head.appendChild(script);
-    }).catch(() => undefined);
-  }
-  if (!window.grecaptcha) return "";
-  await new Promise<void>((resolve) => window.grecaptcha?.ready(() => resolve()));
-  try {
-    return await window.grecaptcha.execute(siteKey, { action: "login" });
-  } catch {
-    return "";
-  }
-}
+import { getRecaptchaToken, preloadRecaptcha } from "@/lib/recaptcha-client";
 
 export function LoginForm() {
   const router = useRouter();
@@ -56,6 +20,23 @@ export function LoginForm() {
   const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
+    void preloadRecaptcha();
+  }, []);
+
+  useEffect(() => {
+    const code = params.get("error");
+    if (!code) return;
+    const messages: Record<string, string> = {
+      AccessDenied: "This Google account cannot sign in here.",
+      OAuthAccountNotLinked: "This email is already linked to another sign-in method.",
+      Configuration: "Google sign-in is not configured correctly.",
+      OAuthCallback: "Google sign-in could not be completed. Try again.",
+      Callback: "Google sign-in could not be completed. Try again.",
+    };
+    setError(messages[code] || "Unable to sign in with Google.");
+  }, [params]);
+
+  useEffect(() => {
     if (cooldown <= 0) return;
     const timer = window.setTimeout(() => setCooldown((value) => value - 1), 1000);
     return () => window.clearTimeout(timer);
@@ -64,7 +45,7 @@ export function LoginForm() {
   async function sendOtp() {
     setBusy(true);
     setError("");
-    const token = await recaptchaToken();
+    const token = await getRecaptchaToken("login");
     const response = await fetch("/api/otp", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -115,18 +96,26 @@ export function LoginForm() {
     const next = await fetch(`/api/auth/next?next=${encodeURIComponent(params.get("next") || "")}`);
     const route = await next.json();
     setBusy(false);
-    router.push(route.href || "/campaigns");
+    const href = route.href || "/campaigns";
+    if (String(href).startsWith("http")) {
+      window.location.href = href;
+      return;
+    }
+    router.push(href);
     router.refresh();
   }
 
   async function continueWithGoogle() {
     setError("");
+    setBusy(true);
     const status = await fetch("/api/integrations").then((response) => response.json());
     if (!status.google) {
+      setBusy(false);
       setError("Google sign-in is not configured yet. Continue with email OTP.");
       return;
     }
-    await signIn("google", { callbackUrl: params.get("next") || "/campaigns" });
+    const next = params.get("next") || "";
+    window.location.href = `/api/auth/google-start?next=${encodeURIComponent(next)}`;
   }
 
   return (
@@ -235,6 +224,7 @@ export function LoginForm() {
         <button
           type="button"
           id="google-login-btn"
+          disabled={busy}
           onClick={() => void continueWithGoogle()}
           className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-border bg-surface/95 font-button text-label-md text-on-surface shadow-sm transition-colors hover:bg-surface"
         >
@@ -245,6 +235,14 @@ export function LoginForm() {
         <div className="border-t border-border pt-4 text-center">
           <p className="text-balance font-body text-caption text-on-surface">
             Mobile number is only requested when you perform a sensitive business action—never required to sign in.
+          </p>
+          <p className="mt-2 font-caption text-caption text-on-surface-muted">
+            This site is protected by reCAPTCHA. Google
+            {" "}
+            <a className="underline" href="https://policies.google.com/privacy">Privacy Policy</a>
+            {" "}and{" "}
+            <a className="underline" href="https://policies.google.com/terms">Terms of Service</a>
+            {" "}apply.
           </p>
         </div>
       </div>

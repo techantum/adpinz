@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImageUpload } from "@/components/ui/ImageUpload";
 import { MobileGate } from "@/components/auth/MobileGate";
+import { goToHref } from "@/lib/portal-href";
 
 export function ListingForm({
   genres,
@@ -74,7 +75,7 @@ export function ListingForm({
       setError(payload.error || "Unable to save listing.");
       return;
     }
-    router.push("/provider/hoardings");
+    goToHref("/provider/hoardings", router.push);
     router.refresh();
   }
 

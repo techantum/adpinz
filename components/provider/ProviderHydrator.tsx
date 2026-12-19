@@ -6,6 +6,15 @@ import { MobileGate } from "@/components/auth/MobileGate";
 import { inr } from "@/lib/format";
 import { markAdpinzHydrated } from "@/components/stitch/hydration";
 import { bindPlacesAutocomplete } from "@/lib/places-client";
+import { goToHref, toInternalProviderPath } from "@/lib/portal-href";
+import {
+  inferListingService,
+  isCatalogService,
+  listingMatchesService,
+  PROVIDER_SERVICES,
+  serviceCreateHref,
+  serviceInventoryHref,
+} from "@/lib/service-catalog";
 
 type Portal = {
   user: { id: string; name: string; email: string; phone?: string | null };
@@ -69,6 +78,7 @@ type Listing = {
   approvalStatus: string;
   genreId: string;
   genre: string;
+  genreSlug?: string;
   category: string;
   categorySlug: string;
   image: string;
@@ -277,8 +287,9 @@ async function uploadFile(input: HTMLInputElement | null) {
 }
 
 export function ProviderHydrator({ recordId }: { recordId?: string }) {
-  const pathname = usePathname();
+  const pathname = toInternalProviderPath(usePathname());
   const router = useRouter();
+  const go = (href: string) => goToHref(href, router.push);
   const [gateOpen, setGateOpen] = useState(false);
   const retryRef = useRef<null | (() => Promise<void>)>(null);
   const portalRef = useRef<Portal | null>(null);
@@ -319,17 +330,6 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
         if (text === "ABC Media Solutions") node.textContent = company;
         if (text === "Welcome back, ABC Media Solutions!") node.textContent = `Welcome back, ${company}!`;
         if (text === "AP") node.textContent = initials(company);
-      });
-      document.querySelectorAll<HTMLButtonElement>("header button").forEach((button) => {
-        if (button.textContent?.includes("Service Provider")) {
-          button.addEventListener(
-            "click",
-            () => {
-              router.push("/provider/business-profile");
-            },
-            { signal }
-          );
-        }
       });
       document.querySelectorAll("#app-sidebar a").forEach((link) => {
         const text = link.textContent || "";
@@ -403,21 +403,89 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
       }
     }
 
+    function selectedService() {
+      const value = new URLSearchParams(window.location.search).get("service") || "";
+      return isCatalogService(value) ? value : "";
+    }
+
+    function alignInventoryNav() {
+      const service = selectedService();
+      const onInventory = pathname === "/provider/hoardings" || pathname.startsWith("/provider/hoardings/");
+      document.querySelectorAll<HTMLAnchorElement>("#app-sidebar a").forEach((link) => {
+        const label = (link.textContent || "").replace(/\s+/g, " ").trim();
+        if (label === "My Inventory") {
+          link.setAttribute("href", "/provider/hoardings");
+          const active = onInventory && !service && pathname === "/provider/hoardings";
+          link.classList.toggle("bg-adpinz-yellow", active);
+          link.classList.toggle("text-on-adpinz-yellow", active);
+          if (active) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+          return;
+        }
+        if (!isCatalogService(label) && !PROVIDER_SERVICES.some((item) => label.endsWith(item.name))) return;
+        const serviceName = PROVIDER_SERVICES.find((item) => label === item.name || label.endsWith(item.name))?.name;
+        if (!serviceName) return;
+        link.setAttribute("href", serviceInventoryHref(serviceName));
+        const active = onInventory && service === serviceName;
+        link.classList.toggle("bg-adpinz-yellow", active);
+        link.classList.toggle("text-on-adpinz-yellow", active);
+        link.classList.toggle("text-sidebar-muted", !active);
+        if (active) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+      document.querySelectorAll<HTMLAnchorElement>('a[href="/provider/hoardings/new"], a[href^="/provider/hoardings/new"]').forEach((link) => {
+        link.setAttribute("href", serviceCreateHref(service));
+      });
+    }
+
     function hydrateHoardings(data: Portal) {
-      setKpi("Total Hoardings", String(data.stats.listings));
-      setKpi("Active Listings", String(data.stats.activeListings));
+      const service = selectedService();
+      const category = new URLSearchParams(window.location.search).get("category") || "";
+      const listings = data.listings.filter((listing) => {
+        if (service && !listingMatchesService(listing, service)) return false;
+        if (category && listing.categorySlug !== category) return false;
+        return true;
+      });
+      const heading = service || (category ? `${category[0].toUpperCase()}${category.slice(1)} Inventory` : "My Inventory");
+      setKpi("Total Listings", String(listings.length));
+      document.querySelectorAll("main p, main span").forEach((node) => {
+        if (node.textContent?.trim() === "Total Listings" || node.textContent?.trim() === "Total Hoardings") {
+          node.textContent = service ? `${service} Listings` : "Total Listings";
+        }
+      });
+      setKpi("Active Listings", String(listings.filter((listing) => listing.status === "ACTIVE").length));
       setKpi("Booked", String(data.stats.booked).padStart(2, "0"));
       setKpi("Total Views", String(data.stats.enquiries + data.stats.bookings));
       document.querySelectorAll("main span").forEach((node) => {
         if (/↑ \+\d+%/.test(node.textContent || "")) node.textContent = "Live";
       });
-      document.querySelectorAll("h2").forEach((heading) => {
-        if (heading.textContent?.includes("Hoarding Properties")) heading.textContent = `${data.stats.listings} Hoarding Properties`;
+      document.querySelectorAll("h1, h2").forEach((node) => {
+        const text = node.textContent?.trim() || "";
+        if (text.includes("Hoarding Properties") || text === "Hoardings & Billboards" || text === "My Inventory" || text === "Hoardings" || text === "Inventory Listings") {
+          node.textContent = text.includes("Properties") || text === "Inventory Listings" ? `${listings.length} ${heading} Listings` : heading;
+        }
+      });
+      document.querySelectorAll("nav[aria-label='Breadcrumb'] span").forEach((node) => {
+        if (node.textContent?.trim() === "Outdoor" || node.textContent?.trim() === "Inventory") {
+          node.textContent = service ? "Services" : category ? "Inventory" : "Inventory";
+        }
+      });
+      document.querySelectorAll("main p").forEach((node) => {
+        if (node.textContent?.includes("Manage your hoarding properties") || node.textContent?.includes("Manage your inventory")) {
+          node.textContent = service
+            ? `Manage your ${service} inventory, availability, pricing and enquiries.`
+            : "Manage your inventory, availability, pricing and enquiries.";
+        }
+      });
+      document.querySelectorAll("a, span").forEach((node) => {
+        if (node.textContent?.trim() === "Add New Hoarding" || node.textContent?.trim() === "Add Listing") {
+          node.textContent = service ? `Add ${service}` : "Add Listing";
+        }
       });
       const body = document.getElementById("hoarding-table-body");
       if (!body) return;
-      body.innerHTML = data.listings.length
-        ? data.listings
+      body.innerHTML = listings.length
+        ? listings
             .map((listing) => {
               const active = listing.status === "ACTIVE";
               return `<tr class="hover:bg-surface-subtle transition-colors duration-state-change" data-search="${esc(`${listing.title} ${listing.area} ${listing.city}`.toLowerCase())}" data-size="${esc(listing.dimensions)}" data-city="${esc(listing.city)}" data-id="${esc(listing.id)}">
@@ -433,7 +501,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
               </tr>`;
             })
             .join("")
-        : `<tr><td class="py-6 px-4 font-body text-body-sm text-on-surface-muted" colspan="9">No hoardings yet. Add a listing to publish inventory.</td></tr>`;
+        : `<tr><td class="py-6 px-4 font-body text-body-sm text-on-surface-muted" colspan="9">${service ? `No ${service} listings yet.` : "No listings yet. Add inventory to publish it on the marketplace."}</td></tr>`;
 
       const applySearch = () => {
         const query = ((document.getElementById("search-properties") as HTMLInputElement | null)?.value || "").toLowerCase();
@@ -479,15 +547,21 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
     }
 
     function populateListingForm(data: Portal, listing?: Listing) {
+      const serviceName = listing ? inferListingService(listing) : selectedService();
+      const service = PROVIDER_SERVICES.find((item) => item.name === serviceName);
+      const preferredGenre =
+        listing?.genreId ||
+        data.genres.find((genre) => genre.name === service?.genre)?.id ||
+        data.genres.find((genre) => genre.categorySlug === service?.category)?.id;
       fillSelect(
         "media-genre",
         data.genres.map((genre) => ({ value: genre.id, label: genre.name })),
-        listing?.genreId
+        preferredGenre
       );
       fillSelect(
         "ad-type",
         data.genres.map((genre) => ({ value: genre.id, label: genre.name })),
-        listing?.genreId
+        preferredGenre
       );
       fillSelect(
         "service-category",
@@ -496,8 +570,45 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
           { value: "Indoor", label: "Indoor Advertising" },
           { value: "Digital", label: "Digital Advertising" },
         ],
-        listing?.category
+        listing?.categorySlug === "indoor" || listing?.category === "Indoor" || listing?.category === "Indoor Advertising"
+          ? "Indoor"
+          : listing?.categorySlug === "digital" || listing?.category === "Digital" || listing?.category === "Digital Advertising"
+            ? "Digital"
+            : listing
+              ? "Outdoor"
+              : service?.category === "indoor"
+                ? "Indoor"
+                : service?.category === "digital"
+                  ? "Digital"
+                  : service
+                    ? "Outdoor"
+                    : undefined
       );
+      document.querySelectorAll("h2").forEach((node) => {
+        if (node.textContent?.trim() === "Edit Hoarding Listing" || node.textContent?.trim() === "Edit Listing") {
+          node.textContent = listing ? `Edit ${inferListingService(listing)}` : "Edit Listing";
+        }
+        if (node.textContent?.trim() === "Add New Hoarding Listing" || node.textContent?.trim() === "Add Listing") {
+          node.textContent = serviceName ? `Add ${serviceName}` : "Add Listing";
+        }
+      });
+      document.querySelectorAll("a, span, p").forEach((node) => {
+        if (node.textContent?.trim() === "Back to Hoardings" || node.textContent?.trim() === "Back to Inventory") {
+          node.textContent = "Back to Inventory";
+          const link = node.closest("a");
+          const target = listing ? inferListingService(listing) : serviceName;
+          if (link) link.setAttribute("href", serviceInventoryHref(isCatalogService(target) ? target : ""));
+        }
+        if (node.textContent?.includes("List your hoarding property")) {
+          node.textContent = serviceName
+            ? `List your ${serviceName} inventory with complete details, highlights, pricing and availability.`
+            : "List your inventory with complete details, highlights, pricing and availability.";
+        }
+      });
+      if (!listing) {
+        const title = document.getElementById("listing-title") as HTMLInputElement | null;
+        if (title && /hoarding/i.test(title.value)) title.value = "";
+      }
       if (listing) {
         setVal("listing-title", listing.title);
         setVal("listing-description", `${listing.title} in ${listing.area}, ${listing.city}.`);
@@ -548,7 +659,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
           status,
         }),
       });
-      if (payload) router.push("/provider/hoardings");
+      if (payload) go(serviceInventoryHref(listing ? inferListingService(listing) : selectedService()));
     }
 
     function hydrateCustomers(data: Portal) {
@@ -1347,7 +1458,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
             address: val("c-address"),
           }),
         });
-        if (payload) router.push("/provider/customers");
+        if (payload) go("/provider/customers");
       };
       document.getElementById("add-customer-form")?.addEventListener(
         "submit",
@@ -1380,7 +1491,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
             status: val("p-status")?.toUpperCase().includes("INACT") ? "INACTIVE" : id ? val("p-status") || "ACTIVE" : undefined,
           }),
         });
-        if (payload) router.push("/provider/partners");
+        if (payload) go("/provider/partners");
       };
       document.getElementById("add-partner-form")?.addEventListener(
         "submit",
@@ -1411,7 +1522,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
             endDate: parseDate(val("bk-end")),
           }),
         });
-        if (payload) router.push("/provider/bookings");
+        if (payload) go("/provider/bookings");
       };
       document.getElementById("btn-save-booking")?.addEventListener(
         "click",
@@ -1427,7 +1538,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
                 status: val("bk-status") || "CONFIRMED",
               }),
             }).then((payload) => {
-              if (payload) router.push("/provider/bookings");
+              if (payload) go("/provider/bookings");
             });
             return;
           }
@@ -1543,7 +1654,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
             enquiryId: val("q-enquiry") || undefined,
           }),
         });
-        if (payload) router.push("/provider/enquiries-quotations");
+        if (payload) go("/provider/enquiries-quotations");
       };
       document.getElementById("btn-send-quote")?.addEventListener("click", () => void sendQuote(), { signal });
       document.getElementById("btn-convert-booking")?.addEventListener(
@@ -1571,7 +1682,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
               endDate: new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
             }),
           });
-          if (booked) router.push("/provider/bookings");
+          if (booked) go("/provider/bookings");
         },
         { signal }
       );
@@ -1589,7 +1700,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
               notes: [val("rp-mode"), val("rp-utr"), val("rp-date")].filter(Boolean).join(" · "),
             }),
           });
-          if (payload) router.push("/provider/payments");
+          if (payload) go("/provider/payments");
         },
         { signal }
       );
@@ -1616,7 +1727,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
               imagePath,
             }),
           });
-          if (payload) router.push("/provider/campaigns");
+          if (payload) go("/provider/campaigns");
         },
         { signal }
       );
@@ -1695,7 +1806,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
             value: val("md-module") || val("md-name"),
           }),
         });
-        if (payload) router.push("/provider/master-data");
+        if (payload) go("/provider/master-data");
       };
       document.getElementById("add-master-form")?.addEventListener(
         "submit",
@@ -1720,6 +1831,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
     }
 
     async function boot() {
+      alignInventoryNav();
       let response: Response;
       try {
         response = await fetch("/api/provider/portal", { signal });
@@ -1736,10 +1848,17 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
       if (pathname === "/provider/hoardings") hydrateHoardings(data);
       if (pathname === "/provider/hoardings/new") populateListingForm(data);
       if (pathname.startsWith("/provider/hoardings/") && pathname.endsWith("/edit")) {
-        populateListingForm(
-          data,
-          data.listings.find((item) => item.id === recordId)
-        );
+        const listing = data.listings.find((item) => item.id === recordId);
+        populateListingForm(data, listing);
+        const serviceName = listing ? inferListingService(listing) : "";
+        document.querySelectorAll("h3, a, span").forEach((node) => {
+          if (node.textContent?.trim() === "Hoarding Specifications") node.textContent = "Listing Specifications";
+          if (node.textContent?.trim() === "Hoardings") {
+            node.textContent = serviceName || "Inventory";
+            const link = node.closest("a");
+            if (link) link.setAttribute("href", serviceInventoryHref(isCatalogService(serviceName) ? serviceName : ""));
+          }
+        });
       }
       if (pathname === "/provider/customers") hydrateCustomers(data);
       if (pathname.startsWith("/provider/customers/") && pathname.endsWith("/edit")) {

@@ -1,13 +1,14 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { auth } from "@/auth";
 import { WorkspaceForm } from "@/components/auth/WorkspaceForm";
-import { listWorkspaces } from "@/lib/workspaces";
-import { dashboardForRole } from "@/lib/workspaces";
+import { listWorkspaces, dashboardForRole } from "@/lib/workspaces";
 
 export default async function Page() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
-  const workspaces = await listWorkspaces(session.user.id);
-  if (workspaces.length <= 1) redirect(workspaces[0]?.href || dashboardForRole(session.user.roleSlug));
+  const host = (await headers()).get("host");
+  const workspaces = await listWorkspaces(session.user.id, host);
+  if (workspaces.length <= 1) redirect(workspaces[0]?.href || dashboardForRole(session.user.roleSlug, host));
   return <WorkspaceForm />;
 }

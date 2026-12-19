@@ -7,7 +7,7 @@ import Link from "next/link";
 
 export default async function Page() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login?next=/account");
+  if (!session?.user?.id) redirect("/login?next=/profile");
   const user = await prisma.user.findUnique({ where: { id: session.user.id } });
   const activities = await prisma.authActivity.findMany({
     where: { userId: session.user.id },

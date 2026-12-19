@@ -1,5 +1,26 @@
 /* eslint-disable */
-export function ServiceDetailScreen() {
+import { inr } from "@/lib/format";
+import { categoryLabel, inferListingService, listingPackages } from "@/lib/service-catalog";
+
+type ServiceDetailListing = {
+  title: string;
+  city: string;
+  area: string;
+  address: string;
+  dimensions: string;
+  illumination: string;
+  price: number;
+  image: string;
+  genre: string;
+  categorySlug: string;
+  provider: string;
+  available: boolean;
+};
+
+export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing }) {
+  const service = inferListingService(listing);
+  const category = categoryLabel(listing.categorySlug);
+  const packages = listingPackages(listing);
   return (
     <div className="bg-canvas-bg text-on-surface font-body antialiased min-h-screen flex flex-col">
 
@@ -247,8 +268,8 @@ export function ServiceDetailScreen() {
             </span>
 
 
-            <a href={"/services?category=outdoor"} className={"hover:text-on-surface"}>
-              Outdoor
+            <a id={"crumb-category"} href={`/services?category=${listing.categorySlug}`} className={"hover:text-on-surface"}>
+              {category}
             </a>
 
 
@@ -258,7 +279,7 @@ export function ServiceDetailScreen() {
 
 
             <span id={"crumb-title"} className={"text-on-surface"}>
-              Necklace Road Junction LED Hoarding
+              {listing.title}
             </span>
 
 
@@ -269,7 +290,7 @@ export function ServiceDetailScreen() {
 
 
             <h1 id={"media-title"} className={"font-display text-headline-lg text-on-surface"} data-design-text-token={"headline-lg"}>
-              Necklace Road Junction LED Hoarding
+              {listing.title}
             </h1>
 
 
@@ -330,14 +351,14 @@ export function ServiceDetailScreen() {
             <div className={"lg:col-span-4 relative min-h-[220px] bg-sidebar-surface"}>
 
 
-              <img id={"media-hero-img"} src={"/images/service_led_dooh.jpg"} alt={"Necklace Road Junction LED Hoarding"} className={"w-full h-full object-cover"} data-stitch-original-src={"6f62baf74fdd3734===../../images/service_led_dooh.jpg"} />
+              <img id={"media-hero-img"} src={listing.image} alt={listing.title} className={"w-full h-full object-cover"} />
 
 
               <div className={"absolute bottom-3 left-3 flex items-center gap-2"}>
 
 
                 <span className={"px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg font-label text-caption"}>
-                  Available Now
+                  {listing.available ? "Available Now" : "Booked"}
                 </span>
 
 
@@ -411,7 +432,7 @@ export function ServiceDetailScreen() {
 
 
                     <p id={"stat-size"} className={"font-headline text-headline-md text-surface tabular-nums"}>
-                      40 × 20 ft
+                      {listing.dimensions}
                     </p>
 
 
@@ -444,12 +465,12 @@ export function ServiceDetailScreen() {
 
 
                     <p id={"stat-city"} className={"font-headline text-headline-md text-surface"}>
-                      Hyderabad
+                      {listing.city}
                     </p>
 
 
-                    <p className={"font-caption text-caption text-sidebar-muted"}>
-                      Prime Arterial Junction
+                    <p id={"stat-area"} className={"font-caption text-caption text-sidebar-muted"}>
+                      {listing.area}
                     </p>
 
 
@@ -471,9 +492,7 @@ export function ServiceDetailScreen() {
 
 
                 <p id={"media-about"} className={"font-body text-body-sm text-sidebar-text/90 text-pretty"}>
-                  
-              High-visibility corner Digital LED & Backlit hoarding at Necklace Road Junction facing evening commuter traffic and lakeside retail visitors. Supports dynamic day-parting, high-brightness 10mm LED playback, and verified GPS proof-of-play photos.
-            
+                  {`${listing.title} at ${listing.address}. ${listing.dimensions} • ${listing.illumination}. Partner: ${listing.provider}.`}
                 </p>
 
 
@@ -516,8 +535,8 @@ export function ServiceDetailScreen() {
                 </p>
 
 
-                <p className={"font-label text-label-md text-on-surface mt-0.5"}>
-                  Outdoor Digital LED
+                <p id={"media-type"} className={"font-label text-label-md text-on-surface mt-0.5"}>
+                  {`${listing.genre} · ${listing.illumination}`}
                 </p>
 
 
@@ -532,8 +551,8 @@ export function ServiceDetailScreen() {
                 </p>
 
 
-                <p className={"font-label text-label-md text-on-surface mt-0.5"}>
-                  Hoardings & Billboards
+                <p id={"media-category"} className={"font-label text-label-md text-on-surface mt-0.5"}>
+                  {service}
                 </p>
 
 
@@ -548,8 +567,8 @@ export function ServiceDetailScreen() {
                 </p>
 
 
-                <p className={"font-label text-label-md text-on-surface mt-0.5"}>
-                  Apex Outdoor Media
+                <p id={"media-provider"} className={"font-label text-label-md text-on-surface mt-0.5"}>
+                  {listing.provider}
                 </p>
 
 
@@ -646,7 +665,7 @@ export function ServiceDetailScreen() {
                 <div className={"relative h-44 bg-surface-subtle"}>
 
 
-                  <img src={"/images/service_led_dooh.jpg"} alt={"Digital LED Loop 10-Sec Slot"} className={"w-full h-full object-cover"} data-stitch-original-src={"6f62baf74fdd3734===../../images/service_led_dooh.jpg"} />
+                  <img src={listing.image} alt={packages[0].name} className={"w-full h-full object-cover"} />
 
 
                   <span className={"absolute top-3 left-3 px-2.5 py-1 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-caption"}>
@@ -661,12 +680,12 @@ export function ServiceDetailScreen() {
 
 
                   <h3 className={"font-headline text-headline-md text-on-surface"}>
-                    Digital LED Loop (10s Spot)
+                    {packages[0].name}
                   </h3>
 
 
                   <p className={"font-body text-body-sm text-on-surface-muted"}>
-                    10-second animated or static creative played 360+ times daily in a 6-brand rotation loop.
+                    {packages[0].description}
                   </p>
 
 
@@ -704,7 +723,7 @@ export function ServiceDetailScreen() {
 
 
                   <p className={"font-headline text-headline-md text-on-surface tabular-nums"}>
-                    ₹1,50,000 
+                    {inr(packages[0].price)}{" "}
                     <span className={"font-body text-caption text-on-surface-muted"}>
                       / mo
                     </span>
@@ -714,7 +733,7 @@ export function ServiceDetailScreen() {
                 </div>
 
 
-                <button type={"button"} data-add-option={"Digital LED Loop (10s Spot)"} data-add-price={"150000"} data-add-unit={"Month"} className={"add-to-bag-btn inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors"}>
+                <button type={"button"} data-add-option={packages[0].name} data-add-price={String(packages[0].price)} data-add-unit={"Month"} className={"add-to-bag-btn inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors"}>
 
 
                   <span className={"material-symbols-outlined text-[18px]"}>
@@ -743,7 +762,7 @@ export function ServiceDetailScreen() {
                 <div className={"relative h-44 bg-surface-subtle"}>
 
 
-                  <img src={"/images/service_unipole_highway.jpg"} alt={"Exclusive Roadblock Takeover"} className={"w-full h-full object-cover"} data-stitch-original-src={"6457d66b56ac4284===../../images/service_unipole_highway.jpg"} />
+                  <img src={listing.image} alt={packages[1].name} className={"w-full h-full object-cover"} />
 
 
                   <span className={"absolute top-3 left-3 px-2.5 py-1 rounded-full bg-purple-bg text-on-purple-bg font-label text-caption"}>
@@ -758,12 +777,12 @@ export function ServiceDetailScreen() {
 
 
                   <h3 className={"font-headline text-headline-md text-on-surface"}>
-                    Exclusive Roadblock Takeover
+                    {packages[1].name}
                   </h3>
 
 
                   <p className={"font-body text-body-sm text-on-surface-muted"}>
-                    100% share of voice across all LED & backlit panels with zero competitor rotation.
+                    {packages[1].description}
                   </p>
 
 
@@ -801,7 +820,7 @@ export function ServiceDetailScreen() {
 
 
                   <p className={"font-headline text-headline-md text-on-surface tabular-nums"}>
-                    ₹3,40,000 
+                    {inr(packages[1].price)}{" "}
                     <span className={"font-body text-caption text-on-surface-muted"}>
                       / mo
                     </span>
@@ -811,7 +830,7 @@ export function ServiceDetailScreen() {
                 </div>
 
 
-                <button type={"button"} data-add-option={"Exclusive Roadblock Takeover"} data-add-price={"340000"} data-add-unit={"Month"} className={"add-to-bag-btn inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors"}>
+                <button type={"button"} data-add-option={packages[1].name} data-add-price={String(packages[1].price)} data-add-unit={"Month"} className={"add-to-bag-btn inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors"}>
 
 
                   <span className={"material-symbols-outlined text-[18px]"}>
@@ -840,7 +859,7 @@ export function ServiceDetailScreen() {
                 <div className={"relative h-44 bg-surface-subtle"}>
 
 
-                  <img src={"/images/service_wall_branding.jpg"} alt={"Evening Prime-Time Slot"} className={"w-full h-full object-cover"} data-stitch-original-src={"fd1160375995f302===../../images/service_wall_branding.jpg"} />
+                  <img src={listing.image} alt={packages[2].name} className={"w-full h-full object-cover"} />
 
 
                   <span className={"absolute top-3 left-3 px-2.5 py-1 rounded-full bg-info-bg text-on-info-bg font-label text-caption"}>
@@ -855,12 +874,12 @@ export function ServiceDetailScreen() {
 
 
                   <h3 className={"font-headline text-headline-md text-on-surface"}>
-                    Evening Prime-Time (5 PM – 11 PM)
+                    {packages[2].name}
                   </h3>
 
 
                   <p className={"font-body text-body-sm text-on-surface-muted"}>
-                    Concentrated playback during peak evening commute and lakeside leisure hours.
+                    {packages[2].description}
                   </p>
 
 
@@ -898,7 +917,7 @@ export function ServiceDetailScreen() {
 
 
                   <p className={"font-headline text-headline-md text-on-surface tabular-nums"}>
-                    ₹95,000 
+                    {inr(packages[2].price)}{" "}
                     <span className={"font-body text-caption text-on-surface-muted"}>
                       / mo
                     </span>
@@ -908,7 +927,7 @@ export function ServiceDetailScreen() {
                 </div>
 
 
-                <button type={"button"} data-add-option={"Evening Prime-Time Slot"} data-add-price={"95000"} data-add-unit={"Month"} className={"add-to-bag-btn inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors"}>
+                <button type={"button"} data-add-option={packages[2].name} data-add-price={String(packages[2].price)} data-add-unit={"Month"} className={"add-to-bag-btn inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors"}>
 
 
                   <span className={"material-symbols-outlined text-[18px]"}>
@@ -1005,7 +1024,7 @@ export function ServiceDetailScreen() {
 
 
               <p className={"font-body text-body-sm text-on-surface-muted"}>
-                Verified commuter and footfall profile for Necklace Road Junction, Hyderabad.
+                {`Verified audience profile for ${listing.area}, ${listing.city}.`}
               </p>
 
 
@@ -1362,12 +1381,12 @@ export function ServiceDetailScreen() {
 
 
                   <td className={"px-6 py-4 font-medium text-on-surface"}>
-                    Digital LED Loop (10s Spot)
+                    {packages[0].name}
                   </td>
 
 
                   <td className={"px-6 py-4 tabular-nums"}>
-                    ₹1,50,000 / Month
+                    {inr(packages[0].price)} / Month
                   </td>
 
 
@@ -1379,7 +1398,7 @@ export function ServiceDetailScreen() {
                   <td className={"px-6 py-4 text-right"}>
 
 
-                    <button type={"button"} data-add-option={"Digital LED Loop (10s Spot)"} data-add-price={"150000"} data-add-unit={"Month"} className={"add-to-bag-btn font-label text-label-sm text-info hover:underline"}>
+                    <button type={"button"} data-add-option={packages[0].name} data-add-price={String(packages[0].price)} data-add-unit={"Month"} className={"add-to-bag-btn font-label text-label-sm text-info hover:underline"}>
                       Add to Bag
                     </button>
 
@@ -1394,12 +1413,12 @@ export function ServiceDetailScreen() {
 
 
                   <td className={"px-6 py-4 font-medium text-on-surface"}>
-                    Exclusive Roadblock Takeover
+                    {packages[1].name}
                   </td>
 
 
                   <td className={"px-6 py-4 tabular-nums"}>
-                    ₹3,40,000 / Month
+                    {inr(packages[1].price)} / Month
                   </td>
 
 
@@ -1411,7 +1430,7 @@ export function ServiceDetailScreen() {
                   <td className={"px-6 py-4 text-right"}>
 
 
-                    <button type={"button"} data-add-option={"Exclusive Roadblock Takeover"} data-add-price={"340000"} data-add-unit={"Month"} className={"add-to-bag-btn font-label text-label-sm text-info hover:underline"}>
+                    <button type={"button"} data-add-option={packages[1].name} data-add-price={String(packages[1].price)} data-add-unit={"Month"} className={"add-to-bag-btn font-label text-label-sm text-info hover:underline"}>
                       Add to Bag
                     </button>
 
@@ -1426,12 +1445,12 @@ export function ServiceDetailScreen() {
 
 
                   <td className={"px-6 py-4 font-medium text-on-surface"}>
-                    Evening Prime-Time Slot
+                    {packages[2].name}
                   </td>
 
 
                   <td className={"px-6 py-4 tabular-nums"}>
-                    ₹95,000 / Month
+                    {inr(packages[2].price)} / Month
                   </td>
 
 
@@ -1443,7 +1462,7 @@ export function ServiceDetailScreen() {
                   <td className={"px-6 py-4 text-right"}>
 
 
-                    <button type={"button"} data-add-option={"Evening Prime-Time Slot"} data-add-price={"95000"} data-add-unit={"Month"} className={"add-to-bag-btn font-label text-label-sm text-info hover:underline"}>
+                    <button type={"button"} data-add-option={packages[2].name} data-add-price={String(packages[2].price)} data-add-unit={"Month"} className={"add-to-bag-btn font-label text-label-sm text-info hover:underline"}>
                       Add to Bag
                     </button>
 
@@ -2105,7 +2124,7 @@ export function ServiceDetailScreen() {
               </a>
 
 
-              <a href={"/#contact"} className={"hover:text-surface transition-colors"}>
+              <a href={"/contact"} className={"hover:text-surface transition-colors"}>
                 Contact Us
               </a>
 

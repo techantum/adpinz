@@ -1,11 +1,14 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { resolvePostAuthPath } from "@/lib/auth-routing";
+import { prisma } from "@/lib/prisma";
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login?next=/admin/dashboard");
+  if (!session?.user?.id) redirect("/login?next=/dashboard");
   if (session.user.status !== "ACTIVE") redirect("/account/status");
-  if (session.user.roleSlug !== "superadmin") redirect(await resolvePostAuthPath(session.user.id));
+  const adminRole = await prisma.userRole.findFirst({
+    where: { userId: session.user.id, role: { slug: "superadmin" } },
+  });
+  if (!adminRole) redirect("/access-denied");
   return children;
 }

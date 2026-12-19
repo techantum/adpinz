@@ -1,17 +1,23 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { getRecaptchaToken, preloadRecaptcha } from "@/lib/recaptcha-client";
 
 export function NewsletterForm() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
 
+  useEffect(() => {
+    void preloadRecaptcha();
+  }, []);
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    const recaptchaToken = await getRecaptchaToken("newsletter");
     const response = await fetch("/api/newsletter", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, recaptchaToken }),
     });
     setMessage(response.ok ? "Subscribed." : "Unable to subscribe.");
   }

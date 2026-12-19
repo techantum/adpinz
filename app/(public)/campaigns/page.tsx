@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { auth } from "@/auth";
 import { resolvePostAuthPath } from "@/lib/auth-routing";
+import { detectPortal } from "@/lib/portal";
 import { ScreenPage } from "@/components/stitch/ScreenPage";
 import { AdvertiserCampaignsScreen } from "@/components/screens/advertiser-campaigns";
 import { MarketplaceHydrator } from "@/components/marketplace/MarketplaceHydrator";
@@ -11,9 +13,10 @@ export const metadata = {
 
 export default async function CampaignsPage() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login?next=/campaigns");
+  const host = (await headers()).get("host");
+  if (!session?.user?.id) redirect(`/login?next=${detectPortal(host) === "customer" ? "/dashboard" : "/campaigns"}`);
   if (session.user.status !== "ACTIVE") redirect("/account/status");
-  if (session.user.onboardingStatus !== "COMPLETE") redirect(await resolvePostAuthPath(session.user.id));
+  if (session.user.onboardingStatus !== "COMPLETE") redirect(await resolvePostAuthPath(session.user.id, null, host));
   return (
     <ScreenPage>
       <AdvertiserCampaignsScreen />

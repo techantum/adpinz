@@ -13,26 +13,27 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
   });
   if (!listing || listing.approvalStatus !== "APPROVED") notFound();
 
+  const detail = {
+    id: listing.id,
+    slug: listing.slug,
+    title: listing.title,
+    city: listing.city,
+    area: listing.area,
+    address: listing.address,
+    dimensions: listing.dimensions,
+    illumination: listing.illumination,
+    price: decimal(listing.pricePerMonth),
+    image: Array.isArray(listing.imagesJson) ? String(listing.imagesJson[0]) : "/images/hoarding_necklace_road.jpg",
+    genre: listing.genre.name,
+    categorySlug: listing.category.slug,
+    provider: listing.provider.companyName,
+    available: listing.availability.some((slot) => slot.status === "AVAILABLE"),
+  };
+
   return (
     <ScreenPage>
-      <ServiceDetailScreen />
-      <MarketplaceHydrator
-        listing={{
-          id: listing.id,
-          slug: listing.slug,
-          title: listing.title,
-          city: listing.city,
-          area: listing.area,
-          address: listing.address,
-          dimensions: listing.dimensions,
-          illumination: listing.illumination,
-          price: decimal(listing.pricePerMonth),
-          image: Array.isArray(listing.imagesJson) ? String(listing.imagesJson[0]) : "/images/hoarding_necklace_road.jpg",
-          genre: listing.genre.name,
-          provider: listing.provider.companyName,
-          available: listing.availability.some((slot) => slot.status === "AVAILABLE"),
-        }}
-      />
+      <ServiceDetailScreen listing={detail} />
+      <MarketplaceHydrator listing={detail} />
     </ScreenPage>
   );
 }

@@ -25,6 +25,10 @@ export default function InvitePage() {
       setError(payload.error || "Unable to accept this invitation.");
       return;
     }
+    if (String(payload.href || "").startsWith("http")) {
+      window.location.href = payload.href;
+      return;
+    }
     router.push(payload.href);
     router.refresh();
   }

@@ -105,6 +105,7 @@ export async function GET() {
       providers: providers.map((provider) => ({
         id: provider.id,
         companyName: provider.companyName,
+        slug: provider.slug,
         contactName: provider.contactName,
         phone: provider.user.phone || "",
         email: provider.user.email,

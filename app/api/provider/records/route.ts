@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { jsonError, requireRole } from "@/lib/guards";
+import { jsonError, requireProvider } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 import { hasValidStepUp } from "@/lib/step-up";
 import { logAuthActivity } from "@/lib/activity";
@@ -43,12 +43,6 @@ async function gstRate() {
   return decimal(settings?.gstRate || 18) / 100;
 }
 
-async function requireProvider() {
-  const user = await requireRole(["provider"]);
-  if (!user.providerId) throw Object.assign(new Error("Provider profile missing."), { status: 400 });
-  return { user, providerId: user.providerId };
-}
-
 export async function POST(request: Request) {
   try {
     const { providerId } = await requireProvider();
@@ -81,7 +75,7 @@ export async function POST(request: Request) {
     }
 
     if (resource === "partner") {
-      const user = await requireRole(["provider"]);
+      const { user } = await requireProvider();
       if (!(await hasValidStepUp(user.id))) {
         return Response.json({ error: "Verify your mobile number to invite a team member.", code: "STEP_UP_REQUIRED" }, { status: 403 });
       }
@@ -142,7 +136,7 @@ export async function POST(request: Request) {
     }
 
     if (resource === "booking") {
-      const actor = await requireRole(["provider"]);
+      const { user: actor } = await requireProvider();
       if (!(await hasValidStepUp(actor.id))) {
         return Response.json({ error: "Verify your mobile number to confirm this booking.", code: "STEP_UP_REQUIRED" }, { status: 403 });
       }
@@ -217,7 +211,7 @@ export async function POST(request: Request) {
     }
 
     if (resource === "profile") {
-      const actor = await requireRole(["provider"]);
+      const { user: actor } = await requireProvider();
       const existing = await prisma.serviceProvider.findUnique({ where: { id: providerId } });
       const gstChanged = Boolean(body.gstNumber && existing?.gstNumber && body.gstNumber !== existing.gstNumber);
       const bankChanged = Boolean(body.notes && existing?.bankAccount && body.notes !== existing.bankAccount);
@@ -323,7 +317,7 @@ export async function PATCH(request: Request) {
       const existing = await prisma.booking.findFirst({ where: { id: body.id, providerId } });
       if (!existing) return Response.json({ error: "Booking not found." }, { status: 404 });
       if (body.status === "CANCELLED" && existing.status === "CONFIRMED") {
-        const actor = await requireRole(["provider"]);
+        const { user: actor } = await requireProvider();
         if (!(await hasValidStepUp(actor.id))) {
           return Response.json({ error: "Verify your mobile number to cancel a confirmed booking.", code: "STEP_UP_REQUIRED" }, { status: 403 });
         }

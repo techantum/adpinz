@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { requireWorkspaceProviderId } from "@/lib/workspace";
 
 export async function requireUser() {
   const session = await auth();
@@ -10,6 +11,18 @@ export async function requireUser() {
     throw Object.assign(new Error("This account cannot access Adpinz right now."), { status: 403 });
   }
   return session.user;
+}
+
+export async function requireProvider() {
+  const user = await requireUser();
+  if (user.onboardingStatus && user.onboardingStatus !== "COMPLETE") {
+    throw Object.assign(new Error("Complete onboarding to continue."), { status: 403 });
+  }
+  const providerId = await requireWorkspaceProviderId(user.id, user.providerId);
+  if (!providerId) {
+    throw Object.assign(new Error("You do not have access to this provider workspace."), { status: 403 });
+  }
+  return { user, providerId };
 }
 
 export async function requireRole(slugs: string[]) {

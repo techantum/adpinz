@@ -31,6 +31,10 @@ export function WorkspaceForm() {
       return;
     }
     await update({ roleSlug: workspace.roleSlug });
+    if (String(payload.href || "").startsWith("http")) {
+      window.location.href = payload.href;
+      return;
+    }
     router.push(payload.href);
     router.refresh();
   }

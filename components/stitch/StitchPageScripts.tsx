@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { toInternalAdminPath } from "@/lib/portal-href";
 
 const PAGE_SCRIPTS: Record<string, { src: string; readyId: string }> = {
   "/admin/cms": { src: "/stitch-scripts/admin-cms.js", readyId: "cms-page-list" },
@@ -10,7 +11,7 @@ const PAGE_SCRIPTS: Record<string, { src: string; readyId: string }> = {
 };
 
 export function StitchPageScripts() {
-  const pathname = usePathname();
+  const pathname = toInternalAdminPath(usePathname());
 
   useEffect(() => {
     const page = PAGE_SCRIPTS[pathname];

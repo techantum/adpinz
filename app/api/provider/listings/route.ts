@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { jsonError, requireRole } from "@/lib/guards";
+import { jsonError, requireProvider } from "@/lib/guards";
 import { canPublishInventory } from "@/lib/provider-onboarding";
 import { hasValidStepUp } from "@/lib/step-up";
 
@@ -19,9 +19,8 @@ const schema = z.object({
 });
 
 async function saveListing(request: Request, mode: "create" | "update") {
-  const user = await requireRole(["provider"]);
-  if (!user.providerId) return Response.json({ error: "Provider profile missing." }, { status: 400 });
-  const provider = await prisma.serviceProvider.findUnique({ where: { id: user.providerId } });
+  const { user, providerId } = await requireProvider();
+  const provider = await prisma.serviceProvider.findUnique({ where: { id: providerId } });
   if (!provider) return Response.json({ error: "Provider profile missing." }, { status: 400 });
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return Response.json({ error: "Complete all listing fields and upload an image." }, { status: 400 });
@@ -31,7 +30,7 @@ async function saveListing(request: Request, mode: "create" | "update") {
   if (mode === "update") {
     if (!parsed.data.id) return Response.json({ error: "Missing listing id." }, { status: 400 });
     const existing = await prisma.mediaListing.findFirst({
-      where: { id: parsed.data.id, providerId: user.providerId },
+      where: { id: parsed.data.id, providerId },
     });
     if (!existing) return Response.json({ error: "Listing not found." }, { status: 404 });
     const nextStatus = parsed.data.status || existing.status;
@@ -63,7 +62,7 @@ async function saveListing(request: Request, mode: "create" | "update") {
   const slug = `${parsed.data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString().slice(-4)}`;
   const listing = await prisma.mediaListing.create({
     data: {
-      providerId: user.providerId,
+      providerId,
       categoryId: genre.categoryId,
       genreId: genre.id,
       title: parsed.data.title,

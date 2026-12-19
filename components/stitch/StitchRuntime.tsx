@@ -108,7 +108,7 @@ export function StitchRuntime() {
               ? "/admin/dashboard"
               : "/campaigns";
         if (continueLink) continueLink.href = href;
-        router.push(href);
+        window.location.href = href;
       });
     });
 
@@ -218,6 +218,7 @@ export function StitchRuntime() {
       const resultsPill = document.getElementById("results-count-pill");
       const emptyResults = document.getElementById("empty-results");
       const genreNote = document.getElementById("active-genre-note");
+      const genreSelect = document.getElementById("filter-genre") as HTMLSelectElement | null;
       const filterTitle = document.getElementById("filter-panel-title");
       const filterSub = document.getElementById("filter-panel-sub");
       const dynamicFilters = document.getElementById("dynamic-genre-filters");
@@ -298,26 +299,23 @@ export function StitchRuntime() {
         if (emptyResults) emptyResults.hidden = visible.length > 0;
       };
 
-      document.querySelectorAll<HTMLButtonElement>(".genre-pill").forEach((pill) => {
-        pill.addEventListener("click", () => {
-          activeGenre = pill.getAttribute("data-genre") || "all";
-          document.querySelectorAll<HTMLButtonElement>(".genre-pill").forEach((item) => {
-            const active = item === pill;
-            item.className = active
-              ? "genre-pill px-3 py-1.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-sm transition-colors"
-              : "genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors";
-          });
-          if (genreNote) {
-            genreNote.textContent =
-              activeGenre === "all"
-                ? "Showing all genres · Select a genre for tailored filters"
-                : `Showing ${activeGenre} inventory with independent filters`;
-          }
-          if (filterTitle) filterTitle.textContent = activeGenre === "all" ? "Filters" : `${activeGenre} Filters`;
-          if (filterSub) filterSub.textContent = activeGenre === "all" ? "All Media Types" : activeGenre;
-          renderGenreFilters();
-          applyFilters();
-        });
+      const selectGenre = (genre: string) => {
+        activeGenre = genre || "all";
+        if (genreSelect && genreSelect.value !== activeGenre) genreSelect.value = activeGenre;
+        if (genreNote) {
+          genreNote.textContent =
+            activeGenre === "all"
+              ? "Showing all genres · Select a genre for tailored filters"
+              : `Showing ${activeGenre} inventory with independent filters`;
+        }
+        if (filterTitle) filterTitle.textContent = activeGenre === "all" ? "Filters" : `${activeGenre} Filters`;
+        if (filterSub) filterSub.textContent = activeGenre === "all" ? "All Media Types" : activeGenre;
+        renderGenreFilters();
+        applyFilters();
+      };
+
+      genreSelect?.addEventListener("change", () => {
+        selectGenre(genreSelect.value || "all");
       });
 
       searchInput?.addEventListener("input", applyFilters);
@@ -333,7 +331,7 @@ export function StitchRuntime() {
         if (availableOnly) availableOnly.checked = false;
         const anyBudget = document.querySelector<HTMLInputElement>('input[name="filter-budget"][value="all"]');
         if (anyBudget) anyBudget.checked = true;
-        document.querySelector<HTMLButtonElement>('.genre-pill[data-genre="all"]')?.click();
+        selectGenre("all");
       });
       document.getElementById("empty-reset-btn")?.addEventListener("click", () => {
         document.getElementById("clear-filters-btn")?.dispatchEvent(new Event("click"));
@@ -399,12 +397,19 @@ export function StitchRuntime() {
       const params = new URLSearchParams(window.location.search);
       const category = params.get("category");
       const service = params.get("service");
+      const genre = params.get("genre");
       const q = params.get("q");
       if (q && searchInput) searchInput.value = q;
       if (service && searchInput) searchInput.value = service;
-      if (category) {
+      if (genre) {
+        const knownGenre = genreSelect && Array.from(genreSelect.options).some((option) => option.value === genre);
+        if (knownGenre) selectGenre(genre);
+        else applyFilters();
+      } else if (category) {
         const mapped = category === "indoor" ? "Indoor" : category === "outdoor" ? "Outdoor" : category === "digital" ? "Digital" : category;
-        document.querySelector<HTMLButtonElement>(`.genre-pill[data-genre="${mapped}"]`)?.click();
+        const knownGenre = genreSelect && Array.from(genreSelect.options).some((option) => option.value === mapped);
+        if (knownGenre) selectGenre(mapped);
+        else applyFilters();
       } else {
         applyFilters();
       }

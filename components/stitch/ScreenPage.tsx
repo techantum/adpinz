@@ -1,4 +1,5 @@
 import { HydrationGate } from "./HydrationGate";
+import { ProfileMenu } from "./ProfileMenu";
 import { StitchPageScripts } from "./StitchPageScripts";
 import { StitchRuntime } from "./StitchRuntime";
 
@@ -9,6 +10,7 @@ export function ScreenPage({ children }: { children: React.ReactNode }) {
       <HydrationGate />
       <StitchRuntime />
       <StitchPageScripts />
+      <ProfileMenu />
     </>
   );
 }

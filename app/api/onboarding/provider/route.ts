@@ -3,14 +3,21 @@ import { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { logAuthActivity } from "@/lib/activity";
+import { uniqueProviderSlug } from "@/lib/provider-slug";
+import { portalOrigin } from "@/lib/portal";
 
 const schema = z.object({
   contactName: z.string().min(2),
   companyName: z.string().min(2),
-  primaryCategory: z.string().min(2),
+  primaryCategory: z.union([z.string().min(2), z.array(z.string().min(2)).min(1)]),
   city: z.string().min(2),
   terms: z.literal(true),
 });
+
+function selectedCategories(value: string | string[]) {
+  const names = Array.isArray(value) ? value : value.split(",");
+  return [...new Set(names.map((name) => name.trim()).filter(Boolean))];
+}
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -19,6 +26,17 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return Response.json({ error: "Complete the business details and accept the terms to continue." }, { status: 400 });
   }
+
+  const categories = selectedCategories(parsed.data.primaryCategory);
+  const [allowedGenres, allowedCategories] = await Promise.all([
+    prisma.genre.findMany({ where: { isActive: true, providerEnabled: true }, select: { name: true } }),
+    prisma.serviceCategory.findMany({ where: { isActive: true }, select: { name: true } }),
+  ]);
+  const allowed = new Set([...allowedGenres, ...allowedCategories].map((item) => item.name));
+  if (!categories.length || categories.some((name) => !allowed.has(name))) {
+    return Response.json({ error: "Select at least one advertising category." }, { status: 400 });
+  }
+  const primaryCategory = categories.join(", ");
 
   const settings = await prisma.platformSetting.findUnique({ where: { id: "default" } });
   const user = await prisma.user.update({
@@ -32,20 +50,24 @@ export async function POST(request: Request) {
     },
   });
 
+  const existing = await prisma.serviceProvider.findUnique({ where: { userId: user.id } });
+  const slug = existing?.slug || (await uniqueProviderSlug(parsed.data.companyName, existing?.id));
   const provider = await prisma.serviceProvider.upsert({
     where: { userId: user.id },
     update: {
       contactName: parsed.data.contactName,
       companyName: parsed.data.companyName,
-      primaryCategory: parsed.data.primaryCategory,
+      primaryCategory,
       city: parsed.data.city,
+      slug,
       onboardingStatus: "PROFILE_INCOMPLETE",
     },
     create: {
       userId: user.id,
       contactName: parsed.data.contactName,
       companyName: parsed.data.companyName,
-      primaryCategory: parsed.data.primaryCategory,
+      slug,
+      primaryCategory,
       gstNumber: "",
       address: "",
       city: parsed.data.city,
@@ -68,5 +90,11 @@ export async function POST(request: Request) {
     detail: parsed.data.companyName,
   });
 
-  return Response.json({ ok: true, href: "/provider/dashboard" });
+  const host = request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto") || (process.env.NODE_ENV === "production" ? "https" : "http");
+  return Response.json({
+    ok: true,
+    href: `${portalOrigin("provider", host, proto)}/${provider.slug}/dashboard`,
+    slug: provider.slug,
+  });
 }

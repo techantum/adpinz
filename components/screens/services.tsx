@@ -279,126 +279,6 @@ export function ServicesScreen() {
 
 
 
-
-          <div className={"pt-4 border-t border-border-subtle space-y-3"}>
-
-
-            <div className={"flex flex-col sm:flex-row sm:items-center justify-between gap-2"}>
-
-
-              <div className={"flex items-center gap-2 shrink-0"}>
-
-
-                <span className={"material-symbols-outlined text-[18px] text-adpinz-yellow"} style={{"fontVariationSettings":"'FILL' 1"}}>
-                  category
-                </span>
-
-
-                <span className={"font-label text-label-md text-on-surface"}>
-                  Browse by Service Type & Genre (Independent Filters):
-                </span>
-
-
-              </div>
-
-
-              <span id={"active-genre-note"} className={"font-caption text-caption text-on-surface-muted"}>
-                Showing all genres · Select a genre for tailored filters
-              </span>
-
-
-            </div>
-
-
-            <div className={"flex flex-wrap items-center gap-2"} id={"genre-pills"}>
-
-
-              <button type={"button"} data-genre={"all"} className={"genre-pill px-3 py-1.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-sm transition-colors"}>
-                All Media
-              </button>
-
-
-              <button type={"button"} data-genre={"Outdoor"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Outdoor
-              </button>
-
-
-              <button type={"button"} data-genre={"Indoor"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Indoor
-              </button>
-
-
-              <button type={"button"} data-genre={"Digital"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Digital
-              </button>
-
-
-              <button type={"button"} data-genre={"Airline/Airport"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Airline/Airport
-              </button>
-
-
-              <button type={"button"} data-genre={"Cinema"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Cinema
-              </button>
-
-
-              <button type={"button"} data-genre={"Influencer"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Influencer
-              </button>
-
-
-              <button type={"button"} data-genre={"CTV"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                CTV
-              </button>
-
-
-              <button type={"button"} data-genre={"Newspaper"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Newspaper
-              </button>
-
-
-              <button type={"button"} data-genre={"Hyperlocal"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Hyperlocal
-              </button>
-
-
-              <button type={"button"} data-genre={"BTL"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                BTL
-              </button>
-
-
-              <button type={"button"} data-genre={"Radio"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Radio
-              </button>
-
-
-              <button type={"button"} data-genre={"Sports"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Sports
-              </button>
-
-
-              <button type={"button"} data-genre={"Television"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Television
-              </button>
-
-
-              <button type={"button"} data-genre={"Impact Property"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Impact Property
-              </button>
-
-
-              <button type={"button"} data-genre={"Digital PR"} className={"genre-pill px-3 py-1.5 rounded-full bg-surface-subtle border border-border text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors"}>
-                Digital PR
-              </button>
-
-
-            </div>
-
-
-          </div>
-
-
         </div>
 
 
@@ -423,7 +303,7 @@ export function ServicesScreen() {
                 </span>
 
 
-                <div>
+                <div className={"flex items-center gap-1.5"}>
 
 
                   <h2 id={"filter-panel-title"} className={"font-headline text-headline-md text-on-surface"}>
@@ -431,9 +311,26 @@ export function ServicesScreen() {
                   </h2>
 
 
-                  <p id={"filter-panel-sub"} className={"font-caption text-caption text-on-surface-muted"}>
-                    All Media Types
-                  </p>
+                  <span className={"relative inline-flex group/filter-help"}>
+
+
+                    <button type={"button"} className={"inline-flex h-5 w-5 items-center justify-center rounded-full text-on-surface-muted hover:text-on-surface focus:outline-none focus-visible:ring-1 focus-visible:ring-adpinz-yellow"} aria-label={"Filter details"}>
+
+
+                      <span className={"material-symbols-outlined text-[16px]"} aria-hidden={"true"}>
+                        info
+                      </span>
+
+
+                    </button>
+
+
+                    <span id={"filter-panel-sub"} role={"tooltip"} className={"pointer-events-none invisible absolute left-full top-1/2 z-50 ml-2 w-max -translate-y-1/2 whitespace-nowrap rounded-md border border-border bg-surface px-2.5 py-1.5 font-caption text-caption text-on-surface shadow-lg opacity-0 transition-opacity group-hover/filter-help:visible group-hover/filter-help:opacity-100 group-focus-within/filter-help:visible group-focus-within/filter-help:opacity-100"}>
+                      All Media Types
+                    </span>
+
+
+                  </span>
 
 
                 </div>
@@ -445,6 +342,133 @@ export function ServicesScreen() {
               <button id={"clear-filters-btn"} type={"button"} className={"font-label text-label-sm text-info hover:underline"}>
                 Reset
               </button>
+
+
+            </div>
+
+
+
+
+            <div className={"space-y-2"}>
+
+
+              <div className={"flex items-center gap-1.5"}>
+
+
+                <label htmlFor={"filter-genre"} className={"font-label text-label-md text-on-surface"}>
+                  Service Type
+                </label>
+
+
+                <span className={"relative inline-flex group/genre-help"}>
+
+
+                  <button type={"button"} className={"inline-flex h-5 w-5 items-center justify-center rounded-full text-on-surface-muted hover:text-on-surface focus:outline-none focus-visible:ring-1 focus-visible:ring-adpinz-yellow"} aria-label={"Service type details"}>
+
+
+                    <span className={"material-symbols-outlined text-[16px]"} aria-hidden={"true"}>
+                      info
+                    </span>
+
+
+                  </button>
+
+
+                  <span id={"active-genre-note"} role={"tooltip"} className={"pointer-events-none invisible absolute left-full top-1/2 z-50 ml-2 w-max -translate-y-1/2 whitespace-nowrap rounded-md border border-border bg-surface px-2.5 py-1.5 font-caption text-caption text-on-surface shadow-lg opacity-0 transition-opacity group-hover/genre-help:visible group-hover/genre-help:opacity-100 group-focus-within/genre-help:visible group-focus-within/genre-help:opacity-100"}>
+                    Showing all genres · Select a genre for tailored filters
+                  </span>
+
+
+                </span>
+
+
+              </div>
+
+
+              <select id={"filter-genre"} className={"w-full h-10 px-3 rounded-lg border border-border bg-surface-subtle font-body text-body-sm text-on-surface focus:bg-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow"}>
+
+
+                <option value={"all"}>
+                  All Media
+                </option>
+
+
+                <option value={"Outdoor"}>
+                  Outdoor
+                </option>
+
+
+                <option value={"Indoor"}>
+                  Indoor
+                </option>
+
+
+                <option value={"Digital"}>
+                  Digital
+                </option>
+
+
+                <option value={"Airline/Airport"}>
+                  Airline/Airport
+                </option>
+
+
+                <option value={"Cinema"}>
+                  Cinema
+                </option>
+
+
+                <option value={"Influencer"}>
+                  Influencer
+                </option>
+
+
+                <option value={"CTV"}>
+                  CTV
+                </option>
+
+
+                <option value={"Newspaper"}>
+                  Newspaper
+                </option>
+
+
+                <option value={"Hyperlocal"}>
+                  Hyperlocal
+                </option>
+
+
+                <option value={"BTL"}>
+                  BTL
+                </option>
+
+
+                <option value={"Radio"}>
+                  Radio
+                </option>
+
+
+                <option value={"Sports"}>
+                  Sports
+                </option>
+
+
+                <option value={"Television"}>
+                  Television
+                </option>
+
+
+                <option value={"Impact Property"}>
+                  Impact Property
+                </option>
+
+
+                <option value={"Digital PR"}>
+                  Digital PR
+                </option>
+
+
+              </select>
 
 
             </div>
@@ -661,14 +685,37 @@ export function ServicesScreen() {
                 <div>
 
 
-                  <p className={"font-title text-title-md text-on-surface"}>
-                    Verified Adpinz Inventory & Transparent Rate Cards
-                  </p>
+                  <div className={"flex items-center gap-1.5"}>
 
 
-                  <p className={"font-caption text-caption text-on-surface-muted mt-0.5"}>
-                    Compare real-time availability, monthly impressions, and book directly with zero middleman markup.
-                  </p>
+                    <p className={"font-title text-title-md text-on-surface"}>
+                      Verified Adpinz Inventory & Transparent Rate Cards
+                    </p>
+
+
+                    <span className={"relative inline-flex group/banner-help"}>
+
+
+                      <button type={"button"} className={"inline-flex h-5 w-5 items-center justify-center rounded-full text-on-surface-muted hover:text-on-surface focus:outline-none focus-visible:ring-1 focus-visible:ring-adpinz-yellow"} aria-label={"Inventory details"}>
+
+
+                        <span className={"material-symbols-outlined text-[16px]"} aria-hidden={"true"}>
+                          info
+                        </span>
+
+
+                      </button>
+
+
+                      <span role={"tooltip"} className={"pointer-events-none invisible absolute left-0 top-full z-50 mt-1 w-72 rounded-md border border-border bg-surface px-2.5 py-1.5 font-caption text-caption text-on-surface shadow-lg opacity-0 transition-opacity group-hover/banner-help:visible group-hover/banner-help:opacity-100 group-focus-within/banner-help:visible group-focus-within/banner-help:opacity-100"}>
+                        Compare real-time availability, monthly impressions, and book directly with zero middleman markup.
+                      </span>
+
+
+                    </span>
+
+
+                  </div>
 
 
                 </div>
@@ -3080,7 +3127,7 @@ export function ServicesScreen() {
               </a>
 
 
-              <a href={"/#contact"} className={"hover:text-surface transition-colors"}>
+              <a href={"/contact"} className={"hover:text-surface transition-colors"}>
                 Contact Us
               </a>
 

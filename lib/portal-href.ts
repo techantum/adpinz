@@ -1,0 +1,115 @@
+import {
+  adminInternalPath,
+  customerInternalPath,
+  detectPortal,
+  providerInternalPath,
+  providerPublicPath,
+  rootHostname,
+} from "@/lib/portal";
+
+export function currentProviderSlug(pathname = typeof window === "undefined" ? "" : window.location.pathname) {
+  if (typeof window === "undefined" || !window.location.hostname.startsWith("provider.")) return null;
+  return pathname.split("/").filter(Boolean)[0] || null;
+}
+
+export function toInternalProviderPath(pathname: string) {
+  if (pathname === "/provider" || pathname.startsWith("/provider/")) return pathname;
+  const parts = pathname.split("/").filter(Boolean);
+  if (!parts.length) return "/provider/dashboard";
+  return providerInternalPath(parts.slice(1).join("/") || "dashboard");
+}
+
+export function toInternalAdminPath(pathname: string) {
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return pathname;
+  if (pathname === "/") return "/admin/dashboard";
+  return adminInternalPath(pathname) || pathname;
+}
+
+export function toInternalCustomerPath(pathname: string) {
+  return customerInternalPath(pathname) || pathname;
+}
+
+export function toPublicHref(href: string) {
+  if (typeof window === "undefined") return href;
+  if (!href || href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("#")) return href;
+  const host = window.location.hostname;
+  const portal = detectPortal(host);
+  const [path, query = ""] = href.split("?");
+  const suffix = query ? `?${query}` : "";
+
+  const root = rootHostname(host);
+  const port = window.location.port ? `:${window.location.port}` : "";
+  const origin = (sub: string) => `${window.location.protocol}//${sub === "public" ? (root === "localhost" ? "localhost" : `www.${root}`) : `${sub}.${root}`}${port}`;
+
+  if (portal === "admin") {
+    if (path === "/admin" || path === "/admin/") return `/dashboard${suffix}`;
+    if (path.startsWith("/admin/")) {
+      const rest = path.slice("/admin".length);
+      if (rest === "/roles" || rest.startsWith("/roles/")) return `${rest.replace("/roles", "/users")}${suffix}`;
+      if (rest === "/catalog" || rest.startsWith("/catalog/")) return `${rest.replace("/catalog", "/categories")}${suffix}`;
+      if (rest === "/cms" || rest.startsWith("/cms/")) return `${rest.replace("/cms", "/content")}${suffix}`;
+      return `${rest}${suffix}`;
+    }
+    if (path === "/provider" || path.startsWith("/provider/")) {
+      const rest = path === "/provider" ? "/" : path;
+      return `${origin("provider")}${rest}${suffix}`;
+    }
+    if (path === "/") return `${origin("public")}/${suffix}`;
+  }
+
+  if (portal === "provider") {
+    const slug = currentProviderSlug();
+    if (slug && (path === "/provider" || path.startsWith("/provider/"))) {
+      return `${providerPublicPath(slug, path)}${suffix}`;
+    }
+  }
+
+  if (portal === "customer") {
+    if (path === "/campaigns" || path.startsWith("/campaigns/")) return `/dashboard${suffix}`;
+    if (path === "/account") return `/profile${suffix}`;
+    if (path === "/provider" || path.startsWith("/provider/")) {
+      const rest = path === "/provider" ? "/" : path;
+      return `${origin("provider")}${rest}${suffix}`;
+    }
+    if (path === "/admin" || path.startsWith("/admin/")) {
+      const rest = path === "/admin" ? "/dashboard" : path.slice("/admin".length) || "/dashboard";
+      return `${origin("admin")}${rest}${suffix}`;
+    }
+  }
+
+  if (portal === "provider") {
+    if (path === "/admin" || path.startsWith("/admin/")) {
+      const rest = path === "/admin" ? "/dashboard" : path.slice("/admin".length) || "/dashboard";
+      return `${origin("admin")}${rest}${suffix}`;
+    }
+    if (path === "/campaigns" || path === "/dashboard") return `${origin("app")}/dashboard${suffix}`;
+  }
+
+  if (portal === "public") {
+    if (path === "/campaigns" || path === "/dashboard") {
+      return `${origin("app")}/dashboard${suffix}`;
+    }
+    if (path === "/account" || path === "/profile") {
+      return `${origin("app")}/profile${suffix}`;
+    }
+    if (path === "/provider" || path.startsWith("/provider/")) {
+      const rest = path === "/provider" ? "/" : path;
+      return `${origin("provider")}${rest}${suffix}`;
+    }
+    if (path === "/admin" || path.startsWith("/admin/")) {
+      const rest = path === "/admin" ? "/dashboard" : path.slice("/admin".length) || "/dashboard";
+      return `${origin("admin")}${rest}${suffix}`;
+    }
+  }
+
+  return href;
+}
+
+export function goToHref(href: string, push: (value: string) => void) {
+  const next = toPublicHref(href);
+  if (next.startsWith("http")) {
+    window.location.href = next;
+    return;
+  }
+  push(next);
+}

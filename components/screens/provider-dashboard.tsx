@@ -118,7 +118,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Mall%20Advertising"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Mall Advertising
@@ -128,7 +128,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Cinema%20Advertising"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Cinema Advertising
@@ -138,7 +138,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Retail%20Branding"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Retail Branding
@@ -148,7 +148,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Lift%20Advertising"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Lift Advertising
@@ -158,7 +158,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Office%20Branding"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Office Branding
@@ -168,7 +168,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Airport%20Advertising"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Airport Advertising
@@ -219,7 +219,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Hoardings%20%26%20Billboards"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Hoardings & Billboards
@@ -229,7 +229,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Unipoles"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Unipoles
@@ -239,7 +239,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Bus%20Shelters"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Bus Shelters
@@ -249,7 +249,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Transit%20Media"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Transit Media
@@ -259,7 +259,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=LED%20Billboards%20(DOOH)"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       LED Billboards (DOOH)
@@ -269,7 +269,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Wall%20Branding"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Wall Branding
@@ -320,7 +320,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Social%20Media%20Ads"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Social Media Ads
@@ -330,7 +330,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Google%20Ads"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Google Ads
@@ -340,7 +340,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=YouTube%20Advertising"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       YouTube Advertising
@@ -350,7 +350,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Influencer%20Marketing"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Influencer Marketing
@@ -360,7 +360,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=OTT%20Advertising"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       OTT Advertising
@@ -370,7 +370,7 @@ export function ProviderDashboardScreen() {
 
 
                 <li>
-                  <a href={"/provider/hoardings"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
+                  <a href={"/provider/hoardings?service=Website%20Banner%20Ads"} className={"flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface transition-colors duration-state-change"}>
                     <span className={"w-1 h-1 rounded-full bg-sidebar-muted shrink-0"} />
                     <span data-design-text-token={"body-sm"}>
                       Website Banner Ads
@@ -1130,7 +1130,7 @@ export function ProviderDashboardScreen() {
 
 
 
-                <a href={"/provider/hoardings"} data-component-id={"card-interactive"} data-component-type={"card"} data-component-variant={"interactive"} className={"group flex items-stretch bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-on-surface-muted transition-colors duration-state-change min-h-[168px]"}>
+                <a href={"/provider/hoardings?category=indoor"} data-component-id={"card-interactive"} data-component-type={"card"} data-component-variant={"interactive"} className={"group flex items-stretch bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-on-surface-muted transition-colors duration-state-change min-h-[168px]"}>
 
 
                   <div className={"w-[46%] shrink-0 bg-surface-subtle overflow-hidden"}>
@@ -1202,7 +1202,7 @@ export function ProviderDashboardScreen() {
 
 
 
-                <a href={"/provider/hoardings"} data-component-id={"card-interactive"} data-component-type={"card"} data-component-variant={"interactive"} className={"group flex items-stretch bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-on-surface-muted transition-colors duration-state-change min-h-[168px]"}>
+                <a href={"/provider/hoardings?category=outdoor"} data-component-id={"card-interactive"} data-component-type={"card"} data-component-variant={"interactive"} className={"group flex items-stretch bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-on-surface-muted transition-colors duration-state-change min-h-[168px]"}>
 
 
                   <div className={"w-[46%] shrink-0 bg-surface-subtle overflow-hidden"}>
@@ -1274,7 +1274,7 @@ export function ProviderDashboardScreen() {
 
 
 
-                <a href={"/provider/hoardings"} data-component-id={"card-interactive"} data-component-type={"card"} data-component-variant={"interactive"} className={"group flex items-stretch bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-on-surface-muted transition-colors duration-state-change min-h-[168px]"}>
+                <a href={"/provider/hoardings?category=digital"} data-component-id={"card-interactive"} data-component-type={"card"} data-component-variant={"interactive"} className={"group flex items-stretch bg-surface border border-border rounded-lg overflow-hidden shadow-sm hover:border-on-surface-muted transition-colors duration-state-change min-h-[168px]"}>
 
 
                   <div className={"w-[46%] shrink-0 bg-surface-subtle overflow-hidden"}>

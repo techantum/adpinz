@@ -1,6 +1,6 @@
 import { OtpPurpose } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { sendOtpEmail } from "@/lib/mail";
+import { resendConfigured, sendOtpEmail } from "@/lib/mail";
 import { sendOtpSms } from "@/lib/sms";
 
 export type OtpIssueResult = {
@@ -91,7 +91,7 @@ export async function issueOtp(destination: string, purpose: OtpPurpose, channel
     ok: true,
     expiresIn: cfg.expiryMinutes * 60,
     cooldownSeconds: cfg.cooldownSeconds,
-    devOtp: process.env.NODE_ENV !== "production" ? code : undefined,
+    devOtp: process.env.NODE_ENV !== "production" && !resendConfigured() ? code : undefined,
   } satisfies OtpIssueResult;
 }
 
