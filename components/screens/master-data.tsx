@@ -37,7 +37,7 @@ export function MasterDataScreen() {
 
 
             <p className={"font-label text-label-sm text-sidebar-muted mt-1"} data-design-text-token={"label-sm"}>
-              Service Provider Dashboard
+              Partner Dashboard
             </p>
 
 
@@ -744,7 +744,7 @@ export function MasterDataScreen() {
 
 
                   <span className={"font-body text-body-sm text-on-surface-muted leading-tight"} data-design-text-token={"body-sm"}>
-                    Service Provider
+                    Partner
                   </span>
 
 

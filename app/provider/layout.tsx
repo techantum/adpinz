@@ -3,8 +3,9 @@ import { headers } from "next/headers";
 import { auth } from "@/auth";
 import { resolvePostAuthPath } from "@/lib/auth-routing";
 import { findProviderBySlug } from "@/lib/provider-slug";
-import { userCanAccessProvider } from "@/lib/workspace";
+import { resolvePartnerAccess } from "@/lib/partner-access";
 import { prisma } from "@/lib/prisma";
+import { detectPortal, isPartnerStaffOnlyPath, partnerOrigin } from "@/lib/portal";
 
 export default async function ProviderLayout({ children }: LayoutProps<"/provider">) {
   const session = await auth();
@@ -12,7 +13,8 @@ export default async function ProviderLayout({ children }: LayoutProps<"/provide
   const host = headerStore.get("host");
   const slug = headerStore.get("x-adpinz-provider-slug");
   const publicPath = headerStore.get("x-adpinz-public-path");
-  const nextPath = publicPath || (slug ? `/${slug}/dashboard` : "/provider/dashboard");
+  const proto = headerStore.get("x-forwarded-proto") || (process.env.NODE_ENV === "production" ? "https" : "http");
+  const nextPath = publicPath || (slug ? "/dashboard" : "/provider/dashboard");
 
   if (!session?.user?.id) redirect(`/login?next=${encodeURIComponent(nextPath)}`);
   if (session.user.status !== "ACTIVE") redirect("/account/status");
@@ -20,13 +22,18 @@ export default async function ProviderLayout({ children }: LayoutProps<"/provide
 
   if (slug) {
     const provider = await findProviderBySlug(slug);
-    if (!provider) redirect("/access-denied");
-    if (provider.previousSlug === slug && provider.slug !== slug) {
-      const rest = (publicPath || `/${slug}/dashboard`).replace(`/${slug}`, `/${provider.slug}`);
-      redirect(rest);
+    if (!provider) redirect("/partner-site/missing");
+    if (provider.kycStatus === "SUSPENDED" || provider.onboardingStatus === "SUSPENDED") {
+      redirect("/partner-site/unavailable");
     }
-    const allowed = await userCanAccessProvider(session.user.id, provider.id);
-    if (!allowed) redirect("/access-denied");
+    if (provider.previousSlug === slug && provider.slug !== slug) {
+      redirect(`${partnerOrigin(provider.slug, host, proto)}${(publicPath || "/dashboard").replace(`/${slug}`, "")}`);
+    }
+    const access = await resolvePartnerAccess(session.user.id, provider.id);
+    if (!access) redirect("/access-denied");
+    if (access.kind === "agent" && access.relationshipStatus !== "ACTIVE") redirect("/access-denied");
+    const pathname = publicPath?.split("?")[0] || "";
+    if (access.kind === "agent" && isPartnerStaffOnlyPath(pathname)) redirect("/access-denied");
     return children;
   }
 
@@ -36,5 +43,6 @@ export default async function ProviderLayout({ children }: LayoutProps<"/provide
     },
   });
   if (!fallback) redirect("/access-denied");
-  redirect(`/${fallback.slug}/dashboard`);
+  if (detectPortal(host) === "partner") redirect("/dashboard");
+  redirect(`${partnerOrigin(fallback.slug, host, proto)}/dashboard`);
 }

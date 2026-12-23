@@ -6,7 +6,7 @@ import { AuthShell } from "@/components/auth/AuthShell";
 
 export default function InvitePage() {
   const router = useRouter();
-  const [invitation, setInvitation] = useState<{ companyName: string; roleTitle: string } | null>(null);
+  const [invitation, setInvitation] = useState<{ companyName: string; roleTitle: string; kind?: string } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -39,12 +39,14 @@ export default function InvitePage() {
         <div className="space-y-1.5 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-adpinz-yellow/50 bg-adpinz-yellow-soft px-3 py-1 font-label text-caption text-on-adpinz-yellow">
             <span className="material-symbols-outlined text-[14px]">handshake</span>
-            Team Invitation
+            {invitation?.kind === "agent" ? "Partner Invitation" : "Team Invitation"}
           </span>
           <h1 className="font-display text-headline-lg text-on-surface">Accept Invitation</h1>
           <p className="font-body text-body-md text-on-surface">
             {invitation
-              ? `Join ${invitation.companyName} as ${invitation.roleTitle}.`
+              ? invitation.kind === "agent"
+                ? `${invitation.companyName} has invited you to access their Adpinz Partner Workspace.`
+                : `Join ${invitation.companyName} as ${invitation.roleTitle}.`
               : "No pending invitation was found for this email."}
           </p>
         </div>

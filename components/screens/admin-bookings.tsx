@@ -628,7 +628,7 @@ export function AdminBookingsScreen() {
 
                       <th scope={"col"} className={"py-3 px-4 font-label text-label-sm text-on-surface-muted"}>
                         <span data-design-text-token={"label-sm"}>
-                          Service Provider
+                          Partner
                         </span>
                       </th>
 

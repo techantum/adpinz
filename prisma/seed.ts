@@ -59,6 +59,10 @@ function money(value: number) {
 }
 
 async function main() {
+  await prisma.auditEvent.deleteMany();
+  await prisma.notification.deleteMany();
+  await prisma.partnerAgentRelationship.deleteMany();
+  await prisma.agent.deleteMany();
   await prisma.siteProof.deleteMany();
   await prisma.invoice.deleteMany();
   await prisma.payment.deleteMany();
@@ -94,7 +98,8 @@ async function main() {
 
   const roleDefs = [
     { slug: "superadmin", name: "Super Admin", description: "Platform governance, KYC, catalog, CMS and payouts." },
-    { slug: "provider", name: "Service Provider", description: "Media owners listing inventory and fulfilling campaigns." },
+    { slug: "provider", name: "Partner", description: "Advertising inventory Partners listing media and fulfilling campaigns." },
+    { slug: "agent", name: "Agent", description: "Business users authorized by one or more Partners to browse and book inventory." },
     { slug: "advertiser", name: "Advertiser / Brand", description: "Brands discovering media, checking out and tracking campaigns." },
     { slug: "agency", name: "Agency Partner", description: "Agencies planning multi-client campaigns and quotations." },
   ];
@@ -111,6 +116,7 @@ async function main() {
   const permissionMatrix: Record<string, string[]> = {
     superadmin: modules,
     provider: ["inventory_mgmt", "calendar_avail", "enquiries_quotes", "bookings_proof", "partners_team"],
+    agent: ["marketplace", "cart_checkout", "calendar_avail", "bookings_proof"],
     advertiser: ["marketplace", "cart_checkout", "adv_dashboard"],
     agency: ["marketplace", "cart_checkout", "adv_dashboard", "enquiries_quotes"],
   };
@@ -250,6 +256,92 @@ async function main() {
     },
   });
 
+  const xyzUser = await prisma.user.create({
+    data: {
+      email: "raj.g@example.com",
+      name: "XYZ Media",
+      emailVerified: new Date(),
+      onboardingStatus: "COMPLETE",
+      status: "ACTIVE",
+      city: "Hyderabad",
+      companyName: "XYZ Media",
+      activeRoleId: roles.provider.id,
+      roles: { create: [{ roleId: roles.provider.id }] },
+    },
+  });
+
+  const xyzPartner = await prisma.serviceProvider.create({
+    data: {
+      userId: xyzUser.id,
+      companyName: "XYZ Media",
+      slug: "xyz",
+      contactName: "XYZ Media",
+      primaryCategory: "Indoor, Outdoor",
+      gstNumber: "36AABCX1234F1Z5",
+      kycStatus: "APPROVED",
+      onboardingStatus: "APPROVED",
+      commissionRate: money(12),
+      address: "Madhapur, Hyderabad",
+      city: "Hyderabad",
+      description: "XYZ Media offers indoor and outdoor advertising inventory for authorized Agents.",
+      logoPath: "/images/category_indoor_mall.jpg",
+      isVerified: true,
+    },
+  });
+
+  await prisma.providerMembership.create({
+    data: { providerId: xyzPartner.id, userId: xyzUser.id, roleTitle: "Owner / Admin" },
+  });
+
+  const agentUser = await prisma.user.create({
+    data: {
+      email: "raj@example.com",
+      name: "Raj Kumar",
+      phone: "9000011111",
+      phoneVerifiedAt: new Date(),
+      emailVerified: new Date(),
+      onboardingStatus: "COMPLETE",
+      status: "ACTIVE",
+      city: "Hyderabad",
+      companyName: "Kumar Media Buying",
+      activeRoleId: roles.agent.id,
+      roles: { create: [{ roleId: roles.agent.id }] },
+    },
+  });
+
+  const agent = await prisma.agent.create({
+    data: {
+      userId: agentUser.id,
+      name: "Raj Kumar",
+      email: "raj@example.com",
+      phone: "9000011111",
+      company: "Kumar Media Buying",
+      city: "Hyderabad",
+      status: "ACTIVE",
+    },
+  });
+
+  await prisma.partnerAgentRelationship.createMany({
+    data: [
+      {
+        partnerId: provider.id,
+        agentId: agent.id,
+        createdById: providerUser.id,
+        status: "ACTIVE",
+        acceptedAt: new Date(),
+        activatedAt: new Date(),
+      },
+      {
+        partnerId: xyzPartner.id,
+        agentId: agent.id,
+        createdById: xyzUser.id,
+        status: "ACTIVE",
+        acceptedAt: new Date(),
+        activatedAt: new Date(),
+      },
+    ],
+  });
+
   const categories = {
     indoor: await prisma.serviceCategory.create({ data: { name: "Indoor", slug: "indoor", icon: "storefront", displayOrder: 1 } }),
     outdoor: await prisma.serviceCategory.create({ data: { name: "Outdoor", slug: "outdoor", icon: "signpost", displayOrder: 2 } }),
@@ -294,7 +386,7 @@ async function main() {
   for (const [slug, title, category, genre, city, area, dimensions, illumination, price, image] of listings) {
     const listing = await prisma.mediaListing.create({
       data: {
-        providerId: provider.id,
+        providerId: slug === "inorbit-mall" || slug === "tech-park-lobby" ? xyzPartner.id : provider.id,
         categoryId: categories[category].id,
         genreId: genreRecords[genre].id,
         title,
@@ -509,7 +601,9 @@ async function main() {
 
   console.log("Seeded users:");
   console.log("  Super Admin  zara.a@example.net");
-  console.log("  Provider     xena.w@example.org");
+  console.log("  Partner      xena.w@example.org  abc-media.localhost");
+  console.log("  Partner      raj.g@example.com      xyz.localhost");
+  console.log("  Agent        raj@example.com");
   console.log("  Advertiser   uma.s@example.org");
   console.log("  Agency       tina.r@example.net");
   console.log("  Dev OTP      246810");

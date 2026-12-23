@@ -588,7 +588,7 @@ export function AdminRolesScreen() {
 
 
                       <h2 id={"selected-role-title"} className={"font-headline text-headline-md text-on-surface"} data-design-text-token={"headline-md"}>
-                        Service Provider
+                        Partner
                       </h2>
 
 

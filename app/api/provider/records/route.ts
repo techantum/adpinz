@@ -5,6 +5,7 @@ import { decimal } from "@/lib/format";
 import { hasValidStepUp } from "@/lib/step-up";
 import { logAuthActivity } from "@/lib/activity";
 import { sendNoticeEmail } from "@/lib/mail";
+import { assertListingAvailable } from "@/lib/availability";
 
 const bodySchema = z.object({
   resource: z.string().min(1),
@@ -144,6 +145,13 @@ export async function POST(request: Request) {
         where: { id: body.listingId, providerId },
       });
       if (!listing) return Response.json({ error: "Listing not found" }, { status: 404 });
+      const startDate = new Date(body.startDate || new Date().toISOString());
+      const endDate = new Date(body.endDate || new Date().toISOString());
+      try {
+        await assertListingAvailable(listing.id, startDate, endDate);
+      } catch (error) {
+        return jsonError(error);
+      }
       const advertiser = await prisma.user.findFirst({ where: { roles: { some: { role: { slug: "advertiser" } } } } });
       if (!advertiser) return Response.json({ error: "No advertiser available" }, { status: 400 });
       const subtotal = Number(listing.pricePerMonth);
@@ -154,12 +162,14 @@ export async function POST(request: Request) {
           advertiserId: advertiser.id,
           providerId,
           listingId: listing.id,
-          startDate: new Date(body.startDate || new Date().toISOString()),
-          endDate: new Date(body.endDate || new Date().toISOString()),
+          startDate,
+          endDate,
           subtotal,
           gstAmount,
           totalAmount: subtotal + gstAmount,
           status: "CONFIRMED",
+          source: "PARTNER_MANUAL",
+          channel: "B2B_PARTNER",
         },
       });
       await prisma.listingAvailability.create({

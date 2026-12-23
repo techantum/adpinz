@@ -4,7 +4,8 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { logAuthActivity } from "@/lib/activity";
 import { uniqueProviderSlug } from "@/lib/provider-slug";
-import { portalOrigin } from "@/lib/portal";
+import { partnerOrigin } from "@/lib/portal";
+import { logAudit } from "@/lib/audit";
 
 const schema = z.object({
   contactName: z.string().min(2),
@@ -89,12 +90,20 @@ export async function POST(request: Request) {
     action: "PROVIDER_ONBOARDING_STARTED",
     detail: parsed.data.companyName,
   });
+  await logAudit({
+    actorId: user.id,
+    partnerId: provider.id,
+    action: existing ? "PARTNER_UPDATED" : "PARTNER_CREATED",
+    entityType: "ServiceProvider",
+    entityId: provider.id,
+    detail: provider.slug,
+  });
 
   const host = request.headers.get("host");
   const proto = request.headers.get("x-forwarded-proto") || (process.env.NODE_ENV === "production" ? "https" : "http");
   return Response.json({
     ok: true,
-    href: `${portalOrigin("provider", host, proto)}/${provider.slug}/dashboard`,
+    href: `${partnerOrigin(provider.slug, host, proto)}/dashboard`,
     slug: provider.slug,
   });
 }

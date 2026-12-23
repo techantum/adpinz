@@ -2,7 +2,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { jsonError, requireUser } from "@/lib/guards";
 import { hasValidStepUp } from "@/lib/step-up";
-import { cartTotals, fulfillCheckout } from "@/lib/checkout";
+import { cartTotals, fulfillCheckout, resolveCheckoutContext } from "@/lib/checkout";
 import { createRazorpayOrder, razorpayConfigured, razorpayPublicKey } from "@/lib/razorpay";
 
 const schema = z.object({
@@ -31,6 +31,9 @@ export async function POST(request: Request) {
     const { items, grandTotal } = await cartTotals(user.id);
     if (!items.length) return Response.json({ error: "Your campaign bag is empty." }, { status: 400 });
 
+    const host = request.headers.get("host");
+    const bookingContext = await resolveCheckoutContext(user.id, host, items.map((item) => item.listing.providerId));
+
     if (parsed.data.paymentMethod === "PO_NEFT") {
       const result = await fulfillCheckout({
         userId: user.id,
@@ -39,6 +42,7 @@ export async function POST(request: Request) {
         brandName: parsed.data.brandName,
         paymentMethod: "PO_NEFT",
         paid: false,
+        ...bookingContext,
       });
       return Response.json(result);
     }

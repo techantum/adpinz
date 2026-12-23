@@ -251,7 +251,7 @@ export function SelectRoleScreen() {
 
 
                   <p className={"font-title text-title-md text-on-surface"}>
-                    I am a Service Provider / Media Owner
+                    I am a Partner / Media Owner
                   </p>
 
 

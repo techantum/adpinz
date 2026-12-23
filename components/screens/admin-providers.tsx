@@ -302,7 +302,7 @@ export function AdminProvidersScreen() {
 
 
               <h1 className={"font-headline text-headline-lg text-on-surface"} data-design-text-token={"headline-lg"}>
-                Service Providers & KYC
+                Partners & KYC
               </h1>
 
 

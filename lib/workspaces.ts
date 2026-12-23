@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { portalOrigin, type PortalKind } from "@/lib/portal";
+import { partnerOrigin, portalOrigin, type PortalKind } from "@/lib/portal";
+import { listActiveAgentPartners } from "@/lib/partner-access";
 
 export type Workspace = {
   id: string;
@@ -11,6 +12,10 @@ export type Workspace = {
 
 function origin(portal: PortalKind, host?: string | null) {
   return portalOrigin(portal, host || "localhost:3000", process.env.NODE_ENV === "production" ? "https" : "http");
+}
+
+function proto() {
+  return process.env.NODE_ENV === "production" ? "https" : "http";
 }
 
 export async function listWorkspaces(userId: string, host?: string | null): Promise<Workspace[]> {
@@ -45,21 +50,33 @@ export async function listWorkspaces(userId: string, host?: string | null): Prom
     for (const provider of providers.values()) {
       workspaces.push({
         id: provider.id,
-        label: provider.companyName || "Service Provider",
-        subtitle: "Service Provider",
+        label: provider.companyName || "Partner",
+        subtitle: "Partner",
         roleSlug: "provider",
-        href: `${origin("provider", host)}/${provider.slug}/dashboard`,
+        href: `${partnerOrigin(provider.slug, host || "localhost:3000", proto())}/dashboard`,
       });
     }
     if (!providers.size) {
       workspaces.push({
         id: "provider",
-        label: "Service Provider",
-        subtitle: "Service Provider",
+        label: "Partner",
+        subtitle: "Partner",
         roleSlug: "provider",
-        href: `${origin("provider", host)}/login`,
+        href: `${origin("public", host)}/login`,
       });
     }
+  }
+
+  const agentPartners = await listActiveAgentPartners(userId);
+  for (const partner of agentPartners) {
+    if (providers.has(partner.id)) continue;
+    workspaces.push({
+      id: `agent:${partner.id}`,
+      label: partner.companyName,
+      subtitle: "Agent",
+      roleSlug: "agent",
+      href: `${partnerOrigin(partner.slug, host || "localhost:3000", proto())}/dashboard`,
+    });
   }
 
   if (slugs.has("superadmin")) {
@@ -77,6 +94,7 @@ export async function listWorkspaces(userId: string, host?: string | null): Prom
 
 export function dashboardForRole(roleSlug: string | null | undefined, host?: string | null) {
   if (roleSlug === "provider") return `${origin("provider", host)}/`;
+  if (roleSlug === "agent") return `${origin("public", host)}/select-workspace`;
   if (roleSlug === "superadmin") return `${origin("admin", host)}/dashboard`;
   return `${origin("customer", host)}/dashboard`;
 }

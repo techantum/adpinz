@@ -2384,7 +2384,7 @@ export function HomeScreen() {
 
                 <li>
                   <a href={"/provider/dashboard"} className={"hover:text-surface transition-colors"}>
-                    Service Provider Portal
+                    Partner Portal
                   </a>
                 </li>
 

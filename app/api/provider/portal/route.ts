@@ -92,6 +92,9 @@ export async function GET() {
         revenue,
         customers: customers.length,
         partners: partners.length,
+        agents: await prisma.partnerAgentRelationship.count({ where: { partnerId: providerId, status: { not: "REMOVED" } } }),
+        activeAgents: await prisma.partnerAgentRelationship.count({ where: { partnerId: providerId, status: "ACTIVE" } }),
+        agentBookings: bookings.filter((booking) => booking.source === "AGENT").length,
       },
       listings: listings.map((listing) => ({
         id: listing.id,
@@ -127,6 +130,8 @@ export async function GET() {
         listingArea: booking.listing.area,
         listingDimensions: booking.listing.dimensions,
         customerName: booking.customer?.name || booking.campaignName,
+        source: booking.source,
+        channel: booking.channel,
         paid: booking.payments.some((payment) => payment.status === "PAID"),
         invoiceNumber: booking.invoice?.invoiceNumber || "",
         proofCount: booking.proofs.length,

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { jsonError, requireUser } from "@/lib/guards";
-import { fulfillCheckout } from "@/lib/checkout";
+import { cartTotals, fulfillCheckout, resolveCheckoutContext } from "@/lib/checkout";
 import { fetchRazorpayPayment, verifyRazorpaySignature } from "@/lib/razorpay";
 import { decimal } from "@/lib/format";
 
@@ -40,6 +40,12 @@ export async function POST(request: Request) {
     const user = await prisma.user.findUnique({ where: { id: sessionUser.id } });
     if (!user) return Response.json({ error: "User not found" }, { status: 404 });
 
+    const { items } = await cartTotals(user.id);
+    const bookingContext = await resolveCheckoutContext(
+      user.id,
+      request.headers.get("host"),
+      items.map((item) => item.listing.providerId)
+    );
     const result = await fulfillCheckout({
       userId: user.id,
       email: user.email,
@@ -48,6 +54,7 @@ export async function POST(request: Request) {
       paymentMethod: intent.paymentMethod,
       paid: true,
       transactionPrefix: parsed.data.razorpay_payment_id,
+      ...bookingContext,
     });
 
     await prisma.checkoutIntent.update({

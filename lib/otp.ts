@@ -81,10 +81,13 @@ export async function issueOtp(destination: string, purpose: OtpPurpose, channel
     if (channel === "email") await sendOtpEmail(destination, code);
     else await sendOtpSms(destination, code);
   } catch {
-    return {
-      ok: false,
-      error: channel === "email" ? "We could not send the email right now. Please try again." : "We could not send the SMS right now. Please try again.",
-    } satisfies OtpIssueResult;
+    const allowDevOtp = process.env.NODE_ENV !== "production" && Boolean(process.env.AUTH_DEV_OTP);
+    if (!allowDevOtp) {
+      return {
+        ok: false,
+        error: channel === "email" ? "We could not send the email right now. Please try again." : "We could not send the SMS right now. Please try again.",
+      } satisfies OtpIssueResult;
+    }
   }
 
   return {

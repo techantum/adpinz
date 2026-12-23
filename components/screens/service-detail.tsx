@@ -563,7 +563,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
 
 
                 <p className={"font-caption text-caption uppercase tracking-wider text-on-surface-muted"}>
-                  Service Provider
+                  Partner
                 </p>
 
 
@@ -1770,7 +1770,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
 
                 <li>
                   <a href={"/provider/dashboard"} className={"hover:text-surface transition-colors"}>
-                    Service Provider Portal
+                    Partner Portal
                   </a>
                 </li>
 

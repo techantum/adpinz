@@ -44,7 +44,7 @@ export function PublicFooter({
               <li><Link href="/services">Explore All Media</Link></li>
               <li><Link href="/campaigns">My Campaigns</Link></li>
               <li><Link href="/cart">Campaign Cart</Link></li>
-              <li><Link href="/provider/dashboard">Service Provider Portal</Link></li>
+              <li><Link href="/provider/dashboard">Partner Portal</Link></li>
             </ul>
           </div>
           <div className="lg:col-span-3">
