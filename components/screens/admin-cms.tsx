@@ -81,12 +81,12 @@ export function AdminCmsScreen() {
 
 
                 <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                  verified_user
+                  handshake
                 </span>
 
 
                 <span data-design-text-token={"label-lg"}>
-                  Providers & KYC
+                  Partners
                 </span>
 
 
@@ -94,14 +94,30 @@ export function AdminCmsScreen() {
 
 
               <span className={"px-2 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-sm tabular-nums"} data-design-text-token={"label-sm"}>
-                04
+                00
               </span>
 
 
             </a>
 
 
-            <a href={"/admin/inventory"} className={"flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
+                        <a id={"admin-agents-nav"} href={"/admin/agents"} className={"flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
+
+
+              <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
+                groups
+              </span>
+
+
+              <span data-design-text-token={"label-lg"}>
+                Agents
+              </span>
+
+
+            </a>
+
+
+<a href={"/admin/inventory"} className={"flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
 
 
               <span className={"flex items-center gap-2.5"}>
@@ -121,7 +137,7 @@ export function AdminCmsScreen() {
 
 
               <span className={"px-2 py-0.5 rounded-full bg-sidebar-surface text-adpinz-yellow font-label text-label-sm tabular-nums"} data-design-text-token={"label-sm"}>
-                18
+                00
               </span>
 
 
@@ -532,13 +548,13 @@ export function AdminCmsScreen() {
 
 
 
-            <div className={"bg-surface border border-border rounded-md p-2 flex flex-wrap items-center justify-between gap-3"}>
+            <div className={"flex flex-col lg:flex-row gap-6 items-start"}>
 
 
-              <div className={"flex flex-wrap items-center gap-1.5"} role={"tablist"} aria-label={"Website CMS Sections"}>
+              <div className={"flex flex-col gap-1 w-full lg:w-[232px] shrink-0 bg-surface border border-border rounded-xl p-2 lg:sticky lg:top-[96px]"} role={"tablist"} aria-label={"Website CMS Sections"}>
 
 
-                <button type={"button"} role={"tab"} aria-selected={"true"} data-cms-tab={"pages"} className={"cms-tab inline-flex items-center gap-2 h-9 px-4 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-md transition-colors"}>
+                <button type={"button"} role={"tab"} aria-selected={"true"} data-cms-tab={"pages"} className={"cms-tab w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-md transition-colors"}>
 
 
                   <span className={"material-symbols-outlined text-[18px]"} aria-hidden={"true"}>
@@ -554,7 +570,7 @@ export function AdminCmsScreen() {
                 </button>
 
 
-                <button type={"button"} role={"tab"} aria-selected={"false"} data-cms-tab={"branding"} className={"cms-tab inline-flex items-center gap-2 h-9 px-4 rounded bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors"}>
+                <button type={"button"} role={"tab"} aria-selected={"false"} data-cms-tab={"branding"} className={"cms-tab w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors"}>
 
 
                   <span className={"material-symbols-outlined text-[18px]"} aria-hidden={"true"}>
@@ -570,7 +586,7 @@ export function AdminCmsScreen() {
                 </button>
 
 
-                <button type={"button"} role={"tab"} aria-selected={"false"} data-cms-tab={"header-footer"} className={"cms-tab inline-flex items-center gap-2 h-9 px-4 rounded bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors"}>
+                <button type={"button"} role={"tab"} aria-selected={"false"} data-cms-tab={"header-footer"} className={"cms-tab w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors"}>
 
 
                   <span className={"material-symbols-outlined text-[18px]"} aria-hidden={"true"}>
@@ -586,7 +602,7 @@ export function AdminCmsScreen() {
                 </button>
 
 
-                <button type={"button"} role={"tab"} aria-selected={"false"} data-cms-tab={"seo"} className={"cms-tab inline-flex items-center gap-2 h-9 px-4 rounded bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors"}>
+                <button type={"button"} role={"tab"} aria-selected={"false"} data-cms-tab={"seo"} className={"cms-tab w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors"}>
 
 
                   <span className={"material-symbols-outlined text-[18px]"} aria-hidden={"true"}>
@@ -602,7 +618,7 @@ export function AdminCmsScreen() {
                 </button>
 
 
-                <button type={"button"} role={"tab"} aria-selected={"false"} data-cms-tab={"scripts"} className={"cms-tab inline-flex items-center gap-2 h-9 px-4 rounded bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors"}>
+                <button type={"button"} role={"tab"} aria-selected={"false"} data-cms-tab={"scripts"} className={"cms-tab w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors"}>
 
 
                   <span className={"material-symbols-outlined text-[18px]"} aria-hidden={"true"}>
@@ -621,10 +637,13 @@ export function AdminCmsScreen() {
               </div>
 
 
-              <div className={"flex items-center gap-2"}>
+              <div className={"flex-1 min-w-0 space-y-4 w-full"}>
 
 
-                <a href={"/"} className={"inline-flex items-center gap-1.5 h-9 px-3.5 rounded border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-on-surface whitespace-nowrap"}>
+              <div className={"flex items-center justify-end gap-2"}>
+
+
+                <a href={"/"} className={"inline-flex items-center justify-center gap-2 h-10 px-4 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-button text-button-md whitespace-nowrap"}>
 
 
                   <span className={"material-symbols-outlined text-[17px]"} aria-hidden={"true"}>
@@ -636,7 +655,7 @@ export function AdminCmsScreen() {
                 </a>
 
 
-                <a href={"/services"} className={"inline-flex items-center gap-1.5 h-9 px-3.5 rounded border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-on-surface whitespace-nowrap"}>
+                <a href={"/services"} className={"inline-flex items-center justify-center gap-2 h-10 px-4 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-button text-button-md whitespace-nowrap"}>
 
 
                   <span className={"material-symbols-outlined text-[17px]"} aria-hidden={"true"}>
@@ -649,11 +668,6 @@ export function AdminCmsScreen() {
 
 
               </div>
-
-
-            </div>
-
-
 
 
             <section id={"cms-panel-pages"} className={"grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start"}>
@@ -1909,6 +1923,12 @@ export function AdminCmsScreen() {
 
 
             </section>
+
+
+              </div>
+
+
+            </div>
 
 
           </main>

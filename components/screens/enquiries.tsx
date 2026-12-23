@@ -1020,29 +1020,32 @@ export function EnquiriesScreen() {
 
 
 
-            <section className={"bg-surface border border-border rounded-md shadow-sm overflow-hidden"} aria-label={"Enquiries and Quotation Workspace"}>
+            <div className={"flex flex-col lg:flex-row gap-6 items-start"}>
 
 
-              <div className={"px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3"}>
+              <div className={"flex flex-col gap-1 w-full lg:w-[232px] shrink-0 bg-surface border border-border rounded-xl p-2 lg:sticky lg:top-[96px]"} role={"tablist"} aria-label={"Pipeline Views"}>
 
 
-                <div className={"flex items-center gap-2"} role={"tablist"} aria-label={"Pipeline Views"}>
-
-
-                  <button type={"button"} id={"tab-enquiries"} data-tab={"enquiries"} className={"px-3.5 py-1.5 rounded-full bg-sidebar-bg text-adpinz-yellow font-label text-label-sm transition-colors duration-state-change"}>
+                  <button type={"button"} id={"tab-enquiries"} data-tab={"enquiries"} role={"tab"} aria-selected={"true"} className={"w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-md transition-colors duration-state-change"}>
                     Enquiries (05)
                   </button>
 
 
-                  <button type={"button"} id={"tab-quotations"} data-tab={"quotations"} className={"px-3.5 py-1.5 rounded-full bg-surface-subtle text-on-surface-muted hover:text-on-surface border border-border font-label text-label-sm transition-colors duration-state-change"}>
+                  <button type={"button"} id={"tab-quotations"} data-tab={"quotations"} role={"tab"} aria-selected={"false"} className={"w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors duration-state-change"}>
                     Quotations (04)
                   </button>
 
 
-                </div>
+              </div>
 
 
-                <a href={"/provider/enquiries-quotations/new"} className={"font-label text-label-sm text-info hover:underline"} data-design-text-token={"label-sm"}>
+            <section className={"flex-1 min-w-0 w-full bg-surface border border-border rounded-md shadow-sm overflow-hidden"} aria-label={"Enquiries and Quotation Workspace"}>
+
+
+              <div className={"px-5 py-4 border-b border-border flex flex-wrap items-center justify-end gap-3"}>
+
+
+                <a href={"/provider/enquiries-quotations/new"} className={"inline-flex items-center justify-center gap-2 h-10 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md whitespace-nowrap"}>
                   + New Quotation
                 </a>
 
@@ -1146,7 +1149,7 @@ export function EnquiriesScreen() {
 
 
                       <td className={"pl-3 pr-5 py-3.5 text-right"}>
-                        <a href={"/provider/enquiries-quotations/new"} className={"font-label text-label-sm text-info hover:underline"}>
+                        <a href={"/provider/enquiries-quotations/new"} className={"inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm"}>
                           Build Quote
                         </a>
                       </td>
@@ -1203,7 +1206,7 @@ export function EnquiriesScreen() {
 
 
                       <td className={"pl-3 pr-5 py-3.5 text-right"}>
-                        <a href={"/provider/enquiries-quotations/new"} className={"font-label text-label-sm text-info hover:underline"}>
+                        <a href={"/provider/enquiries-quotations/new"} className={"inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm"}>
                           Build Quote
                         </a>
                       </td>
@@ -1260,7 +1263,7 @@ export function EnquiriesScreen() {
 
 
                       <td className={"pl-3 pr-5 py-3.5 text-right"}>
-                        <a href={"/provider/enquiries-quotations/new"} className={"font-label text-label-sm text-info hover:underline"}>
+                        <a href={"/provider/enquiries-quotations/new"} className={"inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm"}>
                           Update Quote
                         </a>
                       </td>
@@ -1317,7 +1320,7 @@ export function EnquiriesScreen() {
 
 
                       <td className={"pl-3 pr-5 py-3.5 text-right"}>
-                        <a href={"/provider/bookings"} className={"font-label text-label-sm text-success hover:underline"}>
+                        <a href={"/provider/bookings"} className={"inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm"}>
                           View Booking
                         </a>
                       </td>
@@ -1374,7 +1377,7 @@ export function EnquiriesScreen() {
 
 
                       <td className={"pl-3 pr-5 py-3.5 text-right"}>
-                        <a href={"/provider/enquiries-quotations/new"} className={"font-label text-label-sm text-info hover:underline"}>
+                        <a href={"/provider/enquiries-quotations/new"} className={"inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm"}>
                           Build Quote
                         </a>
                       </td>
@@ -1477,7 +1480,7 @@ export function EnquiriesScreen() {
 
 
                       <td className={"pl-3 pr-5 py-3.5 text-right"}>
-                        <button type={"button"} className={"font-label text-label-sm text-success hover:underline"}>
+                        <button type={"button"} className={"inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm"}>
                           Convert to Booking
                         </button>
                       </td>
@@ -1523,7 +1526,7 @@ export function EnquiriesScreen() {
 
 
                       <td className={"pl-3 pr-5 py-3.5 text-right"}>
-                        <a href={"/provider/bookings"} className={"font-label text-label-sm text-info hover:underline"}>
+                        <a href={"/provider/bookings"} className={"inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm"}>
                           View Booking
                         </a>
                       </td>
@@ -1569,7 +1572,7 @@ export function EnquiriesScreen() {
 
 
                       <td className={"pl-3 pr-5 py-3.5 text-right"}>
-                        <button type={"button"} className={"font-label text-label-sm text-success hover:underline"}>
+                        <button type={"button"} className={"inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm"}>
                           Convert to Booking
                         </button>
                       </td>
@@ -1615,7 +1618,7 @@ export function EnquiriesScreen() {
 
 
                       <td className={"pl-3 pr-5 py-3.5 text-right"}>
-                        <a href={"/provider/bookings"} className={"font-label text-label-sm text-info hover:underline"}>
+                        <a href={"/provider/bookings"} className={"inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm"}>
                           View Booking
                         </a>
                       </td>
@@ -1634,6 +1637,9 @@ export function EnquiriesScreen() {
 
 
             </section>
+
+
+            </div>
 
 
           </main>

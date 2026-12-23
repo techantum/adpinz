@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { logAuthActivity } from "@/lib/activity";
 import { uniqueProviderSlug } from "@/lib/provider-slug";
+import { nextPartnerCode } from "@/lib/codes";
 import { partnerOrigin } from "@/lib/portal";
 import { logAudit } from "@/lib/audit";
 
@@ -61,6 +62,7 @@ export async function POST(request: Request) {
       primaryCategory,
       city: parsed.data.city,
       slug,
+      partnerCode: existing?.partnerCode || (await nextPartnerCode()),
       onboardingStatus: "PROFILE_INCOMPLETE",
     },
     create: {
@@ -68,6 +70,7 @@ export async function POST(request: Request) {
       contactName: parsed.data.contactName,
       companyName: parsed.data.companyName,
       slug,
+      partnerCode: existing?.partnerCode || (await nextPartnerCode()),
       primaryCategory,
       gstNumber: "",
       address: "",

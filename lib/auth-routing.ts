@@ -59,7 +59,7 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
   if (portal === "partner" && partnerSlug) {
     const partner = await findProviderBySlug(partnerSlug);
     if (!partner) return withHost("/partner-site/missing", host);
-    if (partner.kycStatus === "SUSPENDED" || partner.onboardingStatus === "SUSPENDED" || partner.onboardingStatus === "INACTIVE") {
+    if (partner.kycStatus === "SUSPENDED" || partner.onboardingStatus === "SUSPENDED" || partner.onboardingStatus === "INACTIVE" || !partner.loginEnabled) {
       return `${partnerOrigin(partner.slug, host, proto)}/partner-site/unavailable`;
     }
 

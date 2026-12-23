@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { logAudit, notifyUser } from "@/lib/audit";
 import { sendNoticeEmail } from "@/lib/mail";
 import { partnerOrigin } from "@/lib/portal";
+import { nextAgentCode } from "@/lib/codes";
 
 export async function findAgentByEmail(email: string) {
   return prisma.agent.findUnique({
@@ -10,12 +11,30 @@ export async function findAgentByEmail(email: string) {
   });
 }
 
+export async function findAgentByContact(email?: string, phone?: string) {
+  if (email) {
+    const byEmail = await findAgentByEmail(email);
+    if (byEmail) return byEmail;
+  }
+  const digits = (phone || "").replace(/\D/g, "");
+  if (digits.length >= 8) {
+    return prisma.agent.findFirst({
+      where: { phone: { contains: digits.slice(-10) } },
+      include: { user: true, relationships: { include: { partner: true } } },
+    });
+  }
+  return null;
+}
+
 export async function inviteAgentToPartner(input: {
   partnerId: string;
   actorId: string;
   name: string;
   email: string;
   phone?: string;
+  company?: string;
+  city?: string;
+  notes?: string;
   host?: string | null;
 }) {
   const email = input.email.trim().toLowerCase();
@@ -23,7 +42,7 @@ export async function inviteAgentToPartner(input: {
   if (!partner) throw Object.assign(new Error("Partner not found."), { status: 404 });
 
   const existingUser = await prisma.user.findUnique({ where: { email } });
-  const existingAgent = await prisma.agent.findUnique({ where: { email } });
+  const existingAgent = (await findAgentByContact(email, input.phone)) || null;
 
   if (existingAgent) {
     const current = await prisma.partnerAgentRelationship.findUnique({
@@ -42,6 +61,7 @@ export async function inviteAgentToPartner(input: {
             activatedAt: null,
             deactivatedAt: null,
             createdById: input.actorId,
+            notes: input.notes || null,
           },
         })
       : await prisma.partnerAgentRelationship.create({
@@ -50,6 +70,7 @@ export async function inviteAgentToPartner(input: {
             agentId: existingAgent.id,
             createdById: input.actorId,
             status: "INVITED",
+            notes: input.notes || null,
           },
         });
 
@@ -101,9 +122,12 @@ export async function inviteAgentToPartner(input: {
   const agent = await prisma.agent.create({
     data: {
       userId: user.id,
+      agentCode: await nextAgentCode(),
       name: input.name.trim() || user.name,
       email,
       phone: input.phone || user.phone,
+      company: input.company,
+      city: input.city,
       status: "ACTIVE",
     },
   });
@@ -114,6 +138,7 @@ export async function inviteAgentToPartner(input: {
       agentId: agent.id,
       createdById: input.actorId,
       status: "INVITED",
+      notes: input.notes || null,
     },
   });
 

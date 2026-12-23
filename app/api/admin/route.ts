@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { jsonError, requireRole } from "@/lib/guards";
 import { isReservedPartnerSlug, normalizeProviderSlug, uniqueProviderSlug } from "@/lib/provider-slug";
 import { logAudit } from "@/lib/audit";
+import { nextPartnerCode } from "@/lib/codes";
+import { Prisma } from "@prisma/client";
 
 const schema = z.object({
   action: z.string().min(1),
@@ -21,6 +23,12 @@ const schema = z.object({
   name: z.string().optional(),
   description: z.string().optional(),
   slug: z.string().optional(),
+  companyName: z.string().optional(),
+  contactName: z.string().optional(),
+  gstNumber: z.string().optional(),
+  city: z.string().optional(),
+  primaryCategory: z.string().optional(),
+  commissionRate: z.number().optional(),
   categoryId: z.string().optional(),
   metaTitle: z.string().optional(),
   metaDescription: z.string().optional(),
@@ -55,10 +63,78 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   try {
-    await requireRole(["superadmin"]);
+    const admin = await requireRole(["superadmin"]);
     const parsed = schema.safeParse(await request.json());
     if (!parsed.success) return Response.json({ error: "Invalid admin action." }, { status: 400 });
     const body = parsed.data;
+
+    if (body.action === "create-partner") {
+      const companyName = body.companyName?.trim() || "";
+      const email = body.email?.trim().toLowerCase() || "";
+      if (companyName.length < 2 || !email.includes("@")) {
+        return Response.json({ error: "Enter the Partner name and login email." }, { status: 400 });
+      }
+      const slug = await uniqueProviderSlug(body.slug || companyName);
+      if (isReservedPartnerSlug(slug)) {
+        return Response.json({ error: "That slug is reserved and cannot be used as a Partner subdomain." }, { status: 400 });
+      }
+      const providerRole = await prisma.role.findUnique({ where: { slug: "provider" } });
+      const user = await prisma.user.upsert({
+        where: { email },
+        update: { name: body.contactName || companyName, companyName, city: body.city || undefined, onboardingStatus: "COMPLETE" },
+        create: {
+          email,
+          name: body.contactName || companyName,
+          companyName,
+          city: body.city,
+          emailVerified: new Date(),
+          onboardingStatus: "COMPLETE",
+          status: "ACTIVE",
+          activeRoleId: providerRole?.id,
+        },
+      });
+      if (providerRole) {
+        await prisma.userRole.upsert({
+          where: { userId_roleId: { userId: user.id, roleId: providerRole.id } },
+          update: {},
+          create: { userId: user.id, roleId: providerRole.id },
+        });
+      }
+      const existing = await prisma.serviceProvider.findUnique({ where: { userId: user.id } });
+      if (existing) return Response.json({ error: "This email already owns a Partner account." }, { status: 409 });
+      const settings = await prisma.platformSetting.findUnique({ where: { id: "default" } });
+      const provider = await prisma.serviceProvider.create({
+        data: {
+          userId: user.id,
+          companyName,
+          slug,
+          partnerCode: await nextPartnerCode(),
+          contactName: body.contactName || companyName,
+          primaryCategory: body.primaryCategory || "",
+          servicesJson: (body.primaryCategory || "").split(",").map((item) => item.trim()).filter(Boolean),
+          gstNumber: body.gstNumber || "",
+          address: body.address || "",
+          city: body.city || "",
+          state: body.city === "Hyderabad" ? "Telangana" : "",
+          commissionRate: new Prisma.Decimal(body.commissionRate ?? Number(settings?.defaultCommission || 12)),
+          kycStatus: "APPROVED",
+          onboardingStatus: "APPROVED",
+          isVerified: true,
+        },
+      });
+      await prisma.providerMembership.create({
+        data: { providerId: provider.id, userId: user.id, roleTitle: "Owner / Admin" },
+      });
+      await logAudit({
+        actorId: admin.id,
+        partnerId: provider.id,
+        action: "PARTNER_CREATED",
+        entityType: "ServiceProvider",
+        entityId: provider.id,
+        detail: `${provider.partnerCode} ${provider.slug}`,
+      });
+      return Response.json(provider);
+    }
 
     if (body.action === "kyc") {
       const provider = await prisma.serviceProvider.update({

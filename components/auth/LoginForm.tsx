@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { getRecaptchaToken, preloadRecaptcha } from "@/lib/recaptcha-client";
 
-export function LoginForm() {
+export function LoginForm({ brand }: { brand?: { name: string; logo?: string } }) {
   const router = useRouter();
   const params = useSearchParams();
   const [email, setEmail] = useState("");
@@ -119,17 +119,18 @@ export function LoginForm() {
   }
 
   return (
-    <AuthShell>
+    <AuthShell brand={brand}>
       <div className="w-full max-w-[460px] space-y-6 rounded-xl border border-surface/50 bg-surface/85 p-6 shadow-xl backdrop-blur-md sm:p-8">
         <div className="space-y-1.5 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-adpinz-yellow/50 bg-adpinz-yellow-soft px-3 py-1 font-label text-caption text-on-adpinz-yellow">
             <span className="material-symbols-outlined text-[14px]">mark_email_read</span>
             Passwordless Sign In
           </span>
-          <h1 className="font-display text-headline-lg text-on-surface">{sent ? "Verify Your Email" : "Welcome to Adpinz"}</h1>
+          <h1 className="font-display text-headline-lg text-on-surface">{sent ? "Verify Your Email" : brand ? `Welcome to ${brand.name}` : "Welcome to Adpinz"}</h1>
           <p className="font-body text-body-md text-on-surface">
-            {sent ? "We've sent a verification code to your email address." : "Enter your email address to securely access Adpinz."}
+            {sent ? "We've sent a verification code to your email address." : brand ? "Enter your email address to access this Partner workspace." : "Enter your email address to securely access Adpinz."}
           </p>
+          {brand ? <p className="font-caption text-caption text-on-surface-muted">Powered by Adpinz</p> : null}
         </div>
 
         <form onSubmit={onSubmit} className="space-y-4">

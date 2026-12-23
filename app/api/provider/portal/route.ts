@@ -18,7 +18,7 @@ export async function GET() {
         }),
         prisma.booking.findMany({
           where: { providerId },
-          include: { listing: true, customer: true, payments: true, invoice: true, proofs: true },
+          include: { listing: true, customer: true, payments: true, invoice: true, proofs: true, agent: true },
           orderBy: { createdAt: "desc" },
         }),
         prisma.customer.findMany({ where: { providerId }, orderBy: { name: "asc" } }),
@@ -95,6 +95,9 @@ export async function GET() {
         agents: await prisma.partnerAgentRelationship.count({ where: { partnerId: providerId, status: { not: "REMOVED" } } }),
         activeAgents: await prisma.partnerAgentRelationship.count({ where: { partnerId: providerId, status: "ACTIVE" } }),
         agentBookings: bookings.filter((booking) => booking.source === "AGENT").length,
+        agentBookingValue: bookings
+          .filter((booking) => booking.source === "AGENT" && booking.status !== "CANCELLED")
+          .reduce((sum, booking) => sum + decimal(booking.totalAmount), 0),
       },
       listings: listings.map((listing) => ({
         id: listing.id,
@@ -132,6 +135,8 @@ export async function GET() {
         customerName: booking.customer?.name || booking.campaignName,
         source: booking.source,
         channel: booking.channel,
+        agentName: booking.agent?.name || "",
+        agentCode: booking.agent?.agentCode || "",
         paid: booking.payments.some((payment) => payment.status === "PAID"),
         invoiceNumber: booking.invoice?.invoiceNumber || "",
         proofCount: booking.proofs.length,

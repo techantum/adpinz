@@ -1,27 +1,30 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { PartnerChrome } from "@/components/portal/PartnerChrome";
+import { statusChip } from "@/components/portal/AdminChrome";
+import { btnPrimary, btnTable, btnTableDanger, btnTablePrimary, cardClass, fieldClass, tableHeadClass } from "@/components/portal/buttons";
+import { inr } from "@/lib/format";
 
 type AgentRow = {
   id: string;
+  agentId: string;
+  agentCode: string;
   name: string;
   email: string;
   phone: string;
+  city: string;
   status: string;
   invitedAt: string;
   bookings: number;
+  bookingValue: number;
   lastActivity: string | null;
 };
 
 export function AgentsManager() {
   const [agents, setAgents] = useState<AgentRow[]>([]);
   const [query, setQuery] = useState("");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [existing, setExisting] = useState<{ name: string; email: string } | null>(null);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [status, setStatus] = useState("all");
 
   async function load() {
     const response = await fetch("/api/provider/agents");
@@ -33,112 +36,83 @@ export function AgentsManager() {
     void load();
   }, []);
 
-  async function lookup() {
-    setError("");
-    setExisting(null);
-    const response = await fetch(`/api/provider/agents?email=${encodeURIComponent(email)}`);
-    const payload = await response.json();
-    if (payload.existing) {
-      setExisting(payload.agent);
-      setName(payload.agent.name || name);
-      setMessage("Existing Adpinz Agent Found");
-    } else {
-      setMessage("No existing Agent found. A new Agent identity will be created.");
-    }
-  }
-
-  async function invite(event: FormEvent) {
-    event.preventDefault();
-    setError("");
-    const response = await fetch("/api/provider/agents", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, phone, confirmExisting: Boolean(existing) }),
-    });
-    const payload = await response.json();
-    if (payload.existing && !existing) {
-      setExisting(payload.agent);
-      setMessage(payload.message || "Existing Adpinz Agent Found");
-      return;
-    }
-    if (!response.ok) {
-      setError(payload.error || "Unable to invite this Agent.");
-      return;
-    }
-    setName("");
-    setEmail("");
-    setPhone("");
-    setExisting(null);
-    setMessage("Invitation sent.");
-    await load();
-  }
-
-  async function updateStatus(id: string, status: string) {
+  async function updateStatus(id: string, next: string) {
     await fetch("/api/provider/agents", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, status }),
+      body: JSON.stringify({ id, status: next }),
     });
     await load();
   }
 
-  const filtered = agents.filter((agent) => `${agent.name} ${agent.email}`.toLowerCase().includes(query.toLowerCase()));
+  const filtered = useMemo(
+    () =>
+      agents.filter((agent) => {
+        const hay = `${agent.agentCode} ${agent.name} ${agent.email} ${agent.phone} ${agent.city}`.toLowerCase();
+        return (!query || hay.includes(query.toLowerCase())) && (status === "all" || agent.status === status);
+      }),
+    [agents, query, status]
+  );
 
   return (
-    <div className="min-h-screen bg-canvas-bg p-6 space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="font-label text-caption text-on-surface-muted">Partner Dashboard</p>
-          <h1 className="font-display text-headline-lg">Agents</h1>
-        </div>
-        <a href="/dashboard" className="h-10 px-4 inline-flex items-center rounded border border-border">Back to dashboard</a>
+    <PartnerChrome
+      title="Agents"
+      subtitle="Manage your agents, access, bookings and activity."
+      action={
+        <a href="/provider/agents/new" className={btnPrimary}>
+          + Add Agent
+        </a>
+      }
+    >
+      <div className={`${cardClass} p-4 flex flex-wrap items-center gap-3`}>
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search Agent" className={`${fieldClass} max-w-sm !w-auto min-w-[240px]`} />
+        <select value={status} onChange={(event) => setStatus(event.target.value)} className={`${fieldClass} !w-auto min-w-[160px]`}>
+          <option value="all">All Statuses</option>
+          <option value="INVITED">Invited</option>
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive</option>
+          <option value="SUSPENDED">Suspended</option>
+        </select>
       </div>
-
-      <form onSubmit={invite} className="rounded-xl border border-border bg-surface p-5 grid md:grid-cols-4 gap-3">
-        <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Agent name" className="h-11 rounded border border-border px-3" required />
-        <input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email" type="email" className="h-11 rounded border border-border px-3" required />
-        <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Mobile" className="h-11 rounded border border-border px-3" />
-        <div className="flex gap-2">
-          <button type="button" onClick={lookup} className="h-11 px-4 rounded border border-border">Check</button>
-          <button className="h-11 px-4 rounded bg-adpinz-yellow font-button text-on-adpinz-yellow">Add Agent</button>
-        </div>
-        {message ? <p className="md:col-span-4 font-body text-body-sm">{message}{existing ? ` Invite ${existing.name} without creating a duplicate account.` : ""}</p> : null}
-        {error ? <p className="md:col-span-4 text-danger">{error}</p> : null}
-      </form>
-
-      <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search Agents" className="h-11 w-full max-w-md rounded border border-border px-3" />
-
-      <div className="rounded-xl border border-border bg-surface overflow-hidden">
+      <div className={`${cardClass} overflow-hidden`}>
         <table className="w-full text-left">
-          <thead className="bg-surface-subtle">
-            <tr>
-              {["Agent", "Status", "Joined", "Bookings", "Activity", "Actions"].map((heading) => (
-                <th key={heading} className="px-4 py-3 font-label text-label-sm">{heading}</th>
+          <thead>
+            <tr className="bg-surface-subtle border-b border-border">
+              {["S.No.", "Agent Code", "Agent Name", "Contact Details", "Joined Date", "Total Bookings", "Booking Value", "Status", "Actions"].map((heading) => (
+                <th key={heading} className={tableHeadClass}>{heading}</th>
               ))}
             </tr>
           </thead>
-          <tbody>
-            {filtered.map((agent) => (
-              <tr key={agent.id} className="border-t border-border">
+          <tbody className="divide-y divide-border-subtle">
+            {filtered.map((agent, index) => (
+              <tr key={agent.id} className="h-16">
+                <td className="px-4 py-3 tabular-nums">{index + 1}</td>
+                <td className="px-4 py-3 font-label text-label-md">{agent.agentCode || "—"}</td>
+                <td className="px-4 py-3 font-label text-label-md">{agent.name}</td>
                 <td className="px-4 py-3">
-                  <p className="font-label text-label-md">{agent.name}</p>
-                  <p className="font-body text-caption text-on-surface-muted">{agent.email} {agent.phone}</p>
+                  <p className="font-body text-body-sm">{agent.email}</p>
+                  <p className="font-body text-caption text-on-surface-muted">{agent.phone || "—"}</p>
                 </td>
-                <td className="px-4 py-3">{agent.status}</td>
                 <td className="px-4 py-3">{agent.invitedAt.slice(0, 10)}</td>
-                <td className="px-4 py-3">{agent.bookings}</td>
-                <td className="px-4 py-3">{agent.lastActivity ? agent.lastActivity.slice(0, 10) : "—"}</td>
-                <td className="px-4 py-3 space-x-2">
-                  <button type="button" onClick={() => updateStatus(agent.id, "ACTIVE")} className="text-info">Activate</button>
-                  <button type="button" onClick={() => updateStatus(agent.id, "INACTIVE")} className="text-info">Deactivate</button>
-                  <button type="button" onClick={() => updateStatus(agent.id, "SUSPENDED")} className="text-info">Suspend</button>
-                  <button type="button" onClick={() => updateStatus(agent.id, "REMOVED")} className="text-danger">Remove</button>
+                <td className="px-4 py-3 tabular-nums">{agent.bookings}</td>
+                <td className="px-4 py-3 tabular-nums">{inr(agent.bookingValue || 0)}</td>
+                <td className="px-4 py-3"><span className={statusChip(agent.status)}>{agent.status}</span></td>
+                <td className="px-4 py-3 text-right">
+                  <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                    <a href={`/provider/agents/${agent.agentId}`} className={btnTable}>View</a>
+                    {agent.status === "ACTIVE" ? (
+                      <button type="button" onClick={() => updateStatus(agent.id, "INACTIVE")} className={btnTable}>Disable</button>
+                    ) : (
+                      <button type="button" onClick={() => updateStatus(agent.id, "ACTIVE")} className={btnTablePrimary}>Enable</button>
+                    )}
+                    <button type="button" onClick={() => updateStatus(agent.id, "REMOVED")} className={btnTableDanger}>Remove association</button>
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-    </div>
+    </PartnerChrome>
   );
 }

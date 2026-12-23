@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { toPublicHref } from "@/lib/portal-href";
 
 function rewriteAnchors() {
@@ -13,6 +14,8 @@ function rewriteAnchors() {
 }
 
 export function PortalLinks() {
+  const router = useRouter();
+
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       const link = (event.target as HTMLElement | null)?.closest?.("a[href]");
@@ -22,7 +25,8 @@ export function PortalLinks() {
       const next = toPublicHref(href);
       if (next === href) return;
       event.preventDefault();
-      window.location.href = next;
+      if (next.startsWith("http")) window.location.href = next;
+      else router.push(next);
     };
 
     const start = () => {
@@ -42,6 +46,6 @@ export function PortalLinks() {
       observer?.disconnect();
       document.removeEventListener("click", onClick, true);
     };
-  }, []);
+  }, [router]);
   return null;
 }

@@ -208,9 +208,15 @@ async function main() {
       userId: providerUser.id,
       companyName: "ABC Media Solutions",
       slug: "abc-media",
+      partnerCode: "PT-0001",
       contactName: "ABC Media Solutions",
-      primaryCategory: "Outdoor",
+      partnerType: "Media Owner",
+      primaryCategory: "Hoardings, Unipoles, Bus Shelters",
+      servicesJson: ["Hoardings", "Unipoles", "Bus Shelters"],
       gstNumber: "36AABCA1234F1Z5",
+      panNumber: "AABCA1234F",
+      state: "Telangana",
+      pinCode: "500033",
       kycStatus: "APPROVED",
       onboardingStatus: "APPROVED",
       commissionRate: money(12),
@@ -227,9 +233,14 @@ async function main() {
       userId: pendingProviderUser.id,
       companyName: "Deccan Outdoor Media Pvt Ltd",
       slug: "deccan-outdoor",
+      partnerCode: "PT-0002",
       contactName: "Deccan Outdoor Media",
-      primaryCategory: "Outdoor",
+      partnerType: "Agency",
+      primaryCategory: "Hoardings, LED Billboards",
+      servicesJson: ["Hoardings", "LED Billboards"],
       gstNumber: "36AABCD4812F1Z4",
+      state: "Telangana",
+      pinCode: "500082",
       kycStatus: "PENDING",
       onboardingStatus: "UNDER_REVIEW",
       commissionRate: money(12),
@@ -275,9 +286,14 @@ async function main() {
       userId: xyzUser.id,
       companyName: "XYZ Media",
       slug: "xyz",
+      partnerCode: "PT-0003",
       contactName: "XYZ Media",
-      primaryCategory: "Indoor, Outdoor",
+      partnerType: "Agency",
+      primaryCategory: "Mall Advertising, Hoardings",
+      servicesJson: ["Mall Advertising", "Hoardings"],
       gstNumber: "36AABCX1234F1Z5",
+      state: "Telangana",
+      pinCode: "500081",
       kycStatus: "APPROVED",
       onboardingStatus: "APPROVED",
       commissionRate: money(12),
@@ -291,6 +307,17 @@ async function main() {
 
   await prisma.providerMembership.create({
     data: { providerId: xyzPartner.id, userId: xyzUser.id, roleTitle: "Owner / Admin" },
+  });
+
+  await prisma.partnerCommissionRule.createMany({
+    data: [
+      { locationScope: "SPECIFIC", state: "Telangana", city: "Hyderabad", mediumType: "Outdoor", mediaType: "Hoarding", partnerScope: "SELECTED", partnerIdsJson: [provider.id], commissionType: "PERCENTAGE", commissionRate: money(12), isActive: true },
+      { locationScope: "SPECIFIC", state: "Telangana", city: "Hyderabad", mediumType: "Outdoor", mediaType: "Unipole", partnerScope: "SELECTED", partnerIdsJson: [provider.id], commissionType: "PERCENTAGE", commissionRate: money(11), isActive: true },
+      { locationScope: "SPECIFIC", state: "Telangana", city: "Hyderabad", mediumType: "Outdoor", mediaType: "Hoarding", partnerScope: "SELECTED", partnerIdsJson: [pendingProvider.id], commissionType: "PERCENTAGE", commissionRate: money(10), isActive: true },
+      { locationScope: "SPECIFIC", state: "Telangana", city: "Hyderabad", mediumType: "Digital", mediaType: "LED Billboard (DOOH)", partnerScope: "SELECTED", partnerIdsJson: [pendingProvider.id], commissionType: "PERCENTAGE", commissionRate: money(13), isActive: true },
+      { locationScope: "SPECIFIC", state: "Telangana", city: "Hyderabad", mediumType: "Indoor", mediaType: "Mall Advertising", partnerScope: "SELECTED", partnerIdsJson: [xyzPartner.id], commissionType: "PERCENTAGE", commissionRate: money(14), isActive: true },
+      { locationScope: "SPECIFIC", state: "Telangana", city: "Hyderabad", mediumType: "Outdoor", mediaType: "Hoarding", partnerScope: "SELECTED", partnerIdsJson: [xyzPartner.id], commissionType: "PERCENTAGE", commissionRate: money(9), isActive: true },
+    ],
   });
 
   const agentUser = await prisma.user.create({
@@ -312,6 +339,7 @@ async function main() {
   const agent = await prisma.agent.create({
     data: {
       userId: agentUser.id,
+      agentCode: "AG-0001",
       name: "Raj Kumar",
       email: "raj@example.com",
       phone: "9000011111",

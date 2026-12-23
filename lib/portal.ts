@@ -160,6 +160,9 @@ export function customerInternalPath(pathname: string) {
 export function adminInternalPath(pathname: string) {
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return pathname;
   if (ADMIN_PATHS[pathname]) return ADMIN_PATHS[pathname];
+  if (pathname.startsWith("/providers/")) return `/admin${pathname}`;
+  if (pathname.startsWith("/partners/")) return `/admin/providers${pathname.slice("/partners".length)}`;
+  if (pathname.startsWith("/agents/")) return `/admin${pathname}`;
   return null;
 }
 
@@ -178,8 +181,11 @@ export function adminPublicPath(pathname: string) {
 export function providerInternalPath(rest: string) {
   const clean = rest.replace(/^\/+/, "").replace(/\/+$/, "") || "dashboard";
   const aliased = PROVIDER_ALIASES[clean] || clean;
-  if (/^(hoardings|customers|bookings|partners|agents)\/(?!new$)[^/]+$/.test(aliased)) {
+  if (/^(hoardings|customers|bookings|partners)\/(?!new$)[^/]+$/.test(aliased)) {
     return `/provider/${aliased}/edit`;
+  }
+  if (/^agents\/(?!new$)[^/]+$/.test(aliased)) {
+    return `/provider/${aliased}`;
   }
   if (aliased.startsWith("listings/")) {
     return `/provider/hoardings/${aliased.slice("listings/".length)}`;

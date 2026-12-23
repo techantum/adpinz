@@ -45,6 +45,7 @@ type Portal = {
     agents?: number;
     activeAgents?: number;
     agentBookings?: number;
+    agentBookingValue?: number;
   };
   listings: Listing[];
   bookings: Booking[];
@@ -107,6 +108,8 @@ type Booking = {
   proofCount: number;
   source?: string;
   channel?: string;
+  agentName?: string;
+  agentCode?: string;
 };
 
 type Customer = {
@@ -229,13 +232,13 @@ function isoDay(value: string) {
 
 function bookingSource(booking: Booking) {
   if (booking.source === "AGENT") return "Agent";
-  if (booking.source === "PARTNER_MANUAL") return "Manual / Direct";
-  if (booking.source === "PARTNER_ONLINE" || booking.source === "PARTNER_MICROSITE") return "Partner Booking";
-  if (booking.source === "EXTERNAL_API") return "External / API";
+  if (booking.source === "PARTNER_MANUAL") return "Partner Manual";
+  if (booking.source === "PARTNER_ONLINE" || booking.source === "PARTNER_MICROSITE") return "Partner Direct";
+  if (booking.source === "EXTERNAL_API") return "External/API";
   const hay = `${booking.campaignName} ${booking.customerName}`.toLowerCase();
-  if (hay.includes("partner")) return "Partner Booking";
-  if (hay.includes("manual") || hay.includes("direct")) return "Manual / Direct";
-  return "Adpinz Online";
+  if (hay.includes("partner")) return "Partner Direct";
+  if (hay.includes("manual") || hay.includes("direct")) return "Partner Manual";
+  return "B2C – Adpinz";
 }
 
 function initials(name: string) {
@@ -369,6 +372,24 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
       setKpi("Total Agents", String(data.stats.agents || 0));
       setKpi("Active Agents", String(data.stats.activeAgents || 0));
       setKpi("Agent Bookings", String(data.stats.agentBookings || 0));
+      const kpiGrid = Array.from(document.querySelectorAll("main section")).find((node) => (node.textContent || "").includes("Total Listings"));
+      if (kpiGrid && !document.getElementById("partner-agent-metrics")) {
+        const metrics = document.createElement("section");
+        metrics.id = "partner-agent-metrics";
+        metrics.className = "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md";
+        metrics.innerHTML = [
+          ["Total Agents", String(data.stats.agents || 0)],
+          ["Active Agents", String(data.stats.activeAgents || 0)],
+          ["Agent Bookings", String(data.stats.agentBookings || 0)],
+          ["Agent Booking Value", inr((data.stats as { agentBookingValue?: number }).agentBookingValue || 0)],
+        ]
+          .map(
+            ([label, value]) =>
+              `<article class="bg-surface border border-border rounded-md p-card-pad shadow-sm min-h-[132px]"><p class="font-label text-label-md text-on-surface-muted">${label}</p><p class="font-display text-display-md text-on-surface tabular-nums mt-2">${value}</p></article>`
+          )
+          .join("");
+        kpiGrid.insertAdjacentElement("afterend", metrics);
+      }
       document.querySelectorAll("main span").forEach((node) => {
         if (/↑ \+\d+%/.test(node.textContent || "")) node.textContent = "Live";
       });
@@ -733,10 +754,14 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
       const render = () => {
         const query = ((document.getElementById("booking-search") as HTMLInputElement | null)?.value || "").toLowerCase();
         const status = (document.getElementById("status-filter") as HTMLSelectElement | null)?.value || "";
+        const source = (document.getElementById("booking-source-filter") as HTMLSelectElement | null)?.value || "";
+        const agent = (document.getElementById("booking-agent-filter") as HTMLSelectElement | null)?.value || "";
         const rows = data.bookings.filter((booking) => {
-          const hay = `${booking.id} ${booking.campaignName} ${booking.customerName} ${booking.listingTitle}`.toLowerCase();
+          const hay = `${booking.id} ${booking.campaignName} ${booking.customerName} ${booking.listingTitle} ${booking.agentName || ""} ${booking.agentCode || ""} ${bookingSource(booking)}`.toLowerCase();
           if (query && !hay.includes(query)) return false;
           if (status && !["all", "All", "All Statuses"].includes(status) && !statusLabel(booking.status).toLowerCase().includes(status.toLowerCase()) && booking.status !== status) return false;
+          if (source && source !== "all" && bookingSource(booking) !== source) return false;
+          if (agent && agent !== "all" && booking.agentCode !== agent && booking.agentName !== agent) return false;
           return true;
         });
         body.innerHTML = rows.length
@@ -745,7 +770,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
                 (booking) => `<tr data-status="${esc(statusLabel(booking.status))}" class="hover:bg-surface-subtle transition-colors duration-state-change">
                   <td class="pl-5 pr-3 py-3.5"><p class="font-label text-label-md text-on-surface tabular-nums">${esc(booking.id.slice(-8).toUpperCase())}</p><p class="font-body text-caption text-on-surface-muted">${esc(booking.customerName)}</p></td>
                   <td class="px-3 py-3.5"><p class="font-label text-label-md text-on-surface">${esc(booking.listingTitle)}</p><p class="font-body text-caption text-on-surface-muted">${esc(booking.listingArea)} · ${esc(booking.listingDimensions)}</p></td>
-                  <td class="px-3 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-caption">Adpinz Online</span></td>
+                  <td class="px-3 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-caption">${esc(bookingSource(booking))}</span>${booking.agentName ? `<p class="font-body text-caption text-on-surface-muted mt-1">${esc(booking.agentName)} · ${esc(booking.agentCode || "")}</p>` : ""}</td>
                   <td class="px-3 py-3.5"><p class="font-body text-body-sm text-on-surface tabular-nums">${esc(formatDate(booking.startDate))} – ${esc(formatDate(booking.endDate))}</p></td>
                   <td class="px-3 py-3.5"><p class="font-label text-label-md text-on-surface tabular-nums">${esc(inr(booking.totalAmount))}</p><span class="inline-flex items-center px-2 py-0.5 rounded-full ${booking.paid ? "bg-success-bg text-on-success-bg" : "bg-warning-bg text-on-warning-bg"} font-label text-caption mt-0.5">${booking.paid ? "Paid" : "Unpaid"}</span></td>
                   <td class="px-3 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm">${esc(statusLabel(booking.status))}</span></td>
@@ -795,8 +820,24 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
         if (captions[2]) captions[2].textContent = selected.proofCount ? `${selected.proofCount} geo-tagged proof file${selected.proofCount === 1 ? "" : "s"} uploaded` : "Proof pending upload";
         if (captions[3]) captions[3].textContent = selected.invoiceNumber ? `Invoice ${selected.invoiceNumber}` : "Invoice will be issued after confirmation";
       }
+      const search = document.getElementById("booking-search");
+      if (search && !document.getElementById("booking-source-filter")) {
+        const source = document.createElement("select");
+        source.id = "booking-source-filter";
+        source.className = "h-9 rounded border border-border bg-surface px-3 text-body-sm";
+        source.innerHTML = `<option value="all">All Booking Sources</option><option>B2C – Adpinz</option><option>Partner Direct</option><option>Partner Manual</option><option>Agent</option><option>External/API</option>`;
+        search.parentElement?.appendChild(source);
+        const agent = document.createElement("select");
+        agent.id = "booking-agent-filter";
+        agent.className = "h-9 rounded border border-border bg-surface px-3 text-body-sm";
+        const agents = Array.from(new Set(data.bookings.map((booking) => booking.agentName).filter(Boolean)));
+        agent.innerHTML = `<option value="all">All Agents</option>${agents.map((name) => `<option>${esc(name || "")}</option>`).join("")}`;
+        search.parentElement?.appendChild(agent);
+      }
       document.getElementById("booking-search")?.addEventListener("input", render, { signal });
       document.getElementById("status-filter")?.addEventListener("change", render, { signal });
+      document.getElementById("booking-source-filter")?.addEventListener("change", render, { signal });
+      document.getElementById("booking-agent-filter")?.addEventListener("change", render, { signal });
     }
 
     function populateBookingForm(data: Portal, booking?: Booking) {
@@ -824,7 +865,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
 
     function hydratePartners(data: Portal) {
       const active = data.partners.filter((partner) => partner.status === "ACTIVE" || partner.status === "Active").length;
-      const partnerBookings = data.bookings.filter((booking) => bookingSource(booking) === "Partner Booking");
+      const partnerBookings = data.bookings.filter((booking) => ["Partner Direct", "Partner Manual", "Agent"].includes(bookingSource(booking)));
       setKpi("Active Partners", String(active).padStart(2, "0"));
       setKpi("Partner Bookings (MTD)", String(partnerBookings.length).padStart(2, "0"));
       const partnerRevenue = partnerBookings.reduce((sum, booking) => sum + booking.totalAmount, 0);
@@ -873,7 +914,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
                   <td class="px-3 py-3.5"><p class="font-label text-label-md text-on-surface">${esc(enquiry.listingTitle || "Inventory")}</p><p class="font-body text-caption text-on-surface-muted tabular-nums">${esc(formatDate(enquiry.createdAt))}</p></td>
                   <td class="px-3 py-3.5 font-label text-label-md text-on-surface tabular-nums">—</td>
                   <td class="px-3 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-label-sm">${esc(statusLabel(enquiry.status))}</span></td>
-                  <td class="pl-3 pr-5 py-3.5 text-right"><a href="/provider/enquiries-quotations/new?enquiry=${esc(enquiry.id)}" class="font-label text-label-sm text-info hover:underline">Build Quote</a></td>
+                  <td class="pl-3 pr-5 py-3.5 text-right"><a href="/provider/enquiries-quotations/new?enquiry=${esc(enquiry.id)}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm">Build Quote</a></td>
                 </tr>`
               )
               .join("")
@@ -910,6 +951,15 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
         const quotations = document.getElementById("panel-quotations");
         if (enquiries) enquiries.hidden = tab !== "enquiries";
         if (quotations) quotations.hidden = tab !== "quotations";
+        (["enquiries", "quotations"] as const).forEach((name) => {
+          const btn = document.getElementById(`tab-${name}`);
+          if (!btn) return;
+          const active = name === tab;
+          btn.setAttribute("aria-selected", String(active));
+          btn.className =
+            "w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded font-label text-label-md transition-colors duration-state-change " +
+            (active ? "bg-adpinz-yellow text-on-adpinz-yellow" : "text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle");
+        });
       };
       document.getElementById("tab-enquiries")?.addEventListener("click", () => showTab("enquiries"), { signal });
       document.getElementById("tab-quotations")?.addEventListener("click", () => showTab("quotations"), { signal });
@@ -1055,9 +1105,23 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
         (slot) =>
           (slot.status === "BLOCKED" || slot.status === "BOOKED") && inMonth(slot.startDate, slot.endDate, range.year, range.month, range.last)
       );
-      const adpinzCount = booked.filter((booking) => bookingSource(booking) === "Adpinz Online").length;
-      const manualCount = booked.filter((booking) => bookingSource(booking) === "Manual / Direct").length;
-      const partnerCount = booked.filter((booking) => bookingSource(booking) === "Partner Booking").length;
+      const adpinzCount = booked.filter((booking) => bookingSource(booking) === "B2C – Adpinz").length;
+      const manualCount = booked.filter((booking) => bookingSource(booking) === "Partner Manual").length;
+      const partnerCount = booked.filter((booking) => bookingSource(booking) === "Partner Direct" || bookingSource(booking) === "Agent").length;
+      document.querySelectorAll("#source-filter option, select option").forEach((option) => {
+        if (option.textContent?.trim() === "Adpinz Online") option.textContent = "B2C – Adpinz";
+        if (option.getAttribute("value") === "Adpinz Online") option.setAttribute("value", "B2C – Adpinz");
+        if (option.textContent?.trim() === "Manual / Direct") option.textContent = "Partner Manual";
+        if (option.getAttribute("value") === "Manual / Direct") option.setAttribute("value", "Partner Manual");
+        if (option.textContent?.trim() === "Partner Booking") option.textContent = "Partner Direct";
+        if (option.getAttribute("value") === "Partner Booking") option.setAttribute("value", "Partner Direct");
+        if (option.textContent?.trim() === "API / External") option.textContent = "External/API";
+        if (option.getAttribute("value") === "API / External") option.setAttribute("value", "External/API");
+      });
+      const calSource = document.getElementById("cal-source");
+      if (calSource && !calSource.querySelector('option[value="Agent"]')) {
+        calSource.insertAdjacentHTML("beforeend", `<option value="Agent">Agent</option>`);
+      }
       const blockedCount = blocked.filter((slot) => slot.status === "BLOCKED").length;
       setKpi("Available Inventory", String(data.stats.activeListings || data.stats.listings));
       const bookedLabel = Array.from(document.querySelectorAll("main span")).find((node) =>
@@ -1203,7 +1267,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
               .map(
                 (booking) => `<tr class="hover:bg-surface-subtle transition-colors duration-state-change">
                   <td class="pl-5 pr-3 py-3.5"><p class="font-label text-label-md text-on-surface">${esc(booking.campaignName)}</p><p class="font-body text-caption text-on-surface-muted">${esc(booking.listingTitle)}</p></td>
-                  <td class="px-3 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-caption">Adpinz Online</span></td>
+                  <td class="px-3 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-caption">${esc(bookingSource(booking))}</span></td>
                   <td class="px-3 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full ${booking.proofCount ? "bg-success-bg text-on-success-bg" : "bg-warning-bg text-on-warning-bg"} font-label text-label-sm">${booking.proofCount ? "Mounted" : "Pending"}</span></td>
                   <td class="px-3 py-3.5 font-label text-label-md text-on-surface tabular-nums">${esc(String(booking.proofCount).padStart(2, "0"))} / 04</td>
                   <td class="pl-3 pr-5 py-3.5 text-right"><a href="/provider/campaigns/proof?booking=${esc(booking.id)}" class="font-label text-label-sm text-info hover:underline">Inspect</a></td>
@@ -1245,13 +1309,13 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
       }
       const compact = (value: number) => (value >= 100000 ? `₹${(value / 100000).toFixed(2)}L` : inr(value));
       const paidBookings = data.bookings.filter((booking) => booking.paid && booking.status !== "CANCELLED");
-      const online = paidBookings.filter((booking) => booking.customerName === booking.campaignName);
-      const direct = paidBookings.filter((booking) => booking.customerName !== booking.campaignName);
-      const partner: typeof paidBookings = [];
+      const online = paidBookings.filter((booking) => !booking.source || booking.source === "ADPINZ_B2C");
+      const direct = paidBookings.filter((booking) => booking.source === "PARTNER_MANUAL" || booking.source === "PARTNER_ONLINE" || booking.source === "PARTNER_MICROSITE");
+      const agentBookings = paidBookings.filter((booking) => booking.source === "AGENT");
       const channels = [
-        { label: "Adpinz Online Marketplace", amount: online.reduce((sum, booking) => sum + booking.totalAmount, 0) },
-        { label: "Manual / Direct Sales", amount: direct.reduce((sum, booking) => sum + booking.totalAmount, 0) },
-        { label: "Authorized Partner Network", amount: partner.reduce((sum, booking) => sum + booking.totalAmount, 0) },
+        { label: "B2C – Adpinz", amount: online.reduce((sum, booking) => sum + booking.totalAmount, 0) },
+        { label: "Partner Direct / Manual", amount: direct.reduce((sum, booking) => sum + booking.totalAmount, 0) },
+        { label: "Agent Bookings", amount: agentBookings.reduce((sum, booking) => sum + booking.totalAmount, 0) },
       ];
       const channelSum = channels.reduce((sum, row) => sum + row.amount, 0) || 1;
       const channelCard = Array.from(document.querySelectorAll("main h3")).find((node) => node.textContent?.trim() === "Revenue by Booking Channel")?.closest("div.bg-surface");

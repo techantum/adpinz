@@ -1,4 +1,10 @@
-export function AuthShell({ children }: { children: React.ReactNode }) {
+export function AuthShell({
+  children,
+  brand,
+}: {
+  children: React.ReactNode;
+  brand?: { name: string; logo?: string };
+}) {
   return (
     <div className="relative flex min-h-screen flex-col bg-sidebar-bg font-body text-on-surface antialiased">
       <div className="fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
@@ -13,8 +19,8 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
               <span className="material-symbols-outlined text-[20px]">campaign</span>
             </span>
             <span className="font-display text-headline-md tracking-tight text-surface">
-              adpinz
-              <sup className="ml-0.5 text-caption font-bold text-adpinz-yellow">®</sup>
+              {brand?.name || "adpinz"}
+              {brand ? null : <sup className="ml-0.5 text-caption font-bold text-adpinz-yellow">®</sup>}
             </span>
           </a>
           <a

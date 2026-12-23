@@ -3,7 +3,7 @@ import { auth, signOut } from "@/auth";
 
 const nav = [
   ["/admin/dashboard", "Overview"],
-  ["/admin/providers", "Providers & KYC"],
+  ["/admin/providers", "Partners"],
   ["/admin/inventory", "Inventory Queue"],
   ["/admin/bookings", "Bookings & Payouts"],
   ["/admin/roles", "Roles & Features"],

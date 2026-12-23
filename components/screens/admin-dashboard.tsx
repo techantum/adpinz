@@ -81,12 +81,12 @@ export function AdminDashboardScreen() {
 
 
                 <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                  verified_user
+                  handshake
                 </span>
 
 
                 <span data-design-text-token={"label-lg"}>
-                  Providers & KYC
+                  Partners
                 </span>
 
 
@@ -94,14 +94,30 @@ export function AdminDashboardScreen() {
 
 
               <span className={"px-2 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-sm tabular-nums"} data-design-text-token={"label-sm"}>
-                04
+                00
               </span>
 
 
             </a>
 
 
-            <a href={"/admin/inventory"} className={"flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
+                        <a id={"admin-agents-nav"} href={"/admin/agents"} className={"flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
+
+
+              <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
+                groups
+              </span>
+
+
+              <span data-design-text-token={"label-lg"}>
+                Agents
+              </span>
+
+
+            </a>
+
+
+<a href={"/admin/inventory"} className={"flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
 
 
               <span className={"flex items-center gap-2.5"}>
@@ -121,7 +137,7 @@ export function AdminDashboardScreen() {
 
 
               <span className={"px-2 py-0.5 rounded-full bg-sidebar-surface text-adpinz-yellow font-label text-label-sm tabular-nums"} data-design-text-token={"label-sm"}>
-                18
+                00
               </span>
 
 

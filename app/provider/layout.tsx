@@ -23,7 +23,7 @@ export default async function ProviderLayout({ children }: LayoutProps<"/provide
   if (slug) {
     const provider = await findProviderBySlug(slug);
     if (!provider) redirect("/partner-site/missing");
-    if (provider.kycStatus === "SUSPENDED" || provider.onboardingStatus === "SUSPENDED") {
+    if (provider.kycStatus === "SUSPENDED" || provider.onboardingStatus === "SUSPENDED" || !provider.loginEnabled) {
       redirect("/partner-site/unavailable");
     }
     if (provider.previousSlug === slug && provider.slug !== slug) {

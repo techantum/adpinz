@@ -325,15 +325,24 @@ model ServiceProvider {
   userId             String                    @unique
   companyName        String
   slug               String                    @unique
+  partnerCode        String?                   @unique
   previousSlug       String?
   contactName        String                    @default("")
+  partnerType        String                    @default("Agency")
   primaryCategory    String                    @default("")
+  servicesJson       Json                      @default("[]")
   gstNumber          String
+  panNumber          String                    @default("")
   kycStatus          KycStatus                 @default(PENDING)
   onboardingStatus   ProviderOnboardingStatus  @default(PROFILE_INCOMPLETE)
   commissionRate     Decimal                   @db.Decimal(5, 2)
   address            String
+  state              String                    @default("")
   city               String                    @default("Hyderabad")
+  pinCode            String                    @default("")
+  loginEnabled       Boolean                   @default(true)
+  manageOrdersViewOnly Boolean                 @default(false)
+  isDraft            Boolean                   @default(false)
   bankAccount        String                    @default("")
   logoPath           String?
   heroPath           String?
@@ -352,6 +361,24 @@ model ServiceProvider {
   enquiries   Enquiry[]
   payments    Payment[]
   auditEvents AuditEvent[]
+}
+
+model PartnerCommissionRule {
+  id              String   @id @default(cuid())
+  locationScope   String   @default("ALL")
+  state           String   @default("")
+  city            String   @default("")
+  mediumType      String   @default("")
+  mediaType       String   @default("")
+  partnerScope    String   @default("ALL")
+  partnerIdsJson  Json     @default("[]")
+  commissionType  String   @default("PERCENTAGE")
+  commissionRate  Decimal  @db.Decimal(5, 2)
+  validFrom       DateTime?
+  validTo         DateTime?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model MediaListing {
@@ -427,6 +454,7 @@ model Partner {
 model Agent {
   id        String        @id @default(cuid())
   userId    String        @unique
+  agentCode String?       @unique
   name      String
   email     String        @unique
   phone     String?
@@ -451,6 +479,7 @@ model PartnerAgentRelationship {
   activatedAt    DateTime?
   deactivatedAt  DateTime?
   createdById    String
+  notes          String?
   permissionsJson Json                    @default("{}")
 
   partner   ServiceProvider @relation(fields: [partnerId], references: [id], onDelete: Cascade)

@@ -16,17 +16,24 @@ export async function GET() {
     return Response.json({
       agents: agents.map((agent) => ({
         id: agent.id,
+        agentCode: agent.agentCode || "",
         name: agent.name,
         email: agent.email,
         phone: agent.phone || "",
+        city: agent.city || "",
         status: agent.status,
+        createdAt: agent.createdAt.toISOString(),
         bookings: agent.bookings.length,
         lastActivity: agent.user.activities[0]?.createdAt.toISOString() || null,
         partners: agent.relationships.map((item) => ({
+          partnerId: item.partnerId,
           partner: item.partner.companyName,
           slug: item.partner.slug,
           status: item.status,
+          joined: item.invitedAt.toISOString(),
         })),
+        partnerCount: agent.relationships.filter((item) => item.status !== "REMOVED").length,
+        activePartners: agent.relationships.filter((item) => item.status === "ACTIVE").length,
       })),
     });
   } catch (error) {

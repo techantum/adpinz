@@ -15,7 +15,7 @@ export async function GET() {
     const [providers, listings, bookings, genres, categories, templates, roles, pages, branding, settings] =
       await Promise.all([
         prisma.serviceProvider.findMany({
-          include: { user: true, listings: true },
+          include: { user: true, listings: true, bookings: true, agentLinks: true },
           orderBy: { companyName: "asc" },
         }),
         prisma.mediaListing.findMany({
@@ -23,7 +23,7 @@ export async function GET() {
           orderBy: { createdAt: "desc" },
         }),
         prisma.booking.findMany({
-          include: { listing: { include: { category: true } }, provider: true, advertiser: true, payments: true, proofs: true },
+          include: { listing: { include: { category: true } }, provider: true, advertiser: true, payments: true, proofs: true, agent: true },
           orderBy: { createdAt: "desc" },
         }),
         prisma.genre.findMany({
@@ -110,6 +110,7 @@ export async function GET() {
       providers: providers.map((provider) => ({
         id: provider.id,
         companyName: provider.companyName,
+        partnerCode: provider.partnerCode || "",
         slug: provider.slug,
         contactName: provider.contactName,
         phone: provider.user.phone || "",
@@ -119,6 +120,9 @@ export async function GET() {
         primaryCategory: provider.primaryCategory,
         kycStatus: provider.kycStatus,
         listings: provider.listings.length,
+        bookings: provider.bookings.length,
+        agents: provider.agentLinks.filter((item) => item.status !== "REMOVED").length,
+        activeAgents: provider.agentLinks.filter((item) => item.status === "ACTIVE").length,
       })),
       listings: listings.map((listing) => ({
         id: listing.id,
@@ -147,6 +151,8 @@ export async function GET() {
           provider: booking.provider.companyName,
           source: booking.source,
           channel: booking.channel,
+          agentName: booking.agent?.name || "",
+          agentCode: booking.agent?.agentCode || "",
           totalAmount: decimal(booking.totalAmount),
           subtotal: decimal(booking.subtotal),
           commissionRate: decimal(booking.provider.commissionRate || commissionRate),
