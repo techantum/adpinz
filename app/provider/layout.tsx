@@ -4,8 +4,8 @@ import { auth } from "@/auth";
 import { resolvePostAuthPath } from "@/lib/auth-routing";
 import { findProviderBySlug } from "@/lib/provider-slug";
 import { resolvePartnerAccess } from "@/lib/partner-access";
-import { prisma } from "@/lib/prisma";
-import { detectPortal, isPartnerStaffOnlyPath, partnerOrigin } from "@/lib/portal";
+import { detectPortal, isPartnerStaffOnlyPath, partnerOrigin, usePortalPaths } from "@/lib/portal";
+import { listWorkspaces } from "@/lib/workspaces";
 
 export default async function ProviderLayout({ children }: LayoutProps<"/provider">) {
   const session = await auth();
@@ -27,22 +27,31 @@ export default async function ProviderLayout({ children }: LayoutProps<"/provide
       redirect("/partner-site/unavailable");
     }
     if (provider.previousSlug === slug && provider.slug !== slug) {
-      redirect(`${partnerOrigin(provider.slug, host, proto)}${(publicPath || "/dashboard").replace(`/${slug}`, "")}`);
+      if (usePortalPaths) redirect(`/workspace/${provider.slug}/dashboard`);
+      if (detectPortal(host) === "partner") {
+        redirect(`${partnerOrigin(provider.slug, host, proto)}${(publicPath || "/dashboard").replace(`/${slug}`, "")}`);
+      }
+      const rest = (publicPath || `/${slug}/dashboard`).replace(`/${slug}`, `/${provider.slug}`);
+      redirect(rest);
     }
     const access = await resolvePartnerAccess(session.user.id, provider.id);
     if (!access) redirect("/access-denied");
     if (access.kind === "agent" && access.relationshipStatus !== "ACTIVE") redirect("/access-denied");
     const pathname = publicPath?.split("?")[0] || "";
     if (access.kind === "agent" && isPartnerStaffOnlyPath(pathname)) redirect("/access-denied");
-    return children;
+    return <div className="workspace-width">{children}</div>;
   }
 
-  const fallback = await prisma.serviceProvider.findFirst({
-    where: {
-      OR: [{ userId: session.user.id }, { memberships: { some: { userId: session.user.id, status: "ACTIVE" } } }],
-    },
-  });
-  if (!fallback) redirect("/access-denied");
-  if (detectPortal(host) === "partner") redirect("/dashboard");
-  redirect(`${partnerOrigin(fallback.slug, host, proto)}/dashboard`);
+  const providers = (await listWorkspaces(session.user.id, host)).filter(
+    (item) => item.roleSlug === "provider" || item.roleSlug === "agent"
+  );
+  if (!providers.length) redirect("/access-denied");
+  if (providers.length > 1) redirect("/select-workspace");
+  const destination = new URL(providers[0].href);
+  if (publicPath?.startsWith("/provider/")) {
+    const requested = new URL(publicPath, destination);
+    destination.pathname = destination.pathname.replace(/\/dashboard$/, requested.pathname.slice("/provider".length));
+    destination.search = requested.search;
+  }
+  redirect(destination.href);
 }

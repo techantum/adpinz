@@ -17,7 +17,7 @@ export async function POST(request: Request) {
 
   const workspaces = await listWorkspaces(session.user.id, request.headers.get("host"));
   const match = workspaces.find(
-    (item) => item.roleSlug === parsed.data.roleSlug || item.id === parsed.data.workspaceId
+    (item) => item.roleSlug === parsed.data.roleSlug && (!parsed.data.workspaceId || item.id === parsed.data.workspaceId)
   );
   if (!match) return Response.json({ error: "This workspace is not assigned to your account." }, { status: 403 });
 

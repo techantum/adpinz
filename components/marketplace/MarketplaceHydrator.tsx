@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { inr } from "@/lib/format";
+import { campaignToday, inr } from "@/lib/format";
 import { categoryLabel, inferListingService, listingPackages } from "@/lib/service-catalog";
 import { markAdpinzHydrated } from "@/components/stitch/hydration";
 import { bindPlacesAutocomplete } from "@/lib/places-client";
@@ -27,6 +27,7 @@ type Listing = {
   category: string;
   genre: string;
   genreSlug?: string;
+  provider?: string;
   image: string;
   available: boolean;
 };
@@ -87,22 +88,44 @@ function formatDate(value: string | Date | null) {
   return new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 }
 
-function serviceAlias(listing: Listing) {
-  const aliases: Record<string, string> = {
-    outdoor: "Hoardings & Billboards Unipoles Bus Shelters Transit Media LED Billboards (DOOH) Wall Branding",
-    indoor: "Mall Advertising Retail Branding Lift Advertising Office Branding",
-    cinema: "Cinema Advertising",
-    "airline-airport": "Airport Advertising",
-    digital: "Social Media Ads Google Ads Website Banner Ads",
-    influencer: "Influencer Marketing YouTube Advertising",
-    ctv: "OTT Advertising",
-  };
-  return aliases[listing.genreSlug || ""] || aliases[listing.category] || listing.genre;
+function comparisonTable(listings: Listing[]) {
+  const rows: [string, (item: Listing) => string | undefined][] = [
+    ["Monthly rate", (item) => inr(item.price)],
+    ["Availability", (item) => item.available ? "Available now" : "Booked"],
+    ["Location", (item) => [...new Set([item.area, item.city].filter(Boolean))].join(", ")],
+    ["Category", (item) => categoryLabel(item.category)],
+    ["Service", (item) => inferListingService({ ...item, categorySlug: item.category })],
+    ["Format / size", (item) => item.dimensions],
+    ["Display", (item) => item.illumination],
+    ["Provider", (item) => item.provider],
+  ];
+  return `
+    <table aria-label="Selected advertising options" class="w-full text-left font-body text-body-sm">
+      <thead class="sticky top-0 z-10 bg-surface-subtle">
+        <tr>
+          <th scope="col" class="sticky left-0 bg-surface-subtle p-3">Listing</th>
+          ${listings.map((item) => `
+            <th scope="col" class="min-w-48 p-3 align-top">
+              <a class="hover:underline" href="/services/${encodeURIComponent(item.slug)}">
+                <img class="mb-2 h-20 w-full rounded-lg object-cover" src="${esc(item.image)}" alt="" />
+                ${esc(item.title)}
+              </a>
+            </th>`).join("")}
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(([label, value]) => `
+          <tr class="border-t border-border">
+            <th scope="row" class="sticky left-0 bg-surface-subtle p-3 font-label">${label}</th>
+            ${listings.map((item) => `<td class="p-3 tabular-nums">${esc(value(item) || "—")}</td>`).join("")}
+          </tr>`).join("")}
+      </tbody>
+    </table>`;
 }
 
 function listingCard(listing: Listing) {
   const meta = `${listing.city} · ${listing.dimensions || listing.area || ""} • ${listing.illumination || listing.genre}`;
-  const service = `${listing.genre} ${serviceAlias(listing)}`;
+  const service = inferListingService({ ...listing, categorySlug: listing.category });
   return `
     <article class="listing-card bg-surface border border-border rounded-xl overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all flex flex-col" data-id="${esc(listing.id)}" data-slug="${esc(listing.slug)}" data-title="${esc(listing.title)}" data-category="${esc(listing.category)}" data-genre="${esc(listing.genre)}" data-service="${esc(service)}" data-city="${esc(listing.city)}" data-price="${listing.price}" data-available="${listing.available ? "true" : "false"}" data-img="${esc(listing.image)}" data-meta="${esc(meta)}">
       <div class="relative h-44 bg-surface-subtle overflow-hidden">
@@ -200,17 +223,27 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
       if (el) el.hidden = !visible;
     };
 
-    async function addToBag(listingId: string, durationMonths = 1) {
+    async function addToBag(listingId: string, durationMonths = 1, startDate?: string) {
       const response = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ listingId, durationMonths }),
+        body: JSON.stringify({ listingId, durationMonths, startDate }),
       });
       if (response.status === 401) {
-        window.location.href = `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+        const next = new URL(window.location.href);
+        if (listing) {
+          try {
+            sessionStorage.setItem("adpinz:pending-cart", listingId);
+            next.searchParams.set("resumeCart", "1");
+          } catch {
+            // Storage may be disabled. Return to the same service after sign-in.
+          }
+        }
+        router.push(`/login?next=${encodeURIComponent(next.pathname + next.search)}`);
         return false;
       }
-      return response.ok;
+      if (!response.ok) throw new Error("Could not add this service to your cart.");
+      return true;
     }
 
     async function refreshBagCount() {
@@ -233,18 +266,75 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
         });
       }
 
-      let count = 0;
+      let items: CartItem[] | null = null;
       if (session?.user?.id) {
         const cart = await fetch("/api/cart");
-        if (cart.ok) {
-          const items = (await cart.json()) as CartItem[];
-          count = items.length;
-        }
+        if (cart.ok) items = (await cart.json()) as CartItem[];
       }
       document.querySelectorAll<HTMLElement>("#header-bag-count, a[href='/cart'] span.tabular-nums").forEach((el) => {
-        el.textContent = String(count);
+        el.textContent = String(items?.length ?? 0);
       });
-      return count;
+      return items;
+    }
+
+    function bindDetailCart(service: DetailListing, initialCart: Promise<CartItem[] | null>) {
+      const buttons = document.querySelectorAll<HTMLButtonElement>(".add-to-bag-btn");
+      let inCart = false;
+      let busy = false;
+      const markAdded = () => {
+        inCart = true;
+        setText("detail-cart-label", "View Cart");
+        buttons.forEach((button) => {
+          if (button.dataset.addOption) button.textContent = "View Cart";
+        });
+      };
+      const add = async () => {
+        if (busy) return;
+        busy = true;
+        buttons.forEach((button) => { button.disabled = true; });
+        show("bag-error", false);
+        try {
+          await initialCart;
+          if (cancelled) return;
+          if (inCart) {
+            router.push("/cart");
+            return;
+          }
+          setText("detail-cart-label", "Adding…");
+          if (!(await addToBag(service.id)) || cancelled) return;
+          markAdded();
+          setText("bag-toast-text", `${service.title} added to your cart.`);
+          show("bag-toast", true);
+          window.setTimeout(() => { if (!cancelled) show("bag-toast", false); }, 6000);
+          void refreshBagCount().catch(() => null);
+        } catch {
+          if (!cancelled) {
+            setText("detail-cart-label", "Add to Cart");
+            show("bag-error", true);
+            window.setTimeout(() => { if (!cancelled) show("bag-error", false); }, 6000);
+          }
+        } finally {
+          busy = false;
+          buttons.forEach((button) => { button.disabled = false; });
+        }
+      };
+      buttons.forEach((button) => on(button, "click", () => void add()));
+      void initialCart.then((items) => {
+        if (cancelled || !items) return;
+        if (items.some((item) => item.listingId === service.id)) markAdded();
+        const url = new URL(window.location.href);
+        if (url.searchParams.get("resumeCart") !== "1") return;
+        url.searchParams.delete("resumeCart");
+        window.history.replaceState(window.history.state, "", url);
+        // Only replay an explicit click from this tab, never a link alone.
+        try {
+          if (sessionStorage.getItem("adpinz:pending-cart") !== service.id) return;
+          sessionStorage.removeItem("adpinz:pending-cart");
+          void add();
+        } catch {
+          // The visible button still works if storage is unavailable.
+        }
+      });
     }
 
     async function hydrateHome() {
@@ -254,6 +344,40 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
       const listings = (await fetch("/api/listings").then((response) => response.json())) as Listing[];
       if (cancelled || !Array.isArray(listings) || !listings.length) return;
       grid.innerHTML = listings.slice(0, 3).map((item, index) => homeCard(item, index)).join("");
+    }
+
+    function bindComparison(grid: HTMLElement, listings: Listing[]) {
+      const open = document.querySelector<HTMLButtonElement>("#open-compare-btn");
+      const dialog = document.querySelector<HTMLDialogElement>("#compare-modal");
+      const table = document.getElementById("compare-table-wrap");
+      if (!open || !dialog || !table) return;
+
+      const selected = () => grid.querySelectorAll<HTMLInputElement>(".compare-check:checked");
+      const update = () => {
+        const count = selected().length;
+        show("compare-bar", count > 0);
+        setText("compare-count", String(count));
+        setText("compare-message", count === 1 ? "service selected. Select one more to compare." : "services selected to compare");
+        open.disabled = count < 2;
+      };
+      on(grid, "change", update);
+      on(document.getElementById("clear-compare-btn"), "click", () => {
+        selected().forEach((input) => { input.checked = false; });
+        update();
+      });
+      on(open, "click", () => {
+        const slugs = new Set(Array.from(selected(), (input) => input.dataset.compare));
+        const items = listings.filter((item) => slugs.has(item.slug));
+        if (items.length < 2) return;
+        table.innerHTML = comparisonTable(items);
+        dialog.showModal();
+        table.scrollTop = table.scrollLeft = 0;
+      });
+      on(document.getElementById("close-compare-btn"), "click", () => dialog.close());
+      on(dialog, "click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+      update();
     }
 
     async function hydrateListings() {
@@ -271,6 +395,7 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
       const listings = (await fetch(`/api/listings?${query.toString()}`).then((response) => response.json())) as Listing[];
       if (cancelled) return;
       grid.innerHTML = Array.isArray(listings) && listings.length ? listings.map(listingCard).join("") : "";
+      bindComparison(grid, listings);
       const empty = document.getElementById("listings-empty") || Array.from(document.querySelectorAll("h3")).find((node) => node.textContent?.trim() === "No matching advertising spaces found")?.parentElement;
       if (empty) {
         empty.hidden = Boolean(listings.length);
@@ -514,48 +639,111 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
       show("payment-success-modal", true);
     }
 
+    function bindBookingForm() {
+      const form = document.querySelector<HTMLFormElement>("#online-booking-form");
+      const quote = document.querySelector<HTMLButtonElement>("#request-quote-btn");
+      const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const date = document.querySelector<HTMLInputElement>("#book-start-date");
+      if (!form || !quote || !submit || !date) return;
+
+      let selectedCard: HTMLElement | null = null;
+      let quoted = false;
+      const updateEstimate = () => {
+        const fields = new FormData(form);
+        const months = Number(fields.get("durationMonths"));
+        const rate = Number(selectedCard?.dataset.price || 0);
+        const discount = months === 6 ? 0.9 : months === 3 ? 0.95 : 1;
+        const subtotal = Math.round(rate * months * discount) + (fields.has("printing") ? 8500 : 0);
+        const tax = Math.round(subtotal * gstRate / 100);
+        setText("calc-subtotal", inr(subtotal));
+        setText("calc-gst", inr(tax));
+        setText("calc-total", inr(subtotal + tax));
+      };
+      on(form, "change", updateEstimate);
+      on(document.getElementById("listings-grid"), "click", (event) => {
+        const button = (event.target as HTMLElement).closest("[data-book]");
+        if (!button) return;
+        selectedCard = button.closest<HTMLElement>(".listing-card");
+        quoted = false;
+        form.reset();
+        date.min = date.value = campaignToday();
+        form.hidden = false;
+        show("booking-confirmed", false);
+        show("booking-error", false);
+        updateEstimate();
+      });
+
+      const send = async (requestQuote: boolean) => {
+        const card = selectedCard;
+        const listingId = card?.dataset.id;
+        if (!listingId || quote.disabled || !form.reportValidity()) return;
+        const fields = new FormData(form);
+        const startDate = String(fields.get("startDate"));
+        const durationMonths = Number(fields.get("durationMonths"));
+        quote.disabled = submit.disabled = true;
+        show("booking-error", false);
+        if (requestQuote) setText("request-quote-label", "Sending…");
+        try {
+          if (requestQuote) {
+            const response = await fetch("/api/enquiries", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                listingId, startDate, durationMonths,
+                name: fields.get("name"),
+                email: fields.get("email"),
+                printing: fields.has("printing"),
+                recaptchaToken: await getRecaptchaToken("quotation"),
+              }),
+              signal,
+            });
+            const result = await response.json().catch(() => null);
+            if (selectedCard !== card) return;
+            if (!response.ok || !result?.reference) {
+              setText("booking-error", result?.error || "Could not send your request. Please try again.");
+              show("booking-error", true);
+              return;
+            }
+            setText("confirmed-heading", "Quotation requested");
+            setText("confirmed-desc", `Your request was sent to the provider. Reference: ${result.reference}. No booking or payment was made.`);
+            setText("done-booking-btn", "Continue Exploring");
+          } else {
+            const ok = await addToBag(listingId, durationMonths, startDate);
+            if (!ok || selectedCard !== card) return;
+            setText("confirmed-heading", "Added to your bag");
+            setText("confirmed-desc", "Review your campaign bag before checkout.");
+            setText("done-booking-btn", "View Bag");
+            void refreshBagCount();
+          }
+          quoted = requestQuote;
+          form.hidden = true;
+          show("booking-confirmed", true);
+          document.getElementById("booking-confirmed")?.focus();
+        } catch {
+          if (signal.aborted || selectedCard !== card) return;
+          setText("booking-error", "Unable to complete your request. Please try again.");
+          show("booking-error", true);
+        } finally {
+          quote.disabled = submit.disabled = false;
+          setText("request-quote-label", "Request Quotation");
+        }
+      };
+      on(quote, "click", () => void send(true));
+      on(form, "submit", (event) => {
+        event.preventDefault();
+        void send(false);
+      });
+      on(document.getElementById("done-booking-btn"), "click", () => {
+        if (quoted) show("booking-modal", false);
+        else router.push("/cart");
+      });
+    }
+
     function bindLiveActions() {
       bindSearch();
+      bindBookingForm();
       const upi = document.getElementById("pg-upi-id") as HTMLInputElement | null;
       if (upi && upi.value === "finance@okaxis") upi.value = "";
-      document.querySelectorAll<HTMLButtonElement>(".add-to-bag-btn").forEach((button) => {
-        on(button, "click", async () => {
-          if (!listing?.id) return;
-          const ok = await addToBag(listing.id);
-          if (!ok) return;
-          await refreshBagCount();
-          const toast = document.getElementById("bag-toast");
-          const toastText = document.getElementById("bag-toast-text");
-          if (toastText) toastText.textContent = `${listing.title} added to your campaign bag.`;
-          if (toast) toast.hidden = false;
-        });
-      });
-
-      let bookingListingId = listing?.id || "";
-      on(document.getElementById("listings-grid"), "click", (event) => {
-        const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-book]");
-        if (!button) return;
-        const card = button.closest<HTMLElement>(".listing-card");
-        bookingListingId = card?.dataset.id || "";
-      });
-
-      on(document.getElementById("online-booking-form"), "submit", async (event) => {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        if (!bookingListingId) return;
-        const ok = await addToBag(bookingListingId);
-        if (!ok) return;
-        const form = document.getElementById("online-booking-form");
-        const confirmed = document.getElementById("booking-confirmed");
-        if (form) form.hidden = true;
-        if (confirmed) confirmed.hidden = false;
-        await refreshBagCount();
-      });
-
-      on(document.getElementById("done-booking-btn"), "click", () => {
-        router.push("/cart");
-      });
-
       on(document.getElementById("cart-items-list"), "change", async (event) => {
         const target = event.target as HTMLSelectElement;
         if (!target.classList.contains("cart-duration")) return;
@@ -757,7 +945,9 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
       void preloadRecaptcha();
       bindNewsletter();
       bindLiveActions();
-      await refreshBagCount();
+      const initialCart = refreshBagCount().catch(() => null);
+      if (listing) bindDetailCart(listing, initialCart);
+      await initialCart;
       await hydrateHome();
       if (document.getElementById("listings-grid")) await hydrateListings();
       else {

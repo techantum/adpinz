@@ -1,4 +1,6 @@
 /* eslint-disable */
+import { ServiceCategoryNav } from "@/components/public/ServiceCategoryNav";
+
 export function ServicesScreen() {
   return (
     <div className="bg-canvas-bg text-on-surface font-body antialiased min-h-screen flex flex-col">
@@ -9,7 +11,7 @@ export function ServicesScreen() {
       <header className={"sticky top-0 z-40 bg-surface border-b border-border"}>
 
 
-        <div className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4"}>
+        <div className={"site-width px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4"}>
 
 
           <a href={"/"} className={"flex items-center gap-2 shrink-0"}>
@@ -181,10 +183,11 @@ export function ServicesScreen() {
         </div>
 
 
+        <ServiceCategoryNav />
       </header>
 
 
-      <main className={"flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6"}>
+      <main className={"flex-1 site-width w-full px-4 sm:px-6 py-8 space-y-6"}>
 
 
 
@@ -667,84 +670,6 @@ export function ServicesScreen() {
 
 
 
-            <div className={"bg-adpinz-yellow-soft border border-adpinz-yellow/60 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"}>
-
-
-              <div className={"flex items-start sm:items-center gap-3.5"}>
-
-
-                <div className={"w-16 h-12 rounded-lg overflow-hidden bg-surface border border-adpinz-yellow/40 shrink-0"}>
-
-
-                  <img src={"/images/banner_media_planner.jpg"} alt={"Adpinz verified media planners"} className={"w-full h-full object-cover"} data-stitch-original-src={"2d060f67dfeb25f1===../../images/banner_media_planner.jpg"} />
-
-
-                </div>
-
-
-                <div>
-
-
-                  <div className={"flex items-center gap-1.5"}>
-
-
-                    <p className={"font-title text-title-md text-on-surface"}>
-                      Verified Adpinz Inventory & Transparent Rate Cards
-                    </p>
-
-
-                    <span className={"relative inline-flex group/banner-help"}>
-
-
-                      <button type={"button"} className={"inline-flex h-5 w-5 items-center justify-center rounded-full text-on-surface-muted hover:text-on-surface focus:outline-none focus-visible:ring-1 focus-visible:ring-adpinz-yellow"} aria-label={"Inventory details"}>
-
-
-                        <span className={"material-symbols-outlined text-[16px]"} aria-hidden={"true"}>
-                          info
-                        </span>
-
-
-                      </button>
-
-
-                      <span role={"tooltip"} className={"pointer-events-none invisible absolute left-0 top-full z-50 mt-1 w-72 rounded-md border border-border bg-surface px-2.5 py-1.5 font-caption text-caption text-on-surface shadow-lg opacity-0 transition-opacity group-hover/banner-help:visible group-hover/banner-help:opacity-100 group-focus-within/banner-help:visible group-focus-within/banner-help:opacity-100"}>
-                        Compare real-time availability, monthly impressions, and book directly with zero middleman markup.
-                      </span>
-
-
-                    </span>
-
-
-                  </div>
-
-
-                </div>
-
-
-              </div>
-
-
-              <a href={"/cart"} className={"inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-sidebar-bg text-surface hover:bg-sidebar-surface font-button text-label-md shrink-0 transition-colors"}>
-
-
-                <span>
-                  View Bag
-                </span>
-
-
-                <span className={"material-symbols-outlined text-[16px]"}>
-                  arrow_forward
-                </span>
-
-
-              </a>
-
-
-            </div>
-
-
-
-
             <div id={"compare-bar"} hidden className={"bg-adpinz-yellow-soft border border-adpinz-yellow rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"}>
 
 
@@ -756,14 +681,9 @@ export function ServicesScreen() {
                 </span>
 
 
-                <p className={"font-title text-title-md text-on-adpinz-yellow"}>
-
-
-                  <span id={"compare-count"}>
-                    0
-                  </span>
-                   services selected to compare
-            
+                <p aria-live="polite" className={"font-title text-title-md text-on-adpinz-yellow"}>
+                  <span id="compare-count">0</span>{" "}
+                  <span id="compare-message">services selected to compare</span>
                 </p>
 
 
@@ -778,7 +698,7 @@ export function ServicesScreen() {
                 </button>
 
 
-                <button id={"open-compare-btn"} type={"button"} className={"px-4 py-1.5 rounded bg-sidebar-bg text-surface font-button text-label-md"}>
+                <button id="open-compare-btn" type="button" disabled aria-haspopup="dialog" aria-controls="compare-modal" className="px-4 py-1.5 rounded bg-sidebar-bg text-surface font-button text-label-md disabled:opacity-50 disabled:cursor-not-allowed">
                   Compare Side-by-Side
                 </button>
 
@@ -2252,10 +2172,10 @@ export function ServicesScreen() {
 
 
 
-      <div id={"compare-modal"} hidden className={"fixed inset-0 z-50 bg-sidebar-bg/60 flex items-center justify-center p-4"}>
+      <dialog id="compare-modal" aria-labelledby="compare-title" className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-4xl rounded-xl bg-surface text-on-surface shadow-xl backdrop:bg-sidebar-bg/60">
 
 
-        <div className={"bg-surface border border-border rounded-xl max-w-4xl w-full p-6 shadow-xl space-y-5"}>
+        <div className="flex max-h-[90dvh] flex-col gap-4 p-4 sm:p-6">
 
 
           <div className={"flex items-center justify-between border-b border-border-subtle pb-4"}>
@@ -2264,13 +2184,13 @@ export function ServicesScreen() {
             <div>
 
 
-              <h2 className={"font-headline text-headline-md text-on-surface"}>
+              <h2 id="compare-title" className={"font-headline text-headline-md text-on-surface"}>
                 Compare Advertising Options
               </h2>
 
 
               <p className={"font-body text-body-sm text-on-surface-muted"}>
-                Side-by-side breakdown to help you pick the best ROI.
+                Compare monthly rates, locations and availability.
               </p>
 
 
@@ -2291,21 +2211,21 @@ export function ServicesScreen() {
           </div>
 
 
-          <div id={"compare-table-wrap"} className={"overflow-x-auto"} />
+          <div id="compare-table-wrap" tabIndex={0} className="overflow-auto overscroll-contain rounded-lg border border-border" />
 
 
         </div>
 
 
-      </div>
+      </dialog>
 
 
 
 
-      <div id={"booking-modal"} hidden className={"fixed inset-0 z-50 bg-sidebar-bg/60 flex items-center justify-center p-4"}>
+      <div id="booking-modal" hidden role="dialog" aria-modal="true" aria-labelledby="book-modal-title" className="fixed inset-0 z-50 bg-sidebar-bg/60 flex items-center justify-center p-4">
 
 
-        <div className={"bg-surface border border-border rounded-xl max-w-2xl w-full p-6 shadow-xl space-y-5"}>
+        <div className="bg-surface border border-border rounded-xl max-w-2xl w-full max-h-[90dvh] overflow-y-auto overscroll-contain p-4 sm:p-6 shadow-xl space-y-5">
 
 
           <div className={"flex items-center justify-between border-b border-border-subtle pb-4"}>
@@ -2392,7 +2312,7 @@ export function ServicesScreen() {
                 </label>
 
 
-                <input id={"book-start-date"} type={"date"} required defaultValue={"2025-02-15"} className={"w-full h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow"} />
+                <input id="book-start-date" name="startDate" type="date" required className={"w-full h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow"} />
 
 
               </div>
@@ -2406,7 +2326,7 @@ export function ServicesScreen() {
                 </label>
 
 
-                <select id={"book-duration"} className={"w-full h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow"}>
+                <select id="book-duration" name="durationMonths" className={"w-full h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow"}>
 
 
                   <option value={"1"}>
@@ -2436,7 +2356,7 @@ export function ServicesScreen() {
             <label className={"flex items-center gap-2.5 p-3 rounded-lg border border-border bg-surface-subtle cursor-pointer"}>
 
 
-              <input id={"book-printing-addon"} type={"checkbox"} className={"rounded text-adpinz-yellow focus:ring-adpinz-yellow border-border"} />
+              <input id="book-printing-addon" name="printing" type="checkbox" className={"rounded text-adpinz-yellow focus:ring-adpinz-yellow border-border"} />
 
 
               <span className={"font-body text-body-sm text-on-surface flex-1"}>
@@ -2450,10 +2370,10 @@ export function ServicesScreen() {
             <div className={"grid grid-cols-1 sm:grid-cols-2 gap-4"}>
 
 
-              <input id={"book-name"} type={"text"} required placeholder={"Full Name"} className={"w-full h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow"} />
+              <input id="book-name" name="name" type="text" required minLength={2} maxLength={100} autoComplete="name" aria-label="Full Name" placeholder="Full Name" className={"w-full h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow"} />
 
 
-              <input id={"book-email"} type={"email"} required placeholder={"Work Email"} className={"w-full h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow"} />
+              <input id="book-email" name="email" type="email" required maxLength={254} autoComplete="email" aria-label="Work Email" placeholder="Work Email" className={"w-full h-10 px-3 rounded-lg border border-border bg-surface font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-adpinz-yellow focus:ring-1 focus:ring-adpinz-yellow"} />
 
 
             </div>
@@ -2500,7 +2420,7 @@ export function ServicesScreen() {
 
 
                 <span className={"font-title text-title-md text-on-surface"}>
-                  Total Payable
+                  Estimated Total
                 </span>
 
 
@@ -2515,6 +2435,7 @@ export function ServicesScreen() {
             </div>
 
 
+            <p id="booking-error" role="alert" hidden className="font-body text-body-sm text-danger" />
             <div className={"flex flex-wrap items-center justify-end gap-3 pt-2"}>
 
 
@@ -2523,14 +2444,14 @@ export function ServicesScreen() {
               </button>
 
 
-              <button id={"request-quote-btn"} type={"button"} className={"inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-button text-button-md text-on-surface"}>
+              <button id="request-quote-btn" type="button" className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-button text-button-md text-on-surface disabled:opacity-60">
 
 
                 <span className={"material-symbols-outlined text-[18px] text-on-surface-muted"}>
                   request_quote
                 </span>
                 
-            Request Quotation
+                <span id="request-quote-label">Request Quotation</span>
           
               </button>
 
@@ -2555,7 +2476,7 @@ export function ServicesScreen() {
 
 
 
-          <div id={"booking-confirmed"} hidden className={"py-6 text-center space-y-4"}>
+          <div id="booking-confirmed" hidden role="status" tabIndex={-1} className="py-6 text-center space-y-4">
 
 
             <span className={"w-14 h-14 rounded-full bg-success-bg text-on-success-bg inline-flex items-center justify-center"}>
@@ -2573,19 +2494,11 @@ export function ServicesScreen() {
 
 
               <h3 id={"confirmed-heading"} className={"font-headline text-headline-lg text-on-surface"}>
-                Booking Confirmed!
+                Added to your bag
               </h3>
 
 
-              <p id={"confirmed-desc"} className={"font-body text-body-md text-on-surface-muted"}>
-                
-            Reference 
-                <strong id={"confirmed-ref"} className={"text-on-surface tabular-nums"}>
-                  ADP-2025-8492
-                </strong>
-                 has been saved to the portal.
-          
-              </p>
+              <p id="confirmed-desc" className="font-body text-body-md text-on-surface-muted" />
 
 
             </div>
@@ -2595,13 +2508,10 @@ export function ServicesScreen() {
 
 
               <button id={"done-booking-btn"} type={"button"} className={"h-10 px-5 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow"}>
-                Continue Exploring
+                View Bag
               </button>
 
 
-              <a id={"confirmed-portal-link"} href={"/provider/bookings"} className={"h-10 px-5 rounded-lg border border-border bg-surface hover:bg-surface-subtle inline-flex items-center font-button text-button-md text-on-surface"}>
-                View in Bookings Portal
-              </a>
 
 
             </div>
@@ -2621,7 +2531,7 @@ export function ServicesScreen() {
       <footer className={"bg-sidebar-bg text-sidebar-text border-t border-sidebar-border mt-12"}>
 
 
-        <div className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 space-y-10"}>
+        <div className={"site-width px-4 sm:px-6 pt-12 pb-8 space-y-10"}>
 
 
 

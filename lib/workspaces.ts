@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { partnerOrigin, portalOrigin, type PortalKind } from "@/lib/portal";
+import { partnerOrigin, portalBase, type PortalKind } from "@/lib/portal";
 import { listActiveAgentPartners } from "@/lib/partner-access";
 
 export type Workspace = {
@@ -11,7 +11,7 @@ export type Workspace = {
 };
 
 function origin(portal: PortalKind, host?: string | null) {
-  return portalOrigin(portal, host || "localhost:3000", process.env.NODE_ENV === "production" ? "https" : "http");
+  return portalBase(portal, host || "localhost:3000", process.env.NODE_ENV === "production" ? "https" : "http");
 }
 
 function proto() {

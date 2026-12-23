@@ -6,11 +6,14 @@ import {
   customerInternalPath,
   detectPortal,
   isPartnerPublicPath,
+  isReservedProviderSegment,
   isSharedPath,
   partnerOrigin,
   partnerSlugFromHost,
   portalOrigin,
   providerInternalPath,
+  useAdminPaths,
+  usePortalPaths,
 } from "@/lib/portal";
 
 const protectedPrefixes = [
@@ -41,12 +44,6 @@ function hasSession(request: NextRequest) {
   );
 }
 
-function loginRedirect(request: NextRequest, nextPath: string) {
-  const login = new URL("/login", request.url);
-  login.searchParams.set("next", nextPath);
-  return NextResponse.redirect(login);
-}
-
 function rewriteWithHeaders(request: NextRequest, pathname: string, extra?: Record<string, string>) {
   const url = request.nextUrl.clone();
   url.pathname = pathname;
@@ -72,76 +69,148 @@ export function proxy(request: NextRequest) {
   const portal = detectPortal(host);
   const { pathname, search } = request.nextUrl;
   const nextPath = `${pathname}${search}`;
+  const redirect = (path: string, target = portal) =>
+    NextResponse.redirect(`${portalOrigin(target, host, proto)}${path}`);
+  const loginRedirect = () => redirect(`/login?next=${encodeURIComponent(nextPath)}`);
 
-  if (pathname.startsWith("/_next") || pathname.startsWith("/images") || pathname === "/favicon.ico") {
+  if (pathname.startsWith("/_next") || pathname.startsWith("/images/") || pathname.startsWith("/uploads/") || pathname === "/favicon.ico") {
     return NextResponse.next();
+  }
+
+  // Dashboard APIs stay on their own host. Each handler also checks the user's assignment.
+  if (pathname.startsWith("/api/")) {
+    const area = pathname.split("/")[2];
+    if (
+      (area === "admin" && portal !== (useAdminPaths ? "public" : "admin")) ||
+      (area === "provider" && portal !== (usePortalPaths ? "public" : "provider") && portal !== "partner") ||
+      (area === "campaigns" && portal !== (usePortalPaths ? "public" : "customer"))
+    ) {
+      return NextResponse.json({ error: "Wrong portal." }, { status: 403 });
+    }
+    return NextResponse.next();
+  }
+
+  if (portal !== "public" && portal !== "partner" && (pathname === "/contact" || pathname === "/services" || pathname.startsWith("/services/"))) {
+    return redirect(nextPath, "public");
+  }
+
+  const slugCookie = request.cookies.get("adpinz-workspace-slug")?.value;
+  const workspace = slugCookie && /^[a-z0-9-]+$/.test(slugCookie) && !isReservedProviderSegment(slugCookie) ? slugCookie : null;
+  if (portal === "public" && usePortalPaths) {
+    const internal = pathname === "/" ? null : customerInternalPath(pathname);
+    if ((needsAuth(internal || pathname) || pathname.startsWith("/workspace/")) && !hasSession(request)) return loginRedirect();
+    if (pathname === "/workspace/login") return redirect("/login");
+    if (pathname === "/workspace") return redirect("/provider");
+    if (pathname.startsWith("/workspace/")) {
+      const [, , slug, ...rest] = pathname.split("/");
+      if (!/^[a-z0-9-]+$/.test(slug)) return redirect("/access-denied");
+      const response = redirect(`${providerInternalPath(rest.join("/"))}${search}`);
+      response.cookies.set("adpinz-workspace-slug", slug, { path: "/", httpOnly: true, secure: proto === "https", sameSite: "lax" });
+      return response;
+    }
+    if (workspace && (pathname === "/provider" || pathname.startsWith("/provider/"))) {
+      return rewriteWithHeaders(request, pathname, { "x-adpinz-provider-slug": workspace, "x-adpinz-public-path": nextPath });
+    }
+    return internal && internal !== pathname ? rewriteWithHeaders(request, internal) : NextResponse.next();
   }
 
   if (portal === "public") {
     if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-      return NextResponse.redirect(new URL(`${adminPublicPath(pathname)}${search}`, portalOrigin("admin", host, proto)));
+      if (useAdminPaths) return hasSession(request) ? NextResponse.next() : loginRedirect();
+      return redirect(`${adminPublicPath(pathname)}${search}`, "admin");
+    }
+    if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
+      return redirect(`${pathname.slice("/workspace".length) || "/"}${search}`, "provider");
     }
     if (pathname === "/provider" || pathname.startsWith("/provider/")) {
-      return NextResponse.redirect(new URL("/login", portalOrigin("public", host, proto)));
+      const rest = pathname === "/provider" || pathname === "/provider/dashboard" ? "/" : pathname;
+      return redirect(`${rest}${search}`, "provider");
     }
-    if (pathname === "/campaigns") {
-      return NextResponse.redirect(new URL(`/dashboard${search}`, portalOrigin("customer", host, proto)));
+    if (pathname === "/campaigns" || pathname === "/dashboard") {
+      return redirect(`/dashboard${search}`, "customer");
     }
-    if (pathname === "/account" || pathname.startsWith("/account/")) {
-      const dest = pathname === "/account" ? "/profile" : pathname;
-      return NextResponse.redirect(new URL(`${dest}${search}`, portalOrigin("customer", host, proto)));
+    if (customerInternalPath(pathname) && !["/", "/cart", "/account"].includes(pathname) && !isSharedPath(pathname)) {
+      return redirect(nextPath, "customer");
     }
-    if (needsAuth(pathname) && !hasSession(request)) return loginRedirect(request, nextPath);
+    if (needsAuth(pathname) && !hasSession(request)) return loginRedirect();
     return NextResponse.next();
   }
 
   if (portal === "customer") {
-    if (pathname === "/") return NextResponse.redirect(new URL("/dashboard", request.url));
+    if (pathname === "/") return redirect(`/dashboard${search}`);
+    if (pathname === "/cart") return redirect(nextPath, "public");
     if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname === "/provider" || pathname.startsWith("/provider/")) {
-      return NextResponse.redirect(new URL("/access-denied", request.url));
+      return redirect("/access-denied");
     }
-    if (!isSharedPath(pathname) && !pathname.startsWith("/services") && pathname !== "/contact") {
+    if (!isSharedPath(pathname)) {
       const internal = customerInternalPath(pathname);
       if (!internal && !pathname.startsWith("/campaigns") && !pathname.startsWith("/account")) {
-        return NextResponse.redirect(new URL("/", portalOrigin("public", host, proto)));
+        return redirect("/", "public");
       }
       if ((needsAuth(internal || pathname) || pathname === "/dashboard") && !hasSession(request)) {
-        return loginRedirect(request, nextPath);
+        return loginRedirect();
       }
       if (internal && internal !== pathname) return rewriteWithHeaders(request, internal);
     }
-    if (needsAuth(pathname) && !hasSession(request)) return loginRedirect(request, nextPath);
+    if (needsAuth(pathname) && !hasSession(request)) return loginRedirect();
     return NextResponse.next();
   }
 
   if (portal === "admin") {
-    if (pathname === "/") return NextResponse.redirect(new URL("/dashboard", request.url));
+    if (pathname === "/") return redirect(`/dashboard${search}`);
     if (pathname === "/provider" || pathname.startsWith("/provider/")) {
-      return NextResponse.redirect(new URL("/access-denied", request.url));
+      return redirect("/access-denied");
     }
     if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-      return NextResponse.redirect(new URL(`${adminPublicPath(pathname)}${search}`, request.url));
+      return redirect(`${adminPublicPath(pathname)}${search}`);
     }
     if (!isSharedPath(pathname)) {
       const internal = adminInternalPath(pathname);
-      if (!internal) return NextResponse.redirect(new URL("/dashboard", request.url));
-      if (!hasSession(request)) return loginRedirect(request, nextPath);
+      if (!internal) return redirect("/dashboard");
+      if (!hasSession(request)) return loginRedirect();
       if (internal !== pathname) return rewriteWithHeaders(request, internal);
     }
-    if (needsAuth(pathname) && !hasSession(request)) return loginRedirect(request, nextPath);
+    if (needsAuth(pathname) && !hasSession(request)) return loginRedirect();
     return NextResponse.next();
   }
 
   if (portal === "provider") {
-    const segments = pathname.split("/").filter(Boolean);
-    const slug = segments[0] && !["login", "select-workspace", "onboarding", "invite", "api", "access-denied"].includes(segments[0])
-      ? segments[0]
-      : request.cookies.get("adpinz-workspace-slug")?.value;
-    if (slug) {
-      const rest = segments[0] === slug ? `/${segments.slice(1).join("/") || "dashboard"}` : pathname === "/" ? "/dashboard" : pathname;
-      return NextResponse.redirect(new URL(`${rest}${search}`, partnerOrigin(slug, host, proto)));
+    if (pathname === "/" || pathname === "/dashboard") {
+      if (!hasSession(request)) return redirect("/login");
+      return redirect(`${workspace ? `/${workspace}/dashboard` : "/provider/dashboard"}${search}`);
     }
-    return NextResponse.redirect(new URL("/login", portalOrigin("public", host, proto)));
+
+    if (pathname === "/provider" || pathname.startsWith("/provider/")) {
+      if (workspace) {
+        const rest = pathname.replace(/^\/provider\/?/, "") || "dashboard";
+        return redirect(`/${workspace}/${rest}${search}`);
+      }
+      if (!hasSession(request)) return loginRedirect();
+      return rewriteWithHeaders(request, pathname === "/provider" ? "/provider/dashboard" : pathname, {
+        "x-adpinz-public-path": nextPath,
+      });
+    }
+
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+      return redirect("/access-denied");
+    }
+
+    if (isSharedPath(pathname)) {
+      if (needsAuth(pathname) && !hasSession(request) && pathname !== "/login") return loginRedirect();
+      return NextResponse.next();
+    }
+
+    const segments = pathname.split("/").filter(Boolean);
+    const slug = segments[0] || "";
+    if (!slug || isReservedProviderSegment(slug)) {
+      return redirect("/login");
+    }
+    const rest = segments.slice(1).join("/") || "dashboard";
+    if (!hasSession(request)) return loginRedirect();
+    return rewriteWithHeaders(request, providerInternalPath(rest), {
+      "x-adpinz-provider-slug": slug,
+      "x-adpinz-public-path": nextPath,
+    });
   }
 
   const slug = partnerSlugFromHost(host);
@@ -155,7 +224,7 @@ export function proxy(request: NextRequest) {
   }
 
   if (isSharedPath(pathname) || pathname.startsWith("/partner-site")) {
-    if (needsAuth(pathname) && !hasSession(request) && pathname !== "/login") return loginRedirect(request, nextPath);
+    if (needsAuth(pathname) && !hasSession(request) && pathname !== "/login") return loginRedirect();
     return rewriteWithHeaders(request, pathname, {
       "x-adpinz-provider-slug": slug,
       "x-adpinz-public-path": nextPath,
@@ -177,7 +246,7 @@ export function proxy(request: NextRequest) {
       });
     }
     if (pathname === "/cart" || pathname.startsWith("/cart/")) {
-      if (!hasSession(request)) return loginRedirect(request, nextPath);
+      if (!hasSession(request)) return loginRedirect();
       return rewriteWithHeaders(request, pathname, {
         "x-adpinz-provider-slug": slug,
         "x-adpinz-public-path": nextPath,
@@ -195,11 +264,11 @@ export function proxy(request: NextRequest) {
   }
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-    return NextResponse.redirect(new URL("/access-denied", request.url));
+    return redirect("/access-denied");
   }
 
   const rest = pathname.replace(/^\/+/, "") || "dashboard";
-  if (!hasSession(request)) return loginRedirect(request, nextPath);
+  if (!hasSession(request)) return loginRedirect();
   return rewriteWithHeaders(request, providerInternalPath(rest), {
     "x-adpinz-provider-slug": slug,
     "x-adpinz-public-path": nextPath,

@@ -222,11 +222,8 @@ export function StitchRuntime() {
       const filterTitle = document.getElementById("filter-panel-title");
       const filterSub = document.getElementById("filter-panel-sub");
       const dynamicFilters = document.getElementById("dynamic-genre-filters");
-      const compareBar = document.getElementById("compare-bar");
-      const compareCount = document.getElementById("compare-count");
       const bookingModal = document.getElementById("booking-modal");
       let activeGenre = "all";
-      const selected = new Set<string>();
 
       const genreSchemas: Record<string, string[]> = {
         Outdoor: ["Hoardings & Billboards", "Unipoles", "Bus Shelters", "LED DOOH", "Transit Media"],
@@ -335,23 +332,6 @@ export function StitchRuntime() {
       });
       document.getElementById("empty-reset-btn")?.addEventListener("click", () => {
         document.getElementById("clear-filters-btn")?.dispatchEvent(new Event("click"));
-      });
-
-      listingsGrid.querySelectorAll<HTMLInputElement>(".compare-check").forEach((input) => {
-        input.addEventListener("change", () => {
-          const slug = input.getAttribute("data-compare") || "";
-          if (input.checked) selected.add(slug);
-          else selected.delete(slug);
-          if (compareCount) compareCount.textContent = String(selected.size);
-          if (compareBar) compareBar.hidden = selected.size === 0;
-        });
-      });
-      document.getElementById("clear-compare-btn")?.addEventListener("click", () => {
-        selected.clear();
-        listingsGrid.querySelectorAll<HTMLInputElement>(".compare-check").forEach((input) => {
-          input.checked = false;
-        });
-        if (compareBar) compareBar.hidden = true;
       });
 
       const openBooking = (card: HTMLElement) => {

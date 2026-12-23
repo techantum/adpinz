@@ -1,7 +1,9 @@
 /* eslint-disable */
+import { ServiceCategoryNav } from "@/components/public/ServiceCategoryNav";
+
 export function AdvertiserCampaignsScreen() {
   return (
-    <div className="bg-canvas-bg text-on-surface font-body antialiased min-h-screen flex flex-col">
+    <div className="workspace-width bg-canvas-bg text-on-surface font-body antialiased min-h-screen flex flex-col">
 
 
 
@@ -9,7 +11,7 @@ export function AdvertiserCampaignsScreen() {
       <header className={"sticky top-0 z-40 bg-surface border-b border-border"}>
 
 
-        <div className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4"}>
+        <div className={"site-width px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4"}>
 
 
           <a href={"/"} className={"flex items-center gap-2 shrink-0"}>
@@ -107,110 +109,13 @@ export function AdvertiserCampaignsScreen() {
 
 
 
-        <nav aria-label={"Service categories"} className={"bg-adpinz-yellow border-t border-adpinz-yellow-hover text-on-adpinz-yellow"}>
-
-
-          <div className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-11 flex items-center justify-center gap-6 overflow-x-auto"}>
-
-
-            <a href={"/services?category=outdoor"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                signpost
-              </span>
-               Outdoor
-        
-            </a>
-
-
-            <a href={"/services?category=indoor"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                storefront
-              </span>
-               Indoor
-        
-            </a>
-
-
-            <a href={"/services?category=digital"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                tv
-              </span>
-               Digital
-        
-            </a>
-
-
-            <a href={"/services?category=indoor&service=Mall+Advertising"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                shopping_bag
-              </span>
-               Mall Media
-        
-            </a>
-
-
-            <a href={"/services?category=outdoor&service=Transit+Media"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                directions_bus
-              </span>
-               Transit
-        
-            </a>
-
-
-            <a href={"/services?category=indoor&service=Cinema+Advertising"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                movie
-              </span>
-               Cinema
-        
-            </a>
-
-
-            <a href={"/services?category=indoor&service=Airport+Advertising"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                flight
-              </span>
-               Airport
-        
-            </a>
-
-
-            <a href={"/services?category=outdoor&service=Hoardings+%26+Billboards"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                view_carousel
-              </span>
-               Hoardings
-        
-            </a>
-
-
-          </div>
-
-
-        </nav>
+        <ServiceCategoryNav />
 
 
       </header>
 
 
-      <main className={"flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6"}>
+      <main className={"flex-1 site-width w-full px-4 sm:px-6 py-8 space-y-6"}>
 
 
 
@@ -589,7 +494,7 @@ export function AdvertiserCampaignsScreen() {
       <footer className={"bg-sidebar-bg text-sidebar-text border-t border-sidebar-border mt-12"}>
 
 
-        <div className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 space-y-10"}>
+        <div className={"site-width px-4 sm:px-6 pt-12 pb-8 space-y-10"}>
 
 
 

@@ -911,7 +911,10 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
               .map(
                 (enquiry) => `<tr class="hover:bg-surface-subtle transition-colors duration-state-change">
                   <td class="pl-5 pr-3 py-3.5"><p class="font-label text-label-md text-on-surface">${esc(enquiry.customerName)}</p><p class="font-body text-caption text-info">${esc(enquiry.subject)}</p></td>
-                  <td class="px-3 py-3.5"><p class="font-label text-label-md text-on-surface">${esc(enquiry.listingTitle || "Inventory")}</p><p class="font-body text-caption text-on-surface-muted tabular-nums">${esc(formatDate(enquiry.createdAt))}</p></td>
+                  <td class="px-3 py-3.5"><p class="font-label text-label-md text-on-surface">${esc(enquiry.listingTitle || "Inventory")}</p>
+                    <p class="whitespace-pre-line break-words font-body text-body-sm text-on-surface">${esc(enquiry.message)}</p>
+                    <p class="font-body text-caption text-on-surface-muted tabular-nums">${esc(formatDate(enquiry.createdAt))} · Ref ${esc(enquiry.id.slice(-8).toUpperCase())}</p>
+                  </td>
                   <td class="px-3 py-3.5 font-label text-label-md text-on-surface tabular-nums">—</td>
                   <td class="px-3 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-label-sm">${esc(statusLabel(enquiry.status))}</span></td>
                   <td class="pl-3 pr-5 py-3.5 text-right"><a href="/provider/enquiries-quotations/new?enquiry=${esc(enquiry.id)}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm">Build Quote</a></td>

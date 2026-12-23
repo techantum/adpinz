@@ -1,4 +1,5 @@
 /* eslint-disable */
+import { ServiceCategoryNav } from "@/components/public/ServiceCategoryNav";
 import { inr } from "@/lib/format";
 import { categoryLabel, inferListingService, listingPackages } from "@/lib/service-catalog";
 
@@ -30,7 +31,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
       <header className={"sticky top-0 z-40 bg-surface border-b border-border"}>
 
 
-        <div className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4"}>
+        <div className={"site-width px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4"}>
 
 
           <a href={"/"} className={"flex items-center gap-2 shrink-0"}>
@@ -112,12 +113,12 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
 
 
               <span>
-                Your Bag
+                Cart
               </span>
 
 
               <span id={"header-bag-count"} className={"px-1.5 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-caption tabular-nums"}>
-                1
+                0
               </span>
 
 
@@ -144,110 +145,13 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
 
 
 
-        <nav aria-label={"Service categories"} className={"bg-adpinz-yellow border-t border-adpinz-yellow-hover text-on-adpinz-yellow"}>
-
-
-          <div className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-11 flex items-center justify-center gap-6 overflow-x-auto"}>
-
-
-            <a href={"/services?category=outdoor"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                signpost
-              </span>
-               Outdoor
-        
-            </a>
-
-
-            <a href={"/services?category=indoor"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                storefront
-              </span>
-               Indoor
-        
-            </a>
-
-
-            <a href={"/services?category=digital"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                tv
-              </span>
-               Digital
-        
-            </a>
-
-
-            <a href={"/services?category=indoor&service=Mall+Advertising"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                shopping_bag
-              </span>
-               Mall Media
-        
-            </a>
-
-
-            <a href={"/services?category=outdoor&service=Transit+Media"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                directions_bus
-              </span>
-               Transit
-        
-            </a>
-
-
-            <a href={"/services?category=indoor&service=Cinema+Advertising"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                movie
-              </span>
-               Cinema
-        
-            </a>
-
-
-            <a href={"/services?category=indoor&service=Airport+Advertising"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                flight
-              </span>
-               Airport
-        
-            </a>
-
-
-            <a href={"/services?category=outdoor&service=Hoardings+%26+Billboards"} className={"inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-on-adpinz-yellow hover:underline whitespace-nowrap shrink-0"}>
-
-
-              <span className={"material-symbols-outlined text-[16px]"}>
-                view_carousel
-              </span>
-               Hoardings
-        
-            </a>
-
-
-          </div>
-
-
-        </nav>
+        <ServiceCategoryNav />
 
 
       </header>
 
 
-      <main className={"flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8"}>
+      <main className={"flex-1 site-width w-full px-4 sm:px-6 py-6 space-y-8"}>
 
 
 
@@ -286,7 +190,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
           </nav>
 
 
-          <div className={"flex flex-col sm:flex-row sm:items-center justify-between gap-3"}>
+          <div className={"flex flex-col lg:flex-row lg:items-center justify-between gap-3"}>
 
 
             <h1 id={"media-title"} className={"font-display text-headline-lg text-on-surface"} data-design-text-token={"headline-lg"}>
@@ -294,7 +198,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
             </h1>
 
 
-            <div className={"flex items-center gap-2"}>
+            <div className={"flex flex-wrap items-center gap-2 shrink-0"}>
 
 
               <button id={"save-fav-btn"} type={"button"} className={"inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-label text-label-sm text-on-surface transition-colors"}>
@@ -313,20 +217,11 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
               </button>
 
 
-              <a href={"/cart"} className={"inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-adpinz-yellow-soft border border-adpinz-yellow/60 font-label text-label-sm text-on-adpinz-yellow hover:bg-adpinz-yellow transition-colors"}>
-
-
-                <span className={"material-symbols-outlined text-[16px]"}>
-                  shopping_bag
-                </span>
-
-
-                <span>
-                  Go to Bag
-                </span>
-
-
-              </a>
+              <button type="button" className="add-to-bag-btn inline-flex items-center gap-2 min-h-10 px-4 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors disabled:opacity-60">
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add_shopping_cart</span>
+                <span id="detail-cart-label">Add to Cart</span>
+                <span className="border-l border-on-adpinz-yellow/25 pl-2 tabular-nums">{inr(listing.price)}/mo</span>
+              </button>
 
 
             </div>
@@ -586,7 +481,10 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
 
 
 
-        <div id={"bag-toast"} hidden className={"p-4 rounded-xl bg-success-bg border border-success/20 text-on-success-bg flex flex-col sm:flex-row sm:items-center justify-between gap-3"}>
+        <div id="bag-error" role="alert" hidden className="fixed bottom-5 inset-x-4 sm:left-auto sm:right-6 z-50 max-w-md rounded-xl bg-surface border border-danger p-4 text-danger shadow-md">
+          Could not add this service to your cart. Please try again.
+        </div>
+        <div id="bag-toast" role="status" hidden className="fixed bottom-5 inset-x-4 sm:left-auto sm:right-6 z-50 max-w-lg p-4 rounded-xl bg-success-bg border border-success/20 text-on-success-bg shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 
 
           <div className={"flex items-center gap-2.5"}>
@@ -598,7 +496,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
 
 
             <p id={"bag-toast-text"} className={"font-label text-label-md"}>
-              Added to your Campaign Bag!
+              Added to your cart.
             </p>
 
 
@@ -609,7 +507,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
 
 
             <span>
-              View Campaign Cart
+              View Cart
             </span>
 
 
@@ -641,7 +539,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
 
 
               <p className={"font-body text-body-sm text-on-surface-muted"}>
-                Compare formats and add your preferred option directly to your Campaign Bag.
+                Compare formats and add this service to your cart at its standard monthly rate.
               </p>
 
 
@@ -740,7 +638,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
                     add_shopping_cart
                   </span>
                   
-              Add to Bag
+              Add to Cart
             
                 </button>
 
@@ -837,7 +735,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
                     add_shopping_cart
                   </span>
                   
-              Add to Bag
+              Add to Cart
             
                 </button>
 
@@ -934,7 +832,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
                     add_shopping_cart
                   </span>
                   
-              Add to Bag
+              Add to Cart
             
                 </button>
 
@@ -1399,7 +1297,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
 
 
                     <button type={"button"} data-add-option={packages[0].name} data-add-price={String(packages[0].price)} data-add-unit={"Month"} className={"add-to-bag-btn font-label text-label-sm text-info hover:underline"}>
-                      Add to Bag
+                      Add to Cart
                     </button>
 
 
@@ -1431,7 +1329,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
 
 
                     <button type={"button"} data-add-option={packages[1].name} data-add-price={String(packages[1].price)} data-add-unit={"Month"} className={"add-to-bag-btn font-label text-label-sm text-info hover:underline"}>
-                      Add to Bag
+                      Add to Cart
                     </button>
 
 
@@ -1463,7 +1361,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
 
 
                     <button type={"button"} data-add-option={packages[2].name} data-add-price={String(packages[2].price)} data-add-unit={"Month"} className={"add-to-bag-btn font-label text-label-sm text-info hover:underline"}>
-                      Add to Bag
+                      Add to Cart
                     </button>
 
 
@@ -1618,7 +1516,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
       <footer className={"bg-sidebar-bg text-sidebar-text border-t border-sidebar-border mt-12"}>
 
 
-        <div className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 space-y-10"}>
+        <div className={"site-width px-4 sm:px-6 pt-12 pb-8 space-y-10"}>
 
 
 

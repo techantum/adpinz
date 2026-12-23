@@ -6,7 +6,10 @@ import {
   partnerSlugFromHost,
   providerInternalPath,
   providerPublicPath,
-  rootHostname,
+  portalOrigin,
+  type PortalKind,
+  useAdminPaths,
+  usePortalPaths,
 } from "@/lib/portal";
 
 export function currentProviderSlug(pathname = typeof window === "undefined" ? "" : window.location.pathname) {
@@ -40,16 +43,20 @@ export function toInternalCustomerPath(pathname: string) {
 }
 
 export function toPublicHref(href: string) {
-  if (typeof window === "undefined") return href;
+  if (typeof window === "undefined" || usePortalPaths) return href;
   if (!href || href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("#")) return href;
   const host = window.location.hostname;
   const portal = detectPortal(host);
   const [path, query = ""] = href.split("?");
   const suffix = query ? `?${query}` : "";
 
-  const root = rootHostname(host);
-  const port = window.location.port ? `:${window.location.port}` : "";
-  const origin = (sub: string) => `${window.location.protocol}//${sub === "public" ? (root === "localhost" ? "localhost" : `www.${root}`) : `${sub}.${root}`}${port}`;
+  const origin = (kind: PortalKind) => portalOrigin(kind, window.location.host, window.location.protocol.slice(0, -1));
+  if (useAdminPaths && (path === "/admin" || path.startsWith("/admin/"))) {
+    return portal === "public" ? href : `${origin("public")}${href}`;
+  }
+  if (portal !== "public" && portal !== "partner" && (path === "/" || path === "/contact" || path === "/services" || path.startsWith("/services/"))) {
+    return `${origin("public")}${href}`;
+  }
 
   if (portal === "admin") {
     if (path === "/admin" || path === "/admin/") return `/dashboard${suffix}`;
@@ -64,7 +71,6 @@ export function toPublicHref(href: string) {
       const rest = path === "/provider" ? "/dashboard" : path.replace(/^\/provider/, "") || "/dashboard";
       return `${origin("provider")}${rest}${suffix}`;
     }
-    if (path === "/") return `${origin("public")}/${suffix}`;
   }
 
   if (portal === "partner" || portal === "provider") {
@@ -99,21 +105,22 @@ export function toPublicHref(href: string) {
     }
     if (path === "/campaigns" || path === "/dashboard") {
       if (portal === "partner" && path === "/dashboard") return `/dashboard${suffix}`;
-      return `${origin("app")}/dashboard${suffix}`;
+      return `${origin("customer")}/dashboard${suffix}`;
     }
   }
 
   if (portal === "public") {
     if (path === "/campaigns" || path === "/dashboard") {
-      return `${origin("app")}/dashboard${suffix}`;
+      return `${origin("customer")}/dashboard${suffix}`;
     }
-    if (path === "/account" || path === "/profile") {
-      return `${origin("app")}/profile${suffix}`;
+    if (path === "/profile") {
+      return `${origin("customer")}/profile${suffix}`;
     }
     if (path === "/provider" || path.startsWith("/provider/")) {
       const slug = path.split("/").filter(Boolean)[1];
       if (slug) return `${partnerOrigin(slug, window.location.host, window.location.protocol.replace(":", ""))}/dashboard${suffix}`;
-      return `${origin("public")}/login${suffix}`;
+      const rest = path === "/provider" ? "/" : path;
+      return `${origin("provider")}${rest}${suffix}`;
     }
     if (path === "/admin" || path.startsWith("/admin/")) {
       const rest = path === "/admin" ? "/dashboard" : path.slice("/admin".length) || "/dashboard";

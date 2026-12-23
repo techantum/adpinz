@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { portalOrigin } from "@/lib/portal";
 
 const RETURN_COOKIE = "adpinz-google-return";
 
@@ -42,6 +43,13 @@ export function safeAuthOrigin(value?: string | null) {
   if (!value) return null;
   try {
     const url = new URL(value);
+    if (process.env.AUTH_COOKIE_DOMAIN && process.env.AUTH_URL) {
+      const canonical = new URL(canonicalAuthOrigin());
+      const portals = ["public", "admin", "provider", "customer"] as const;
+      return portals.some((kind) => portalOrigin(kind, canonical.host, canonical.protocol.slice(0, -1)) === url.origin)
+        ? url.origin
+        : null;
+    }
     const host = url.hostname.toLowerCase();
     const allowed =
       host === "localhost" ||
