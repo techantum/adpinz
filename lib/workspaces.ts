@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { portalOrigin, type PortalKind } from "@/lib/portal";
+import { portalBase, type PortalKind } from "@/lib/portal";
 
 export type Workspace = {
   id: string;
@@ -10,7 +10,7 @@ export type Workspace = {
 };
 
 function origin(portal: PortalKind, host?: string | null) {
-  return portalOrigin(portal, host || "localhost:3000", process.env.NODE_ENV === "production" ? "https" : "http");
+  return portalBase(portal, host || "localhost:3000", process.env.NODE_ENV === "production" ? "https" : "http");
 }
 
 export async function listWorkspaces(userId: string, host?: string | null): Promise<Workspace[]> {
@@ -41,7 +41,7 @@ export async function listWorkspaces(userId: string, host?: string | null): Prom
   if (user.provider) providers.set(user.provider.id, user.provider);
   for (const membership of user.memberships) providers.set(membership.provider.id, membership.provider);
 
-  if (providers.size || slugs.has("provider")) {
+  if (slugs.has("provider")) {
     for (const provider of providers.values()) {
       workspaces.push({
         id: provider.id,
@@ -49,15 +49,6 @@ export async function listWorkspaces(userId: string, host?: string | null): Prom
         subtitle: "Service Provider",
         roleSlug: "provider",
         href: `${origin("provider", host)}/${provider.slug}/dashboard`,
-      });
-    }
-    if (!providers.size) {
-      workspaces.push({
-        id: "provider",
-        label: "Service Provider",
-        subtitle: "Service Provider",
-        roleSlug: "provider",
-        href: `${origin("provider", host)}/login`,
       });
     }
   }

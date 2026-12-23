@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { auth } from "@/auth";
+import { hasAssignedRole } from "@/lib/guards";
 import { prisma } from "@/lib/prisma";
 import { logAuthActivity } from "@/lib/activity";
-import { portalOrigin } from "@/lib/portal";
+import { portalBase } from "@/lib/portal";
 
 const schema = z.object({
   name: z.string().min(2),
@@ -14,6 +15,9 @@ const schema = z.object({
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await hasAssignedRole(session.user.id, ["advertiser", "agency"]))) {
+    return Response.json({ error: "Customer role required." }, { status: 403 });
+  }
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) {
     return Response.json({ error: "Enter your name, city, and accept the terms to continue." }, { status: 400 });
@@ -55,5 +59,5 @@ export async function POST(request: Request) {
 
   const host = request.headers.get("host");
   const proto = request.headers.get("x-forwarded-proto") || (process.env.NODE_ENV === "production" ? "https" : "http");
-  return Response.json({ ok: true, href: `${portalOrigin("customer", host, proto)}/dashboard` });
+  return Response.json({ ok: true, href: `${portalBase("customer", host, proto)}/dashboard` });
 }

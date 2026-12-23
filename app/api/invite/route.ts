@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { logAuthActivity } from "@/lib/activity";
-import { portalOrigin } from "@/lib/portal";
+import { portalBase } from "@/lib/portal";
 
 export async function GET() {
   const session = await auth();
@@ -76,6 +76,6 @@ export async function POST() {
   const proto = headerStore.get("x-forwarded-proto") || (process.env.NODE_ENV === "production" ? "https" : "http");
   return Response.json({
     ok: true,
-    href: `${portalOrigin("provider", headerStore.get("host"), proto)}/${invitation.provider.slug}/dashboard`,
+    href: `${portalBase("provider", headerStore.get("host"), proto)}/${invitation.provider.slug}/dashboard`,
   });
 }

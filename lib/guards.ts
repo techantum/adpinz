@@ -25,12 +25,20 @@ export async function requireProvider() {
   return { user, providerId };
 }
 
+export async function hasAssignedRole(userId: string, slugs: string[]) {
+  const assignment = await prisma.userRole.findFirst({
+    where: { userId, role: { slug: { in: slugs } } },
+    select: { roleId: true },
+  });
+  return Boolean(assignment);
+}
+
 export async function requireRole(slugs: string[]) {
   const user = await requireUser();
   if (user.onboardingStatus && user.onboardingStatus !== "COMPLETE") {
     throw Object.assign(new Error("Complete onboarding to continue."), { status: 403 });
   }
-  if (!user.roleSlug || !slugs.includes(user.roleSlug)) {
+  if (!(await hasAssignedRole(user.id, slugs))) {
     throw Object.assign(new Error("Forbidden"), { status: 403 });
   }
   return user;

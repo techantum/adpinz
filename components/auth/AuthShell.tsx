@@ -1,3 +1,5 @@
+import { ServiceCategoryNav } from "@/components/public/ServiceCategoryNav";
+
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-screen flex-col bg-sidebar-bg font-body text-on-surface antialiased">
@@ -7,7 +9,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <header className="border-b border-sidebar-border/50 bg-sidebar-bg/55 backdrop-blur-md">
-        <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="site-width flex h-[72px] items-center justify-between px-4 sm:px-6">
           <a href="/" className="flex shrink-0 items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded bg-adpinz-yellow text-on-adpinz-yellow">
               <span className="material-symbols-outlined text-[20px]">campaign</span>
@@ -25,9 +27,10 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
             Back to Website
           </a>
         </div>
+        <ServiceCategoryNav />
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-4 py-12">{children}</main>
+      <main className="site-width flex flex-1 items-center justify-center px-4 py-12">{children}</main>
     </div>
   );
 }

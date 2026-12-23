@@ -20,14 +20,19 @@ function slugFromReferer(referer: string | null, host: string | null) {
 }
 
 export async function userCanAccessProvider(userId: string, providerId: string) {
-  const [owned, membership] = await Promise.all([
-    prisma.serviceProvider.findFirst({ where: { id: providerId, userId }, select: { id: true } }),
-    prisma.providerMembership.findFirst({
-      where: { providerId, userId, status: "ACTIVE" },
-      select: { id: true },
-    }),
-  ]);
-  return Boolean(owned || membership);
+  const assigned = await prisma.user.findFirst({
+    where: {
+      id: userId,
+      status: "ACTIVE",
+      roles: { some: { role: { slug: "provider" } } },
+      OR: [
+        { provider: { id: providerId } },
+        { memberships: { some: { providerId, status: "ACTIVE" } } },
+      ],
+    },
+    select: { id: true },
+  });
+  return Boolean(assigned);
 }
 
 export async function resolveWorkspaceProviderId(fallbackProviderId?: string | null) {

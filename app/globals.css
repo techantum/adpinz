@@ -111,6 +111,25 @@ body {
   font-family: var(--font-inter), Inter, sans-serif;
 }
 
+@media (min-width: 64rem) {
+  .site-width:not(.workspace-width *) {
+    width: 90vw;
+    min-width: 90vw;
+    max-width: 90vw;
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+
+  /* Fill the available viewport without overflowing the scrollbar. */
+  .workspace-width {
+    width: 100%;
+  }
+
+  .workspace-width main {
+    max-width: none;
+  }
+}
+
 @layer base {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="image"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
   select,

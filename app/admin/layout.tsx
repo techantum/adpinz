@@ -10,5 +10,5 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     where: { userId: session.user.id, role: { slug: "superadmin" } },
   });
   if (!adminRole) redirect("/access-denied");
-  return children;
+  return <div className="workspace-width">{children}</div>;
 }

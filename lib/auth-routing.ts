@@ -1,19 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { dashboardForRole, listWorkspaces } from "@/lib/workspaces";
-import { detectPortal, portalOrigin } from "@/lib/portal";
+import { detectPortal, portalBase, portalOrigin } from "@/lib/portal";
 import { findProviderBySlug } from "@/lib/provider-slug";
 import { userCanAccessProvider } from "@/lib/workspace";
+import { canonicalAuthOrigin, safeAuthOrigin } from "@/lib/google-auth";
 
-function allowedHost(hostname: string) {
-  return (
-    hostname === "localhost" ||
-    hostname.endsWith(".localhost") ||
-    hostname === "adpinz.com" ||
-    hostname.endsWith(".adpinz.com")
-  );
-}
-
-function safeNext(next?: string | null, host?: string | null) {
+function safeNext(next?: string | null) {
   if (!next) return null;
   if (next.startsWith("/") && !next.startsWith("//")) {
     if (next.startsWith("/login") || next.startsWith("/onboarding") || next.startsWith("/select-")) return null;
@@ -21,7 +13,7 @@ function safeNext(next?: string | null, host?: string | null) {
   }
   try {
     const url = new URL(next);
-    if (!allowedHost(url.hostname)) return null;
+    if (!safeAuthOrigin(url.origin)) return null;
     return url.toString();
   } catch {
     return null;
@@ -36,18 +28,26 @@ function withHost(path: string, host?: string | null) {
 }
 
 export async function resolvePostAuthPath(userId: string, next?: string | null, host?: string | null) {
+  host ||= new URL(canonicalAuthOrigin()).host;
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
       activeRole: true,
       provider: true,
-      memberships: { include: { provider: true } },
+      memberships: { where: { status: "ACTIVE" }, include: { provider: true } },
       roles: { include: { role: true } },
     },
   });
   if (!user) return withHost("/login", host);
 
   if (user.status === "SUSPENDED" || user.status === "INACTIVE") return withHost("/account/status", host);
+
+  const portal = detectPortal(host);
+  const intended = safeNext(next);
+  const admin = portal === "admin" || (portal === "public" && /^\/admin(?:[/?]|$)/.test(intended || ""));
+  if (admin && !user.roles.some((item) => item.role.slug === "superadmin")) {
+    return withHost("/access-denied", host);
+  }
 
   const invitation = await prisma.invitation.findFirst({
     where: { email: user.email, status: "PENDING", expiresAt: { gt: new Date() } },
@@ -62,14 +62,22 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
     return withHost(wantsProvider ? "/onboarding/provider" : "/onboarding/customer", host);
   }
 
-  const workspaces = await listWorkspaces(userId, host);
-  const intended = safeNext(next, host);
-  const portal = detectPortal(host);
+  const workspaces = (await listWorkspaces(userId, host)).filter(({ roleSlug }) => {
+    if (admin) return roleSlug === "superadmin";
+    if (portal === "provider") return roleSlug === "provider";
+    if (portal === "customer") return roleSlug === "advertiser" || roleSlug === "agency";
+    return true;
+  });
+  if (portal !== "public" && !workspaces.length) return withHost("/access-denied", host);
 
   if (intended) {
-    if (intended.startsWith("http")) return intended;
+    if (intended.startsWith("http")) {
+      if (portal !== "public" && new URL(intended).host !== host) return withHost("/access-denied", host);
+      return intended;
+    }
     if (portal === "provider") {
-      const slug = intended.split("/").filter(Boolean)[0];
+      const slug = intended.split("?")[0].split("/").filter(Boolean)[0];
+      if (slug === "dashboard") return withHost("/provider/dashboard", host);
       if (slug && slug !== "provider") {
         const provider = await findProviderBySlug(slug);
         if (provider && (await userCanAccessProvider(userId, provider.id))) {
@@ -78,24 +86,15 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
         return withHost("/access-denied", host);
       }
     }
-    if (portal === "admin" && !user.roles.some((item) => item.role.slug === "superadmin")) {
-      return withHost("/access-denied", host);
-    }
     if (portal === "customer" && (intended === "/admin" || intended.startsWith("/admin/"))) return withHost("/access-denied", host);
-    if ((intended.startsWith("/cart") || intended.startsWith("/services") || intended.startsWith("/contact")) && portal === "public") {
-      return withHost(intended, host);
-    }
-    if (portal === "public" && (intended.startsWith("/cart") || intended.startsWith("/services"))) {
-      return `${portalOrigin("public", host || "localhost:3000")}${intended}`;
-    }
     return withHost(intended, host);
   }
 
   if (workspaces.length > 1) return withHost("/select-workspace", host);
 
   const provider = user.provider || user.memberships[0]?.provider;
-  if (provider?.onboardingStatus === "CHANGES_REQUIRED" && user.activeRole?.slug === "provider") {
-    return `${portalOrigin("provider", host || "localhost:3000")}/${provider.slug}/business-profile`;
+  if (provider?.onboardingStatus === "CHANGES_REQUIRED" && workspaces[0]?.roleSlug === "provider") {
+    return `${portalBase("provider", host, process.env.NODE_ENV === "production" ? "https" : "http")}/${provider.slug}/business-profile`;
   }
 
   if (workspaces.length === 1) return workspaces[0].href;

@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { auth } from "@/auth";
+import { hasAssignedRole } from "@/lib/guards";
+import { detectPortal } from "@/lib/portal";
 import { AccountSecurityForm } from "@/components/auth/AccountSecurityForm";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { prisma } from "@/lib/prisma";
@@ -7,7 +10,9 @@ import Link from "next/link";
 
 export default async function Page() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login?next=/profile");
+  const customer = detectPortal((await headers()).get("host")) === "customer";
+  if (!session?.user?.id) redirect(customer ? "/login?next=/profile" : "/login?next=/account");
+  if (customer && !(await hasAssignedRole(session.user.id, ["advertiser", "agency"]))) redirect("/access-denied");
   const user = await prisma.user.findUnique({ where: { id: session.user.id } });
   const activities = await prisma.authActivity.findMany({
     where: { userId: session.user.id },

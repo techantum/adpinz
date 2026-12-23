@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 
 type CategoryOption = { value: string; group: string };
-type CategoryInput = string | CategoryOption | { value?: string; name?: string; label?: string; group?: string };
+type CategoryInput = string | { value?: string; name?: string; label?: string; group?: string };
 
 function readCategoryOptions(options: CategoryInput[] | undefined): CategoryOption[] {
   if (!Array.isArray(options)) return [];

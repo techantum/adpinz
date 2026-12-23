@@ -1,4 +1,6 @@
 /* eslint-disable */
+import { ServiceCategoryNav } from "@/components/public/ServiceCategoryNav";
+
 export function HomeScreen() {
   return (
     <div className="bg-canvas-bg text-on-surface font-body antialiased min-h-screen flex flex-col">
@@ -9,7 +11,7 @@ export function HomeScreen() {
       <header className={"sticky top-0 z-40 bg-surface border-b border-border"}>
 
 
-        <div className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4"}>
+        <div className={"site-width px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4"}>
 
 
 
@@ -194,15 +196,16 @@ export function HomeScreen() {
         </div>
 
 
+        <ServiceCategoryNav />
       </header>
 
 
-      <main className={"flex-1"}>
+      <main className={"site-width flex-1"}>
 
 
 
 
-        <section className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4"}>
+        <section className={"px-4 sm:px-6 lg:px-0 pt-6 pb-4"}>
 
 
           <div className={"bg-gradient-to-br from-surface via-surface to-adpinz-yellow-soft rounded-xl border border-border shadow-sm overflow-hidden"}>
@@ -586,7 +589,7 @@ export function HomeScreen() {
 
 
 
-        <section className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6"}>
+        <section className={"px-4 sm:px-6 lg:px-0 py-6"}>
 
 
           <div className={"flex items-center justify-between mb-4"}>
@@ -745,7 +748,7 @@ export function HomeScreen() {
 
 
 
-        <section className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-4"}>
+        <section className={"px-4 sm:px-6 lg:px-0 py-4"}>
 
 
           <div className={"flex items-center justify-between mb-4"}>
@@ -922,7 +925,7 @@ export function HomeScreen() {
 
 
 
-        <section id={"services"} className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-10"}>
+        <section id={"services"} className={"px-4 sm:px-6 lg:px-0 py-10"}>
 
 
           <div className={"bg-surface border border-border rounded-xl p-6 sm:p-8 shadow-sm"}>
@@ -2166,7 +2169,7 @@ export function HomeScreen() {
         </section>
 
 
-        <section className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-10"}>
+        <section className={"px-4 sm:px-6 lg:px-0 py-10"}>
 
 
           <div className={"bg-sidebar-bg text-sidebar-text rounded-xl p-8 border border-sidebar-border grid grid-cols-1 md:grid-cols-3 gap-6"}>
@@ -2232,7 +2235,7 @@ export function HomeScreen() {
       <footer className={"bg-sidebar-bg text-sidebar-text border-t border-sidebar-border mt-12"}>
 
 
-        <div className={"max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 space-y-10"}>
+        <div className={"site-width px-4 sm:px-6 pt-12 pb-8 space-y-10"}>
 
 
 

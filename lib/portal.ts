@@ -1,5 +1,8 @@
 export type PortalKind = "public" | "customer" | "provider" | "admin";
 
+export const usePortalPaths = process.env.NEXT_PUBLIC_PORTAL_MODE === "paths";
+export const useAdminPaths = usePortalPaths || process.env.NEXT_PUBLIC_PORTAL_MODE === "admin-path";
+
 const CUSTOMER_PATHS: Record<string, string> = {
   "/": "/dashboard",
   "/dashboard": "/campaigns",
@@ -75,8 +78,7 @@ export function rootHostname(hostHeader: string | null | undefined) {
 
 export function portalHostname(portal: PortalKind, hostHeader: string | null | undefined) {
   const root = rootHostname(hostHeader);
-  if (portal === "public") return root === "localhost" ? "localhost" : `www.${root}`;
-  if (root === "localhost") return `${portal === "customer" ? "app" : portal}.localhost`;
+  if (portal === "public") return root;
   return `${portal === "customer" ? "app" : portal}.${root}`;
 }
 
@@ -86,6 +88,14 @@ export function portalOrigin(portal: PortalKind, hostHeader: string | null | und
   const defaultPort = proto === "https" ? "443" : "80";
   const portSuffix = port && port !== defaultPort ? `:${port}` : "";
   return `${proto}://${hostname}${portSuffix}`;
+}
+
+// Keep sign-in and workspace links usable before the portal DNS records go live.
+export function portalBase(portal: PortalKind, host: string | null | undefined, proto: string) {
+  if (portal === "admin" && useAdminPaths) return `${portalOrigin("public", host, proto)}/admin`;
+  if (!usePortalPaths) return portalOrigin(portal, host, proto);
+  const prefix = portal === "provider" ? "/workspace" : "";
+  return portalOrigin("public", host, proto) + prefix;
 }
 
 export function isSharedPath(pathname: string) {

@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
+import { hasAssignedRole } from "@/lib/guards";
 import { prisma } from "@/lib/prisma";
 import { logAuthActivity } from "@/lib/activity";
 import { uniqueProviderSlug } from "@/lib/provider-slug";
-import { portalOrigin } from "@/lib/portal";
+import { portalBase } from "@/lib/portal";
 
 const schema = z.object({
   contactName: z.string().min(2),
@@ -22,6 +23,9 @@ function selectedCategories(value: string | string[]) {
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await hasAssignedRole(session.user.id, ["provider"]))) {
+    return Response.json({ error: "Provider role required." }, { status: 403 });
+  }
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) {
     return Response.json({ error: "Complete the business details and accept the terms to continue." }, { status: 400 });
@@ -94,7 +98,7 @@ export async function POST(request: Request) {
   const proto = request.headers.get("x-forwarded-proto") || (process.env.NODE_ENV === "production" ? "https" : "http");
   return Response.json({
     ok: true,
-    href: `${portalOrigin("provider", host, proto)}/${provider.slug}/dashboard`,
+    href: `${portalBase("provider", host, proto)}/${provider.slug}/dashboard`,
     slug: provider.slug,
   });
 }
