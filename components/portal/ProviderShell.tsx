@@ -33,7 +33,7 @@ export async function ProviderShell({
           <Link href="/provider/dashboard" className="font-display text-headline-lg text-adpinz-yellow">
             adpinz
           </Link>
-          <p className="mt-1 font-label text-label-sm text-sidebar-muted">Service Provider Dashboard</p>
+          <p className="mt-1 font-label text-label-sm text-sidebar-muted">Partner Dashboard</p>
         </div>
         <nav className="flex-1 space-y-1 px-3 py-4">
           {nav.map(([href, label]) => (

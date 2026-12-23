@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { requireWorkspaceProviderId } from "@/lib/workspace";
+import { requireWorkspaceProviderId, resolveWorkspaceAccess } from "@/lib/workspace";
 
 export async function requireUser() {
   const session = await auth();
@@ -20,7 +20,7 @@ export async function requireProvider() {
   }
   const providerId = await requireWorkspaceProviderId(user.id, user.providerId);
   if (!providerId) {
-    throw Object.assign(new Error("You do not have access to this provider workspace."), { status: 403 });
+    throw Object.assign(new Error("You do not have access to this partner workspace."), { status: 403 });
   }
   return { user, providerId };
 }
@@ -31,6 +31,26 @@ export async function hasAssignedRole(userId: string, slugs: string[]) {
     select: { roleId: true },
   });
   return Boolean(assignment);
+}
+
+export async function requirePartnerWorkspace() {
+  const user = await requireUser();
+  if (user.onboardingStatus && user.onboardingStatus !== "COMPLETE") {
+    throw Object.assign(new Error("Complete onboarding to continue."), { status: 403 });
+  }
+  const access = await resolveWorkspaceAccess(user.id, user.providerId);
+  if (!access) {
+    throw Object.assign(new Error("You do not have access to this partner workspace."), { status: 403 });
+  }
+  return { user, ...access, providerId: access.partnerId };
+}
+
+export async function requireAgentWorkspace() {
+  const workspace = await requirePartnerWorkspace();
+  if (workspace.kind !== "agent" || workspace.relationshipStatus !== "ACTIVE") {
+    throw Object.assign(new Error("Agent access is required for this workspace."), { status: 403 });
+  }
+  return workspace;
 }
 
 export async function requireRole(slugs: string[]) {

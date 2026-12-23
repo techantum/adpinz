@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { jsonError, requireRole } from "@/lib/guards";
-import { normalizeProviderSlug, uniqueProviderSlug } from "@/lib/provider-slug";
+import { isReservedPartnerSlug, normalizeProviderSlug, uniqueProviderSlug } from "@/lib/provider-slug";
+import { logAudit } from "@/lib/audit";
 
 const schema = z.object({
   action: z.string().min(1),
@@ -75,6 +76,13 @@ export async function POST(request: Request) {
                   : "UNDER_REVIEW",
         },
       });
+      await logAudit({
+        partnerId: provider.id,
+        action: body.status === "SUSPENDED" ? "PARTNER_SUSPENDED" : "PARTNER_UPDATED",
+        entityType: "ServiceProvider",
+        entityId: provider.id,
+        detail: String(body.status || ""),
+      });
       return Response.json(provider);
     }
 
@@ -83,6 +91,9 @@ export async function POST(request: Request) {
       const current = await prisma.serviceProvider.findUnique({ where: { id: String(body.id) } });
       if (!current) return Response.json({ error: "Provider not found." }, { status: 404 });
       const requested = normalizeProviderSlug(body.slug);
+      if (isReservedPartnerSlug(requested)) {
+        return Response.json({ error: "That slug is reserved and cannot be used as a Partner subdomain." }, { status: 400 });
+      }
       const nextSlug = requested === current.slug ? current.slug : await uniqueProviderSlug(requested, current.id);
       if (nextSlug !== requested) {
         return Response.json({ error: "That workspace slug is already in use." }, { status: 409 });
@@ -90,6 +101,13 @@ export async function POST(request: Request) {
       const provider = await prisma.serviceProvider.update({
         where: { id: current.id },
         data: { previousSlug: current.slug, slug: nextSlug },
+      });
+      await logAudit({
+        partnerId: provider.id,
+        action: "PARTNER_SLUG_UPDATED",
+        entityType: "ServiceProvider",
+        entityId: provider.id,
+        detail: `${current.slug} → ${provider.slug}`,
       });
       return Response.json(provider);
     }

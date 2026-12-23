@@ -5,8 +5,11 @@ import {
   adminPublicPath,
   customerInternalPath,
   detectPortal,
+  isPartnerPublicPath,
   isReservedProviderSegment,
   isSharedPath,
+  partnerOrigin,
+  partnerSlugFromHost,
   portalOrigin,
   providerInternalPath,
   useAdminPaths,
@@ -26,6 +29,9 @@ const protectedPrefixes = [
   "/cart",
   "/profile",
   "/bookings",
+  "/agents",
+  "/my-partners",
+  "/notifications",
 ];
 
 function requestProto(request: NextRequest) {
@@ -76,7 +82,7 @@ export function proxy(request: NextRequest) {
     const area = pathname.split("/")[2];
     if (
       (area === "admin" && portal !== (useAdminPaths ? "public" : "admin")) ||
-      (area === "provider" && portal !== (usePortalPaths ? "public" : "provider")) ||
+      (area === "provider" && portal !== (usePortalPaths ? "public" : "provider") && portal !== "partner") ||
       (area === "campaigns" && portal !== (usePortalPaths ? "public" : "customer"))
     ) {
       return NextResponse.json({ error: "Wrong portal." }, { status: 403 });
@@ -84,7 +90,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (portal !== "public" && (pathname === "/contact" || pathname === "/services" || pathname.startsWith("/services/"))) {
+  if (portal !== "public" && portal !== "partner" && (pathname === "/contact" || pathname === "/services" || pathname.startsWith("/services/"))) {
     return redirect(nextPath, "public");
   }
 
@@ -168,37 +174,100 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname === "/" || pathname === "/dashboard") {
-    if (!hasSession(request)) return redirect("/login");
-    return redirect(`${workspace ? `/${workspace}/dashboard` : "/provider/dashboard"}${search}`);
+  if (portal === "provider") {
+    if (pathname === "/" || pathname === "/dashboard") {
+      if (!hasSession(request)) return redirect("/login");
+      return redirect(`${workspace ? `/${workspace}/dashboard` : "/provider/dashboard"}${search}`);
+    }
+
+    if (pathname === "/provider" || pathname.startsWith("/provider/")) {
+      if (workspace) {
+        const rest = pathname.replace(/^\/provider\/?/, "") || "dashboard";
+        return redirect(`/${workspace}/${rest}${search}`);
+      }
+      if (!hasSession(request)) return loginRedirect();
+      return rewriteWithHeaders(request, pathname === "/provider" ? "/provider/dashboard" : pathname, {
+        "x-adpinz-public-path": nextPath,
+      });
+    }
+
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+      return redirect("/access-denied");
+    }
+
+    if (isSharedPath(pathname)) {
+      if (needsAuth(pathname) && !hasSession(request) && pathname !== "/login") return loginRedirect();
+      return NextResponse.next();
+    }
+
+    const segments = pathname.split("/").filter(Boolean);
+    const slug = segments[0] || "";
+    if (!slug || isReservedProviderSegment(slug)) {
+      return redirect("/login");
+    }
+    const rest = segments.slice(1).join("/") || "dashboard";
+    if (!hasSession(request)) return loginRedirect();
+    return rewriteWithHeaders(request, providerInternalPath(rest), {
+      "x-adpinz-provider-slug": slug,
+      "x-adpinz-public-path": nextPath,
+    });
+  }
+
+  const slug = partnerSlugFromHost(host);
+  if (!slug) {
+    return rewriteWithHeaders(request, "/partner-site/missing");
+  }
+
+  if (pathname === "/services" || pathname.startsWith("/services/")) {
+    const rest = pathname.replace(/^\/services/, "/listings") || "/listings";
+    return NextResponse.redirect(new URL(`${rest}${search}`, request.url));
+  }
+
+  if (isSharedPath(pathname) || pathname.startsWith("/partner-site")) {
+    if (needsAuth(pathname) && !hasSession(request) && pathname !== "/login") return loginRedirect();
+    return rewriteWithHeaders(request, pathname, {
+      "x-adpinz-provider-slug": slug,
+      "x-adpinz-public-path": nextPath,
+    });
+  }
+
+  if (isPartnerPublicPath(pathname)) {
+    if (pathname === "/") {
+      return rewriteWithHeaders(request, "/partner-site", {
+        "x-adpinz-provider-slug": slug,
+        "x-adpinz-public-path": nextPath,
+      });
+    }
+    if (pathname === "/listings" || pathname.startsWith("/listings/")) {
+      const rest = pathname === "/listings" ? "/partner-site/listings" : `/partner-site${pathname}`;
+      return rewriteWithHeaders(request, rest, {
+        "x-adpinz-provider-slug": slug,
+        "x-adpinz-public-path": nextPath,
+      });
+    }
+    if (pathname === "/cart" || pathname.startsWith("/cart/")) {
+      if (!hasSession(request)) return loginRedirect();
+      return rewriteWithHeaders(request, pathname, {
+        "x-adpinz-provider-slug": slug,
+        "x-adpinz-public-path": nextPath,
+      });
+    }
+    return rewriteWithHeaders(request, pathname, {
+      "x-adpinz-provider-slug": slug,
+      "x-adpinz-public-path": nextPath,
+    });
   }
 
   if (pathname === "/provider" || pathname.startsWith("/provider/")) {
-    if (workspace) {
-      const rest = pathname.replace(/^\/provider\/?/, "") || "dashboard";
-      return redirect(`/${workspace}/${rest}${search}`);
-    }
-    if (!hasSession(request)) return loginRedirect();
-    return rewriteWithHeaders(request, pathname === "/provider" ? "/provider/dashboard" : pathname, {
-      "x-adpinz-public-path": nextPath,
-    });
+    const rest = pathname.replace(/^\/provider\/?/, "") || "dashboard";
+    return NextResponse.redirect(new URL(`/${rest}${search}`, request.url));
   }
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     return redirect("/access-denied");
   }
 
-  if (isSharedPath(pathname)) {
-    if (needsAuth(pathname) && !hasSession(request) && pathname !== "/login") return loginRedirect();
-    return NextResponse.next();
-  }
-
-  const segments = pathname.split("/").filter(Boolean);
-  const slug = segments[0] || "";
-  if (!slug || isReservedProviderSegment(slug)) {
-    return redirect("/login");
-  }
-  const rest = segments.slice(1).join("/") || "dashboard";
+  const rest = pathname.replace(/^\/+/, "") || "dashboard";
   if (!hasSession(request)) return loginRedirect();
   return rewriteWithHeaders(request, providerInternalPath(rest), {
     "x-adpinz-provider-slug": slug,

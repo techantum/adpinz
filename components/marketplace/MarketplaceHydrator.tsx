@@ -72,6 +72,13 @@ type Campaign = {
   bookings: { id: string; title: string; city: string; status: string; amount: number }[];
 };
 
+function listingHref(slug: string) {
+  if (typeof window !== "undefined" && window.location.hostname !== "localhost" && !window.location.hostname.startsWith("www.") && !window.location.hostname.startsWith("app.") && !window.location.hostname.startsWith("admin.") && !window.location.hostname.startsWith("provider.")) {
+    return `/listings/${slug}`;
+  }
+  return `/services/${slug}`;
+}
+
 function esc(value: string) {
   return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] || char);
 }
@@ -139,7 +146,7 @@ function listingCard(listing: Listing) {
           </label>
         </div>
         <div class="flex items-center gap-2 pt-1">
-          <a href="/services/${esc(listing.slug)}" class="flex-1 h-10 inline-flex items-center justify-center rounded border border-border bg-surface hover:bg-surface-subtle font-button text-label-md">View Details</a>
+          <a href="${listingHref(listing.slug)}" class="flex-1 h-10 inline-flex items-center justify-center rounded border border-border bg-surface hover:bg-surface-subtle font-button text-label-md">View Details</a>
           <button type="button" data-book="${esc(listing.slug)}" class="flex-1 h-10 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-label-md text-on-adpinz-yellow">Book Online</button>
         </div>
       </div>
@@ -148,7 +155,7 @@ function listingCard(listing: Listing) {
 
 function homeCard(listing: Listing, index: number) {
   return `
-    <a href="/services/${esc(listing.slug)}" class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all group">
+    <a href="${listingHref(listing.slug)}" class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm hover:border-adpinz-yellow hover:shadow-md transition-all group">
       <div class="relative h-44 bg-surface-subtle overflow-hidden">
         <img src="${esc(listing.image)}" alt="${esc(listing.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter" />
         <span class="absolute top-3 right-3 px-2.5 py-1 rounded bg-success text-surface font-label text-caption tabular-nums shadow-sm">#${index + 1}</span>
@@ -174,7 +181,7 @@ function cartCard(item: CartItem) {
       <div class="flex-1 min-w-0 space-y-2">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <a href="/services/${esc(item.slug)}" class="font-title text-title-md text-on-surface hover:underline">${esc(item.title)}</a>
+            <a href="${listingHref(item.slug)}" class="font-title text-title-md text-on-surface hover:underline">${esc(item.title)}</a>
             <p class="font-body text-body-sm text-on-surface-muted">${esc(item.genre)} · ${esc(item.city)}</p>
           </div>
           <p class="font-title text-title-md tabular-nums">${inr(item.price * item.durationMonths)}</p>
@@ -466,7 +473,7 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
       grid.innerHTML = related.length
         ? related
             .map(
-              (item) => `<a href="/services/${esc(item.slug)}" class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm hover:border-adpinz-yellow transition-colors group">
+              (item) => `<a href="${listingHref(item.slug)}" class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm hover:border-adpinz-yellow transition-colors group">
                 <div class="h-36 overflow-hidden bg-surface-subtle"><img src="${esc(item.image)}" alt="${esc(item.title)}" class="w-full h-full object-cover" /></div>
                 <div class="p-4"><p class="font-caption text-caption text-on-surface-muted">${esc(item.genre)} · ${esc(item.city)}</p><h3 class="font-title text-title-md text-on-surface mt-0.5">${esc(item.title)}</h3><p class="font-label text-label-sm text-on-surface mt-1.5 tabular-nums">From ${esc(inr(item.price))} / mo</p></div>
               </a>`

@@ -42,6 +42,9 @@ type Portal = {
     revenue: number;
     customers: number;
     partners: number;
+    agents?: number;
+    activeAgents?: number;
+    agentBookings?: number;
   };
   listings: Listing[];
   bookings: Booking[];
@@ -102,6 +105,8 @@ type Booking = {
   paid: boolean;
   invoiceNumber: string;
   proofCount: number;
+  source?: string;
+  channel?: string;
 };
 
 type Customer = {
@@ -223,6 +228,10 @@ function isoDay(value: string) {
 }
 
 function bookingSource(booking: Booking) {
+  if (booking.source === "AGENT") return "Agent";
+  if (booking.source === "PARTNER_MANUAL") return "Manual / Direct";
+  if (booking.source === "PARTNER_ONLINE" || booking.source === "PARTNER_MICROSITE") return "Partner Booking";
+  if (booking.source === "EXTERNAL_API") return "External / API";
   const hay = `${booking.campaignName} ${booking.customerName}`.toLowerCase();
   if (hay.includes("partner")) return "Partner Booking";
   if (hay.includes("manual") || hay.includes("direct")) return "Manual / Direct";
@@ -335,10 +344,21 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
         const text = link.textContent || "";
         const badge = link.querySelector("span.tabular-nums, span.rounded-full");
         if (!badge) return;
-        if (text.includes("Partners")) badge.textContent = String(data.stats.partners).padStart(2, "0");
+        if (text.includes("Partners") || text.includes("Team")) badge.textContent = String(data.stats.partners).padStart(2, "0");
         if (text.includes("Enquiries")) badge.textContent = String(data.stats.enquiries).padStart(2, "0");
         if (text.includes("Master Data")) badge.textContent = String(data.masters.length);
       });
+      const nav = document.querySelector("#app-sidebar nav");
+      if (nav && !document.getElementById("partner-agents-nav")) {
+        const agentsLink = document.createElement("a");
+        agentsLink.id = "partner-agents-nav";
+        agentsLink.href = "/provider/agents";
+        agentsLink.className = "flex items-center justify-between px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change";
+        agentsLink.innerHTML = `<span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px] text-sidebar-muted">groups</span><span>Agents</span></span><span class="tabular-nums font-label text-caption text-sidebar-muted">${String(data.stats.agents || 0).padStart(2, "0")}</span>`;
+        const partnersLink = Array.from(nav.querySelectorAll("a")).find((link) => (link.textContent || "").includes("Partners"));
+        if (partnersLink?.parentElement) partnersLink.parentElement.insertAdjacentElement("afterend", agentsLink);
+        else nav.appendChild(agentsLink);
+      }
     }
 
     function hydrateDashboard(data: Portal) {
@@ -346,6 +366,9 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
       setKpi("Active Enquiries", String(data.stats.enquiries));
       setKpi("Bookings", String(data.stats.bookings).padStart(2, "0"));
       setKpi("Total Revenue", data.stats.revenue >= 100000 ? `₹${(data.stats.revenue / 100000).toFixed(2)}L` : inr(data.stats.revenue));
+      setKpi("Total Agents", String(data.stats.agents || 0));
+      setKpi("Active Agents", String(data.stats.activeAgents || 0));
+      setKpi("Agent Bookings", String(data.stats.agentBookings || 0));
       document.querySelectorAll("main span").forEach((node) => {
         if (/↑ \+\d+%/.test(node.textContent || "")) node.textContent = "Live";
       });

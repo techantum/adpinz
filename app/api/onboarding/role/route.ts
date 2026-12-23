@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     userId: user.id,
     email: user.email,
     action: "ROLE_SELECTED",
-    detail: parsed.data.role === "provider" ? "Service Provider / Vendor" : "Advertiser / Customer",
+    detail: parsed.data.role === "provider" ? "Partner / Vendor" : "Advertiser / Customer",
   });
 
   return Response.json({

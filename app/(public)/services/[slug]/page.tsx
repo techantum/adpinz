@@ -4,6 +4,7 @@ import { ScreenPage } from "@/components/stitch/ScreenPage";
 import { ServiceDetailScreen } from "@/components/screens/service-detail";
 import { MarketplaceHydrator } from "@/components/marketplace/MarketplaceHydrator";
 import { decimal } from "@/lib/format";
+import { resolvePublicPartner } from "@/lib/partner-context";
 
 export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -12,6 +13,8 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
     include: { genre: true, category: true, provider: true, availability: true },
   });
   if (!listing || listing.approvalStatus !== "APPROVED") notFound();
+  const scoped = await resolvePublicPartner();
+  if (scoped.partner && listing.providerId !== scoped.partner.id) notFound();
 
   const detail = {
     id: listing.id,

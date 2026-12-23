@@ -106,6 +106,29 @@ enum InvitationStatus {
   REVOKED
 }
 
+enum AgentRelationshipStatus {
+  INVITED
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  REMOVED
+}
+
+enum BookingSource {
+  ADPINZ_B2C
+  PARTNER_ONLINE
+  PARTNER_MANUAL
+  AGENT
+  EXTERNAL_API
+  PARTNER_MICROSITE
+}
+
+enum BookingChannel {
+  B2C
+  B2B_AGENT
+  B2B_PARTNER
+}
+
 model User {
   id                String           @id @default(cuid())
   email             String           @unique
@@ -131,11 +154,15 @@ model User {
   memberships  ProviderMembership[]
   customer     Customer?
   partner      Partner?
+  agent        Agent?
   cartItems    CartItem[]
   campaigns    Campaign[]            @relation("AdvertiserCampaigns")
   bookings     Booking[]             @relation("AdvertiserBookings")
   activities   AuthActivity[]
   invitations     Invitation[]          @relation("InvitedBy")
+  createdAgentLinks PartnerAgentRelationship[] @relation("AgentLinkCreatedBy")
+  notifications Notification[]
+  auditEvents   AuditEvent[]
   stepUpGrants    StepUpGrant[]
   checkoutIntents CheckoutIntent[]
 }
@@ -309,6 +336,8 @@ model ServiceProvider {
   city               String                    @default("Hyderabad")
   bankAccount        String                    @default("")
   logoPath           String?
+  heroPath           String?
+  description        String                    @default("")
   isVerified         Boolean                   @default(false)
   preferencesJson    Json                      @default("{}")
 
@@ -319,8 +348,10 @@ model ServiceProvider {
   bookings    Booking[]
   customers   Customer[]
   partners    Partner[]
+  agentLinks  PartnerAgentRelationship[]
   enquiries   Enquiry[]
   payments    Payment[]
+  auditEvents AuditEvent[]
 }
 
 model MediaListing {
@@ -377,6 +408,8 @@ model Customer {
   bookings  Booking[]
 }
 
+// Existing team-member records for a Service Provider / Partner business.
+// These are Partner Staff, not B2B Agents.
 model Partner {
   id         String  @id @default(cuid())
   providerId String
@@ -389,6 +422,74 @@ model Partner {
 
   provider ServiceProvider @relation(fields: [providerId], references: [id])
   user     User?           @relation(fields: [userId], references: [id])
+}
+
+model Agent {
+  id        String        @id @default(cuid())
+  userId    String        @unique
+  name      String
+  email     String        @unique
+  phone     String?
+  company   String?
+  city      String?
+  address   String?
+  status    AccountStatus @default(ACTIVE)
+  createdAt DateTime      @default(now())
+
+  user          User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  relationships PartnerAgentRelationship[]
+  bookings      Booking[]
+}
+
+model PartnerAgentRelationship {
+  id             String                   @id @default(cuid())
+  partnerId      String
+  agentId        String
+  status         AgentRelationshipStatus  @default(INVITED)
+  invitedAt      DateTime                 @default(now())
+  acceptedAt     DateTime?
+  activatedAt    DateTime?
+  deactivatedAt  DateTime?
+  createdById    String
+  permissionsJson Json                    @default("{}")
+
+  partner   ServiceProvider @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  agent     Agent           @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  createdBy User            @relation("AgentLinkCreatedBy", fields: [createdById], references: [id])
+
+  @@unique([partnerId, agentId])
+  @@index([agentId, status])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  partnerId  String?
+  action     String
+  entityType String
+  entityId   String?
+  detail     String?
+  createdAt  DateTime @default(now())
+
+  actor   User?            @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  partner ServiceProvider? @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+
+  @@index([partnerId, createdAt])
+  @@index([action, createdAt])
 }
 
 model MasterDropdown {
@@ -486,10 +587,14 @@ model Booking {
   gstAmount    Decimal       @db.Decimal(12, 2)
   totalAmount  Decimal       @db.Decimal(12, 2)
   status       BookingStatus @default(PENDING)
+  source       BookingSource @default(ADPINZ_B2C)
+  channel      BookingChannel @default(B2C)
+  agentId      String?
   createdAt    DateTime      @default(now())
 
   campaign   Campaign?        @relation(fields: [campaignId], references: [id])
   advertiser User             @relation("AdvertiserBookings", fields: [advertiserId], references: [id])
+  agent      Agent?           @relation(fields: [agentId], references: [id])
   provider   ServiceProvider  @relation(fields: [providerId], references: [id])
   listing    MediaListing     @relation(fields: [listingId], references: [id])
   customer   Customer?        @relation(fields: [customerId], references: [id])

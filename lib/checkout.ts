@@ -2,6 +2,34 @@ import { PaymentMethod } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { decimal } from "@/lib/format";
 import { sendNoticeEmail } from "@/lib/mail";
+import { assertListingAvailable } from "@/lib/availability";
+import { logAudit, notifyUser } from "@/lib/audit";
+import type { BookingChannel, BookingSource } from "@prisma/client";
+import { detectPortal, partnerSlugFromHost } from "@/lib/portal";
+import { findProviderBySlug } from "@/lib/provider-slug";
+import { resolvePartnerAccess } from "@/lib/partner-access";
+
+export async function resolveCheckoutContext(userId: string, host: string | null, providerIds: string[]) {
+  const slug = partnerSlugFromHost(host);
+  if (!slug || detectPortal(host) !== "partner") {
+    return { source: "ADPINZ_B2C" as const, channel: "B2C" as const, agentId: null as string | null };
+  }
+  const partner = await findProviderBySlug(slug);
+  if (!partner) {
+    throw Object.assign(new Error("Partner workspace not found."), { status: 404 });
+  }
+  if (providerIds.some((id) => id !== partner.id)) {
+    throw Object.assign(new Error("This Partner site can only book this Partner's inventory."), { status: 403 });
+  }
+  const access = await resolvePartnerAccess(userId, partner.id);
+  if (access?.kind === "agent" && access.relationshipStatus === "ACTIVE") {
+    return { source: "AGENT" as const, channel: "B2B_AGENT" as const, agentId: access.agentId };
+  }
+  if (access?.kind === "staff") {
+    return { source: "PARTNER_ONLINE" as const, channel: "B2B_PARTNER" as const, agentId: null as string | null };
+  }
+  return { source: "PARTNER_MICROSITE" as const, channel: "B2C" as const, agentId: null as string | null };
+}
 
 export type CheckoutResult = {
   transactionId: string;
@@ -40,6 +68,9 @@ export async function fulfillCheckout(input: {
   paymentMethod: PaymentMethod;
   paid: boolean;
   transactionPrefix?: string;
+  source?: BookingSource;
+  channel?: BookingChannel;
+  agentId?: string | null;
 }) {
   const { items, gstRate } = await cartTotals(input.userId);
   if (!items.length) {
@@ -69,6 +100,7 @@ export async function fulfillCheckout(input: {
     const startDate = item.startDate;
     const endDate = new Date(startDate);
     endDate.setMonth(endDate.getMonth() + item.durationMonths);
+    await assertListingAvailable(item.listingId, startDate, endDate);
 
     const booking = await prisma.booking.create({
       data: {
@@ -83,8 +115,30 @@ export async function fulfillCheckout(input: {
         gstAmount,
         totalAmount,
         status: input.paid ? "CONFIRMED" : "PENDING",
+        source: input.source || "ADPINZ_B2C",
+        channel: input.channel || "B2C",
+        agentId: input.agentId || undefined,
       },
     });
+    if (input.agentId) {
+      await logAudit({
+        actorId: input.userId,
+        partnerId: item.listing.providerId,
+        action: "AGENT_BOOKING_CREATED",
+        entityType: "Booking",
+        entityId: booking.id,
+        detail: item.listing.title,
+      });
+      const partner = await prisma.serviceProvider.findUnique({ where: { id: item.listing.providerId } });
+      if (partner) {
+        await notifyUser({
+          userId: partner.userId,
+          title: "Agent booking created",
+          body: `${item.listing.title} was booked by an Agent.`,
+          href: "/bookings",
+        });
+      }
+    }
     bookings.push(booking);
 
     const transactionId = `${input.transactionPrefix || "TXN-ADP"}-${Date.now().toString().slice(-6)}-${bookings.length}`;

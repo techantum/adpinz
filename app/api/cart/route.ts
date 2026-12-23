@@ -2,6 +2,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { jsonError, requireUser } from "@/lib/guards";
 import { decimal } from "@/lib/format";
+import { partnerSlugFromHost } from "@/lib/portal";
+import { findProviderBySlug } from "@/lib/provider-slug";
 
 const addSchema = z.object({
   listingId: z.string().min(1),
@@ -41,6 +43,14 @@ export async function POST(request: Request) {
     const user = await requireUser();
     const parsed = addSchema.safeParse(await request.json());
     if (!parsed.success) return Response.json({ error: "Invalid cart item." }, { status: 400 });
+    const hostSlug = partnerSlugFromHost(request.headers.get("host"));
+    if (hostSlug) {
+      const partner = await findProviderBySlug(hostSlug);
+      const listing = await prisma.mediaListing.findUnique({ where: { id: parsed.data.listingId } });
+      if (!partner || !listing || listing.providerId !== partner.id) {
+        return Response.json({ error: "This listing is not available on this Partner site." }, { status: 403 });
+      }
+    }
     const item = await prisma.cartItem.upsert({
       where: { userId_listingId: { userId: user.id, listingId: parsed.data.listingId } },
       update: { durationMonths: parsed.data.durationMonths },

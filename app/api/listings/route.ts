@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { decimal } from "@/lib/format";
+import { resolvePublicPartner } from "@/lib/partner-context";
+import { partnerSlugFromHost } from "@/lib/portal";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -7,11 +9,17 @@ export async function GET(request: Request) {
   const category = searchParams.get("category");
   const genre = searchParams.get("genre");
   const city = searchParams.get("city");
+  const hostSlug = partnerSlugFromHost(request.headers.get("host"));
+  const scoped = hostSlug ? await resolvePublicPartner() : { partner: null, state: "ready" as const };
+  if (hostSlug && scoped.state !== "ready") {
+    return Response.json([]);
+  }
 
   const listings = await prisma.mediaListing.findMany({
     where: {
       approvalStatus: "APPROVED",
       status: "ACTIVE",
+      ...(scoped.partner ? { providerId: scoped.partner.id } : { provider: { kycStatus: "APPROVED", onboardingStatus: "APPROVED" } }),
       ...(category ? { category: { slug: category } } : {}),
       ...(genre ? { genre: { slug: genre } } : {}),
       ...(city && city !== "all" && city !== "All Cities" ? { city } : {}),

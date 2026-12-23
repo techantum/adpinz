@@ -8,8 +8,15 @@ const RESERVED = new Set([
   "api",
   "www",
   "app",
+  "support",
+  "help",
+  "mail",
+  "static",
+  "assets",
   "select-workspace",
   "onboarding",
+  "listings",
+  "agents",
 ]);
 
 export function slugifyProviderName(name: string) {
@@ -19,7 +26,11 @@ export function slugifyProviderName(name: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 48);
-  return slug || "provider";
+  return slug || "partner";
+}
+
+export function isReservedPartnerSlug(slug: string) {
+  return RESERVED.has(slug.toLowerCase());
 }
 
 export function normalizeProviderSlug(value: string) {

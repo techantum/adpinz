@@ -5,7 +5,7 @@ import { dashboardForRole, listWorkspaces } from "@/lib/workspaces";
 import { logAuthActivity } from "@/lib/activity";
 
 const schema = z.object({
-  roleSlug: z.enum(["advertiser", "agency", "provider", "superadmin"]),
+  roleSlug: z.enum(["advertiser", "agency", "provider", "agent", "superadmin"]),
   workspaceId: z.string().optional(),
 });
 
