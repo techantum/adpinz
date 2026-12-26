@@ -2,6 +2,23 @@ import { prisma } from "@/lib/prisma";
 import { jsonError, requireRole } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 
+type LedgerRow = {
+  id: string;
+  partnerId: string;
+  partner: string;
+  partnerCode: string;
+  booking: string;
+  listing: string;
+  advertiser: string;
+  invoiceNumber: string;
+  amount: number;
+  method: string;
+  status: string;
+  channel: string;
+  source: string;
+  agent: string;
+};
+
 export async function GET(request: Request) {
   try {
     await requireRole(["superadmin"]);
@@ -22,7 +39,7 @@ export async function GET(request: Request) {
         if (kind === "payments") return booking.payments.length > 0;
         return true;
       })
-      .flatMap((booking) => {
+      .flatMap((booking): LedgerRow[] => {
         if (kind === "payments") {
           return booking.payments.map((payment) => ({
             id: payment.id,
