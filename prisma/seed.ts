@@ -74,6 +74,9 @@ async function main() {
   await prisma.enquiry.deleteMany();
   await prisma.listingAvailability.deleteMany();
   await prisma.mediaListing.deleteMany();
+  await prisma.subcategory.deleteMany();
+  await prisma.catalogMaterial.deleteMany();
+  await prisma.catalogInclusion.deleteMany();
   await prisma.listingTemplate.deleteMany();
   await prisma.genre.deleteMany();
   await prisma.serviceCategory.deleteMany();
@@ -371,9 +374,9 @@ async function main() {
   });
 
   const categories = {
-    indoor: await prisma.serviceCategory.create({ data: { name: "Indoor", slug: "indoor", icon: "storefront", displayOrder: 1 } }),
-    outdoor: await prisma.serviceCategory.create({ data: { name: "Outdoor", slug: "outdoor", icon: "signpost", displayOrder: 2 } }),
-    digital: await prisma.serviceCategory.create({ data: { name: "Digital", slug: "digital", icon: "tv", displayOrder: 3 } }),
+    indoor: await prisma.serviceCategory.create({ data: { name: "Indoor", slug: "indoor", code: "IN", icon: "storefront", displayOrder: 1, description: "Indoor advertising opportunities across malls, cinema, retail and offices." } }),
+    outdoor: await prisma.serviceCategory.create({ data: { name: "Outdoor", slug: "outdoor", code: "OUT", icon: "signpost", displayOrder: 2, description: "Outdoor advertising opportunities across multiple locations and formats." } }),
+    digital: await prisma.serviceCategory.create({ data: { name: "Digital", slug: "digital", code: "DIG", icon: "tv", displayOrder: 3, description: "Digital advertising opportunities across social, search, video and web." } }),
   };
 
   const genreRecords = Object.fromEntries(
@@ -634,6 +637,9 @@ async function main() {
   console.log("  Agent        raj@example.com");
   console.log("  Advertiser   uma.s@example.org");
   console.log("  Agency       tina.r@example.net");
+  const { ensureCatalogMasters } = await import("../lib/catalog-bootstrap");
+  await ensureCatalogMasters();
+
   console.log("  Dev OTP      246810");
   console.log({ admin: admin.id, quotation: quotation.id, agency: agency.id });
 }

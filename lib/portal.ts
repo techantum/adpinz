@@ -69,7 +69,7 @@ const SHARED_PREFIXES = [
   "/api",
 ];
 
-const PARTNER_PUBLIC_PREFIXES = ["/", "/listings", "/services", "/contact", "/cart"];
+const PARTNER_PUBLIC_PREFIXES = ["/", "/listings", "/services", "/search", "/contact", "/cart"];
 
 export function hostnameOf(hostHeader: string | null | undefined) {
   return (hostHeader || "localhost").split(":")[0].toLowerCase();
@@ -174,6 +174,8 @@ export function adminInternalPath(pathname: string) {
   if (pathname.startsWith("/providers/")) return `/admin${pathname}`;
   if (pathname.startsWith("/partners/")) return `/admin/providers${pathname.slice("/partners".length)}`;
   if (pathname.startsWith("/agents/")) return `/admin${pathname}`;
+  if (pathname.startsWith("/categories/")) return `/admin/catalog${pathname.slice("/categories".length)}`;
+  if (pathname.startsWith("/catalog/")) return `/admin${pathname}`;
   return null;
 }
 
@@ -182,7 +184,7 @@ export function adminPublicPath(pathname: string) {
   if (pathname.startsWith("/admin/")) {
     const rest = pathname.slice("/admin".length);
     if (rest === "/roles") return "/users";
-    if (rest === "/catalog") return "/categories";
+    if (rest === "/catalog" || rest.startsWith("/catalog/")) return rest.replace("/catalog", "/categories");
     if (rest === "/cms") return "/content";
     return rest;
   }

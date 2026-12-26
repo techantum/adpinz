@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { jsonError, requireProvider } from "@/lib/guards";
 import { canPublishInventory } from "@/lib/provider-onboarding";
@@ -16,6 +17,8 @@ const schema = z.object({
   genreId: z.string().min(1),
   imagePath: z.string().min(1),
   status: z.enum(["DRAFT", "ACTIVE", "PAUSED"]).optional(),
+  subcategoryId: z.string().optional(),
+  attributesJson: z.record(z.string(), z.unknown()).optional(),
 });
 
 async function saveListing(request: Request, mode: "create" | "update") {
@@ -26,6 +29,18 @@ async function saveListing(request: Request, mode: "create" | "update") {
   if (!parsed.success) return Response.json({ error: "Complete all listing fields and upload an image." }, { status: 400 });
   const genre = await prisma.genre.findUnique({ where: { id: parsed.data.genreId } });
   if (!genre) return Response.json({ error: "Unknown genre." }, { status: 400 });
+  let subcategoryId = parsed.data.subcategoryId || null;
+  if (subcategoryId) {
+    const subcategory = await prisma.subcategory.findUnique({
+      where: { id: subcategoryId },
+      include: { category: true },
+    });
+    if (!subcategory) return Response.json({ error: "Unknown subcategory." }, { status: 400 });
+    if (subcategory.status !== "ACTIVE" || subcategory.category.status !== "ACTIVE" || !subcategory.category.isActive) {
+      return Response.json({ error: "This subcategory is not available for new listings." }, { status: 403 });
+    }
+    subcategoryId = subcategory.id;
+  }
 
   if (mode === "update") {
     if (!parsed.data.id) return Response.json({ error: "Missing listing id." }, { status: 400 });
@@ -54,6 +69,8 @@ async function saveListing(request: Request, mode: "create" | "update") {
         pricePerMonth: parsed.data.pricePerMonth,
         status: nextStatus === "ACTIVE" && !canPublishInventory(provider) ? "DRAFT" : nextStatus,
         imagesJson: [parsed.data.imagePath],
+        ...(subcategoryId ? { subcategoryId } : {}),
+        ...(parsed.data.attributesJson ? { attributesJson: parsed.data.attributesJson as Prisma.InputJsonValue } : {}),
       },
     });
     return Response.json(listing);
@@ -75,7 +92,8 @@ async function saveListing(request: Request, mode: "create" | "update") {
       pricePerMonth: parsed.data.pricePerMonth,
       status: canPublishInventory(provider) ? parsed.data.status || "DRAFT" : "DRAFT",
       approvalStatus: "PENDING",
-      attributesJson: {},
+      subcategoryId,
+      attributesJson: (parsed.data.attributesJson || {}) as Prisma.InputJsonValue,
       imagesJson: [parsed.data.imagePath],
     },
   });

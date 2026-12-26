@@ -86,6 +86,7 @@ type Listing = {
   category: string;
   categorySlug: string;
   image: string;
+  service?: string;
 };
 
 type Booking = {
@@ -450,6 +451,34 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
     function selectedService() {
       const value = new URLSearchParams(window.location.search).get("service") || "";
       return isCatalogService(value) ? value : "";
+    }
+
+    function ensureCatalogServiceNav() {
+      document.querySelectorAll<HTMLUListElement>("#app-sidebar ul").forEach((list) => {
+        const labels = Array.from(list.querySelectorAll("a")).map((link) => (link.textContent || "").replace(/\s+/g, " ").trim());
+        const group = labels.includes("Wall Branding")
+          ? "outdoor"
+          : labels.includes("Airport Advertising")
+            ? "indoor"
+            : labels.includes("Website Banner Ads")
+              ? "digital"
+              : "";
+        if (!group) return;
+        const sample = list.querySelector("a");
+        PROVIDER_SERVICES.filter((item) => item.category === group && !labels.includes(item.name)).forEach((item) => {
+          const row = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = serviceInventoryHref(item.name);
+          link.className = sample?.className || "flex items-center gap-2 py-1.5 px-3 rounded font-body text-body-sm text-sidebar-muted hover:text-sidebar-text hover:bg-sidebar-surface";
+          const bullet = document.createElement("span");
+          bullet.className = "w-1 h-1 rounded-full bg-sidebar-muted shrink-0";
+          const text = document.createElement("span");
+          text.textContent = item.name;
+          link.append(bullet, text);
+          row.appendChild(link);
+          list.appendChild(row);
+        });
+      });
     }
 
     function alignInventoryNav() {
@@ -1921,6 +1950,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
     }
 
     async function boot() {
+      ensureCatalogServiceNav();
       alignInventoryNav();
       let response: Response;
       try {

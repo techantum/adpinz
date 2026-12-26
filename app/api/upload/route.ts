@@ -10,8 +10,10 @@ export async function POST(request: Request) {
     if (!(file instanceof File)) {
       return Response.json({ error: "Choose an image file." }, { status: 400 });
     }
-    if (!file.type.startsWith("image/")) {
-      return Response.json({ error: "Only image uploads are allowed." }, { status: 400 });
+    const image = file.type.startsWith("image/");
+    const video = file.type === "video/mp4" || file.type === "video/webm" || file.type === "video/quicktime";
+    if (!image && !video) {
+      return Response.json({ error: "Only image or video uploads are allowed." }, { status: 400 });
     }
     const bytes = Buffer.from(await file.arrayBuffer());
     const ext = path.extname(file.name) || ".jpg";

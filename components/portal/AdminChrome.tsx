@@ -14,7 +14,7 @@ const NAV = [
   { href: "/admin/inventory", label: "Inventory Queue", icon: "fact_check", badge: "inventory" as const },
   { href: "/admin/bookings", label: "Bookings & Payouts", icon: "payments" },
   { href: "/admin/roles", label: "Roles & Features", icon: "admin_panel_settings" },
-  { href: "/admin/catalog", label: "Genres & Services", icon: "category" },
+  { href: "/admin/catalog", label: "Categories", icon: "category" },
   { href: "/admin/cms", label: "Website CMS", icon: "web" },
   { href: "/admin/settings", label: "Settings & Rates", icon: "tune" },
 ];

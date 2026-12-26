@@ -13,7 +13,7 @@ export async function GET() {
         prisma.serviceProvider.findUnique({ where: { id: providerId } }),
         prisma.mediaListing.findMany({
           where: { providerId },
-          include: { genre: true, category: true },
+          include: { genre: true, category: true, subcategory: true },
           orderBy: { createdAt: "desc" },
         }),
         prisma.booking.findMany({
@@ -116,6 +116,10 @@ export async function GET() {
         genreSlug: listing.genre.slug,
         category: listing.category.name,
         categorySlug: listing.category.slug,
+        service:
+          (typeof listing.attributesJson === "object" && listing.attributesJson && "service" in listing.attributesJson
+            ? String((listing.attributesJson as { service?: string }).service || "")
+            : "") || listing.subcategory?.name || "",
         image: Array.isArray(listing.imagesJson) ? String(listing.imagesJson[0] || "/images/hoarding_necklace_road.jpg") : "/images/hoarding_necklace_road.jpg",
       })),
       bookings: bookings.map((booking) => ({
