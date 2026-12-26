@@ -7,7 +7,7 @@ const nav = [
   ["/admin/inventory", "Inventory Queue"],
   ["/admin/bookings", "Bookings & Payouts"],
   ["/admin/roles", "Roles & Features"],
-  ["/admin/catalog", "Genres & Services"],
+  ["/admin/catalog", "Categories"],
   ["/admin/cms", "Website CMS"],
   ["/admin/settings", "Settings & Rates"],
 ];

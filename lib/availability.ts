@@ -29,3 +29,27 @@ export async function assertListingAvailable(listingId: string, startDate: Date,
     throw Object.assign(new Error("This inventory is no longer available for the selected dates."), { status: 409 });
   }
 }
+
+export async function unavailableListingIds(listingIds: string[], startDate: Date, endDate: Date) {
+  if (!listingIds.length) return new Set<string>();
+  const [slots, bookings] = await Promise.all([
+    prisma.listingAvailability.findMany({
+      where: { listingId: { in: listingIds }, status: { in: ["BOOKED", "BLOCKED"] } },
+    }),
+    prisma.booking.findMany({
+      where: {
+        listingId: { in: listingIds },
+        status: { notIn: ["CANCELLED"] },
+      },
+      select: { listingId: true, startDate: true, endDate: true },
+    }),
+  ]);
+  const blocked = new Set<string>();
+  for (const slot of slots) {
+    if (overlaps(startDate, endDate, slot.startDate, slot.endDate)) blocked.add(slot.listingId);
+  }
+  for (const booking of bookings) {
+    if (overlaps(startDate, endDate, booking.startDate, booking.endDate)) blocked.add(booking.listingId);
+  }
+  return blocked;
+}

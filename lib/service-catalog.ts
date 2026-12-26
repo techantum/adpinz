@@ -18,6 +18,8 @@ export const PROVIDER_SERVICES: CatalogService[] = [
   { name: "Transit Media", category: "outdoor", keywords: ["transit", "metro", "train", "wrap"] },
   { name: "LED Billboards (DOOH)", category: "outdoor", keywords: ["dooh", "led"] },
   { name: "Wall Branding", category: "outdoor", keywords: ["wall"] },
+  { name: "Bus Branding", category: "outdoor", keywords: ["bus branding", "bus wrap", "city bus"] },
+  { name: "Auto Branding", category: "outdoor", keywords: ["auto branding", "auto rickshaw", "auto hood"] },
   { name: "Social Media Ads", category: "digital", keywords: ["social", "meta", "linkedin"] },
   { name: "Google Ads", category: "digital", keywords: ["google", "search"] },
   { name: "YouTube Advertising", category: "digital", keywords: ["youtube"] },
@@ -50,6 +52,7 @@ type ListingLike = {
   dimensions?: string;
   area?: string;
   illumination?: string;
+  service?: string;
 };
 
 function haystack(listing: ListingLike) {
@@ -62,6 +65,7 @@ function keywordHit(listing: ListingLike, service: CatalogService) {
 }
 
 export function inferListingService(listing: ListingLike) {
+  if (listing.service && isCatalogService(listing.service)) return listing.service;
   const genreMatch = PROVIDER_SERVICES.find((service) => service.genre && service.genre === listing.genre);
   if (genreMatch) return genreMatch.name;
 
@@ -84,6 +88,8 @@ export function inferListingService(listing: ListingLike) {
     "OTT Advertising",
     "Website Banner Ads",
     "LED Billboards (DOOH)",
+    "Bus Branding",
+    "Auto Branding",
   ];
 
   for (const name of specific) {

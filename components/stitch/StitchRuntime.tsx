@@ -209,7 +209,7 @@ export function StitchRuntime() {
 
     const listingsGrid = document.getElementById("listings-grid");
     const initListings = () => {
-      if (!listingsGrid) return;
+      if (!listingsGrid || document.getElementById("adpinz-dynamic-search") || ["/services", "/search", "/listings"].includes(window.location.pathname)) return;
       const cards = Array.from(listingsGrid.querySelectorAll<HTMLElement>(".listing-card"));
       const searchInput = document.getElementById("filter-search") as HTMLInputElement | null;
       const citySelect = document.getElementById("filter-city") as HTMLSelectElement | null;

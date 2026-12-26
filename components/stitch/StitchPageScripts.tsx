@@ -7,7 +7,7 @@ import { toInternalAdminPath } from "@/lib/portal-href";
 const PAGE_SCRIPTS: Record<string, { src: string; readyId: string }> = {
   "/admin/cms": { src: "/stitch-scripts/admin-cms.js", readyId: "cms-page-list" },
   "/admin/roles": { src: "/stitch-scripts/admin-roles.js", readyId: "roles-list" },
-  "/admin/catalog": { src: "/stitch-scripts/admin-catalog.js", readyId: "genres-tbody" },
+  "/admin/catalog/genres": { src: "/stitch-scripts/admin-catalog.js", readyId: "genres-tbody" },
 };
 
 export function StitchPageScripts() {

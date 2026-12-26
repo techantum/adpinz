@@ -218,8 +218,8 @@ export function proxy(request: NextRequest) {
     return rewriteWithHeaders(request, "/partner-site/missing");
   }
 
-  if (pathname === "/services" || pathname.startsWith("/services/")) {
-    const rest = pathname.replace(/^\/services/, "/listings") || "/listings";
+  if (pathname === "/services" || pathname.startsWith("/services/") || pathname === "/search" || pathname.startsWith("/search/")) {
+    const rest = pathname.replace(/^\/(services|search)/, "/listings") || "/listings";
     return NextResponse.redirect(new URL(`${rest}${search}`, request.url));
   }
 

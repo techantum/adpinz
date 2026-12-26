@@ -367,6 +367,11 @@ export function AdminHydrator() {
           const icon = link.querySelector(".material-symbols-outlined");
           if (icon) icon.textContent = "handshake";
         }
+        if (text.includes("Genres & Services")) {
+          const label = link.querySelector("[data-design-text-token='label-lg']") || link.querySelector("span:last-child");
+          if (label) label.textContent = "Categories";
+          link.setAttribute("href", "/admin/catalog");
+        }
         const badge = link.querySelector("span.tabular-nums");
         if (!badge) return;
         if (text.includes("Providers") || text.includes("Partners")) badge.textContent = String(data.stats.pendingKyc).padStart(2, "0");
@@ -939,7 +944,7 @@ export function AdminHydrator() {
       if (pathname === "/admin/inventory") hydrateInventory(data);
       if (pathname === "/admin/bookings") hydrateBookings(data);
       if (pathname === "/admin/roles") renderRoles(data);
-      if (pathname === "/admin/catalog") renderCatalog(data);
+      if (pathname === "/admin/catalog/genres") renderCatalog(data);
       if (pathname === "/admin/cms") {
         switchCmsTab("pages");
         renderCms(data);

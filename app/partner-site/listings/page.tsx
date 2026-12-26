@@ -1,6 +1,7 @@
 import { ScreenPage } from "@/components/stitch/ScreenPage";
 import { ServicesScreen } from "@/components/screens/services";
 import { MarketplaceHydrator } from "@/components/marketplace/MarketplaceHydrator";
+import { SearchResultsMount } from "@/components/marketplace/SearchResultsMount";
 import { resolvePublicPartner } from "@/lib/partner-context";
 import { PartnerUnavailable } from "@/components/partner/PartnerSiteShell";
 
@@ -17,6 +18,7 @@ export default async function PartnerListingsPage() {
   return (
     <ScreenPage>
       <ServicesScreen />
+      <SearchResultsMount />
       <MarketplaceHydrator />
     </ScreenPage>
   );

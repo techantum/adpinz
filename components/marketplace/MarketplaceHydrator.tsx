@@ -382,7 +382,7 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
 
     async function hydrateListings() {
       const grid = document.getElementById("listings-grid");
-      if (!grid) return;
+      if (!grid || document.getElementById("adpinz-dynamic-search") || ["/services", "/search", "/listings"].includes(window.location.pathname)) return;
       const params = new URLSearchParams(window.location.search);
       const query = new URLSearchParams();
       if (params.get("q")) query.set("q", params.get("q") || "");
@@ -660,7 +660,7 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
         setText("calc-total", inr(subtotal + tax));
       };
       on(form, "change", updateEstimate);
-      on(document.getElementById("listings-grid"), "click", (event) => {
+      on(document, "click", (event) => {
         const button = (event.target as HTMLElement).closest("[data-book]");
         if (!button) return;
         selectedCard = button.closest<HTMLElement>(".listing-card");
@@ -668,8 +668,16 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
         form.reset();
         date.min = date.value = campaignToday();
         form.hidden = false;
+        show("booking-modal", true);
         show("booking-confirmed", false);
         show("booking-error", false);
+        if (selectedCard) {
+          setText("book-service-name", selectedCard.dataset.title || "");
+          setText("book-service-meta", selectedCard.dataset.meta || `${selectedCard.dataset.city || ""} · ${selectedCard.dataset.genre || ""}`);
+          setText("book-base-rate", inr(Number(selectedCard.dataset.price || 0)));
+          const img = document.getElementById("book-img") as HTMLImageElement | null;
+          if (img && selectedCard.dataset.img) img.src = selectedCard.dataset.img;
+        }
         updateEstimate();
       });
 
@@ -737,6 +745,8 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
         if (quoted) show("booking-modal", false);
         else router.push("/cart");
       });
+      on(document.getElementById("close-booking-btn"), "click", () => show("booking-modal", false));
+      on(document.getElementById("cancel-booking-btn"), "click", () => show("booking-modal", false));
     }
 
     function bindLiveActions() {
