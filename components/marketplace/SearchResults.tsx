@@ -507,7 +507,7 @@ export function SearchResults() {
               <button type="button" className="font-label text-label-sm text-info" onClick={clearAll}>Clear All</button>
             </div>
           ) : null}
-          <div id="listings-grid" data-hydrated="1" className={view === "grid" ? "grid grid-cols-1 items-stretch gap-5 md:grid-cols-2" : "grid grid-cols-1 gap-5"}>
+          <div id="listings-grid" data-hydrated="1" className={view === "grid" ? "grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3" : "grid grid-cols-1 gap-5"}>
             {(payload?.listings || []).map((listing) => (
               <article
                 key={listing.id}
@@ -525,8 +525,10 @@ export function SearchResults() {
               >
                 <div className="relative h-44 overflow-hidden bg-surface-subtle">
                   <img src={listing.image} alt={listing.title} className="h-full w-full object-cover" />
-                  <span className="absolute left-3 top-3 rounded-full bg-adpinz-yellow-soft px-2.5 py-1 font-label text-caption text-on-adpinz-yellow">{listing.subcategoryName || listing.genre}</span>
-                  <span className={`absolute right-3 top-3 rounded-full px-2.5 py-1 font-label text-caption ${listing.available ? "bg-success-bg text-on-success-bg" : "bg-surface text-on-surface-muted"}`}>{listing.available ? "Available Now" : "Booked"}</span>
+                  <div className="absolute inset-x-3 top-3 flex flex-wrap justify-between gap-1.5">
+                    <span className="rounded-full bg-adpinz-yellow-soft px-2.5 py-1 font-label text-caption text-on-adpinz-yellow">{listing.subcategoryName || listing.genre}</span>
+                    <span className={`rounded-full px-2.5 py-1 font-label text-caption ${listing.available ? "bg-success-bg text-on-success-bg" : "bg-surface text-on-surface-muted"}`}>{listing.available ? "Available Now" : "Booked"}</span>
+                  </div>
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-5">
                   <p className="font-caption text-caption text-on-surface-muted">{listing.genre} · {listing.city}</p>
