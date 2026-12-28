@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireProvider } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 import { hasValidStepUp } from "@/lib/step-up";
@@ -40,7 +40,7 @@ const bodySchema = z.object({
 });
 
 async function gstRate() {
-  const settings = await prisma.platformSetting.findUnique({ where: { id: "default" } });
+  const settings = await db.platformSetting.findUnique({ where: { id: "default" } });
   return decimal(settings?.gstRate || 18) / 100;
 }
 
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     const resource = body.resource;
 
     if (resource === "settings") {
-      const record = await prisma.serviceProvider.update({
+      const record = await db.serviceProvider.update({
         where: { id: providerId },
         data: { preferencesJson: body.preferences || {} },
       });
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     }
 
     if (resource === "customer") {
-      const record = await prisma.customer.create({
+      const record = await db.customer.create({
         data: {
           providerId,
           name: body.name || "",
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
         return Response.json({ error: "Verify your mobile number to invite a team member.", code: "STEP_UP_REQUIRED" }, { status: 403 });
       }
       const email = (body.email || "").toLowerCase();
-      const record = await prisma.partner.create({
+      const record = await db.partner.create({
         data: {
           providerId,
           name: body.name || "",
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
           status: "INVITED",
         },
       });
-      await prisma.invitation.create({
+      await db.invitation.create({
         data: {
           email,
           providerId,
@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     }
 
     if (resource === "master") {
-      const record = await prisma.masterDropdown.create({
+      const record = await db.masterDropdown.create({
         data: {
           groupKey: body.groupKey || "custom",
           label: body.label || "",
@@ -119,7 +119,7 @@ export async function POST(request: Request) {
     if (resource === "quotation") {
       const subtotal = Number(body.subtotal || 0);
       const gstAmount = Math.round(subtotal * (await gstRate()));
-      const record = await prisma.quotation.create({
+      const record = await db.quotation.create({
         data: {
           providerId,
           enquiryId: body.enquiryId || null,
@@ -131,7 +131,7 @@ export async function POST(request: Request) {
         },
       });
       if (body.enquiryId) {
-        await prisma.enquiry.update({ where: { id: body.enquiryId }, data: { status: "QUOTED" } });
+        await db.enquiry.update({ where: { id: body.enquiryId }, data: { status: "QUOTED" } });
       }
       return Response.json(record);
     }
@@ -141,7 +141,7 @@ export async function POST(request: Request) {
       if (!(await hasValidStepUp(actor.id))) {
         return Response.json({ error: "Verify your mobile number to confirm this booking.", code: "STEP_UP_REQUIRED" }, { status: 403 });
       }
-      const listing = await prisma.mediaListing.findFirst({
+      const listing = await db.mediaListing.findFirst({
         where: { id: body.listingId, providerId },
       });
       if (!listing) return Response.json({ error: "Listing not found" }, { status: 404 });
@@ -152,11 +152,11 @@ export async function POST(request: Request) {
       } catch (error) {
         return jsonError(error);
       }
-      const advertiser = await prisma.user.findFirst({ where: { roles: { some: { role: { slug: "advertiser" } } } } });
+      const advertiser = await db.user.findFirst({ where: { roles: { some: { role: { slug: "advertiser" } } } } });
       if (!advertiser) return Response.json({ error: "No advertiser available" }, { status: 400 });
       const subtotal = Number(listing.pricePerMonth);
       const gstAmount = Math.round(subtotal * (await gstRate()));
-      const record = await prisma.booking.create({
+      const record = await db.booking.create({
         data: {
           campaignName: body.campaignName || "Manual booking",
           advertiserId: advertiser.id,
@@ -172,7 +172,7 @@ export async function POST(request: Request) {
           channel: "B2B_PARTNER",
         },
       });
-      await prisma.listingAvailability.create({
+      await db.listingAvailability.create({
         data: {
           listingId: listing.id,
           startDate: record.startDate,
@@ -184,11 +184,11 @@ export async function POST(request: Request) {
     }
 
     if (resource === "payment") {
-      const booking = await prisma.booking.findFirst({
+      const booking = await db.booking.findFirst({
         where: { id: body.bookingId, providerId },
       });
       if (!booking) return Response.json({ error: "Booking not found" }, { status: 404 });
-      const record = await prisma.payment.create({
+      const record = await db.payment.create({
         data: {
           bookingId: booking.id,
           providerId,
@@ -204,11 +204,11 @@ export async function POST(request: Request) {
     }
 
     if (resource === "proof") {
-      const booking = await prisma.booking.findFirst({
+      const booking = await db.booking.findFirst({
         where: { id: body.bookingId, providerId },
       });
       if (!booking) return Response.json({ error: "Booking not found" }, { status: 404 });
-      const record = await prisma.siteProof.create({
+      const record = await db.siteProof.create({
         data: {
           bookingId: booking.id,
           imagePath: body.imagePath || "",
@@ -216,19 +216,19 @@ export async function POST(request: Request) {
           notes: body.notes || "",
         },
       });
-      await prisma.booking.update({ where: { id: booking.id }, data: { status: "IN_EXECUTION" } });
+      await db.booking.update({ where: { id: booking.id }, data: { status: "IN_EXECUTION" } });
       return Response.json(record);
     }
 
     if (resource === "profile") {
       const { user: actor } = await requireProvider();
-      const existing = await prisma.serviceProvider.findUnique({ where: { id: providerId } });
+      const existing = await db.serviceProvider.findUnique({ where: { id: providerId } });
       const gstChanged = Boolean(body.gstNumber && existing?.gstNumber && body.gstNumber !== existing.gstNumber);
       const bankChanged = Boolean(body.notes && existing?.bankAccount && body.notes !== existing.bankAccount);
       if ((gstChanged || bankChanged) && !(await hasValidStepUp(actor.id))) {
         return Response.json({ error: "Verify your mobile number to change tax or settlement details.", code: "STEP_UP_REQUIRED" }, { status: 403 });
       }
-      const record = await prisma.serviceProvider.update({
+      const record = await db.serviceProvider.update({
         where: { id: providerId },
         data: {
           companyName: body.companyName || "",
@@ -249,11 +249,11 @@ export async function POST(request: Request) {
     }
 
     if (resource === "availability") {
-      const listing = await prisma.mediaListing.findFirst({
+      const listing = await db.mediaListing.findFirst({
         where: { id: body.listingId, providerId },
       });
       if (!listing) return Response.json({ error: "Listing not found" }, { status: 404 });
-      const record = await prisma.listingAvailability.create({
+      const record = await db.listingAvailability.create({
         data: {
           listingId: listing.id,
           startDate: new Date(body.startDate || new Date().toISOString()),
@@ -279,9 +279,9 @@ export async function PATCH(request: Request) {
     if (!body.id) return Response.json({ error: "Missing id." }, { status: 400 });
 
     if (body.resource === "customer") {
-      const existing = await prisma.customer.findFirst({ where: { id: body.id, providerId } });
+      const existing = await db.customer.findFirst({ where: { id: body.id, providerId } });
       if (!existing) return Response.json({ error: "Customer not found." }, { status: 404 });
-      const record = await prisma.customer.update({
+      const record = await db.customer.update({
         where: { id: existing.id },
         data: {
           name: body.name || existing.name,
@@ -296,9 +296,9 @@ export async function PATCH(request: Request) {
     }
 
     if (body.resource === "partner") {
-      const existing = await prisma.partner.findFirst({ where: { id: body.id, providerId } });
+      const existing = await db.partner.findFirst({ where: { id: body.id, providerId } });
       if (!existing) return Response.json({ error: "Partner not found." }, { status: 404 });
-      const record = await prisma.partner.update({
+      const record = await db.partner.update({
         where: { id: existing.id },
         data: {
           name: body.name || existing.name,
@@ -312,7 +312,7 @@ export async function PATCH(request: Request) {
     }
 
     if (body.resource === "master") {
-      const record = await prisma.masterDropdown.update({
+      const record = await db.masterDropdown.update({
         where: { id: body.id },
         data: {
           groupKey: body.groupKey,
@@ -324,7 +324,7 @@ export async function PATCH(request: Request) {
     }
 
     if (body.resource === "booking") {
-      const existing = await prisma.booking.findFirst({ where: { id: body.id, providerId } });
+      const existing = await db.booking.findFirst({ where: { id: body.id, providerId } });
       if (!existing) return Response.json({ error: "Booking not found." }, { status: 404 });
       if (body.status === "CANCELLED" && existing.status === "CONFIRMED") {
         const { user: actor } = await requireProvider();
@@ -332,7 +332,7 @@ export async function PATCH(request: Request) {
           return Response.json({ error: "Verify your mobile number to cancel a confirmed booking.", code: "STEP_UP_REQUIRED" }, { status: 403 });
         }
       }
-      const record = await prisma.booking.update({
+      const record = await db.booking.update({
         where: { id: existing.id },
         data: {
           campaignName: body.campaignName || existing.campaignName,
@@ -343,11 +343,11 @@ export async function PATCH(request: Request) {
     }
 
     if (body.resource === "availability") {
-      const existing = await prisma.listingAvailability.findFirst({
+      const existing = await db.listingAvailability.findFirst({
         where: { id: body.id, listing: { providerId } },
       });
       if (!existing) return Response.json({ error: "Slot not found." }, { status: 404 });
-      const record = await prisma.listingAvailability.update({
+      const record = await db.listingAvailability.update({
         where: { id: existing.id },
         data: {
           status: (body.status as "AVAILABLE" | "BOOKED" | "BLOCKED") || existing.status,

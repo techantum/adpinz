@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { dashboardForRole, listWorkspaces } from "@/lib/workspaces";
 import { detectPortal, partnerOrigin, partnerSlugFromHost, portalOrigin } from "@/lib/portal";
 import { findProviderBySlug } from "@/lib/provider-slug";
@@ -31,7 +31,7 @@ function withHost(path: string, host?: string | null) {
 
 export async function resolvePostAuthPath(userId: string, next?: string | null, host?: string | null) {
   host ||= new URL(canonicalAuthOrigin()).host;
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: userId },
     include: {
       activeRole: true,
@@ -57,7 +57,7 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
       return `${partnerOrigin(partner.slug, host, proto)}/partner-site/unavailable`;
     }
 
-    const staffInvite = await prisma.invitation.findFirst({
+    const staffInvite = await db.invitation.findFirst({
       where: { email: user.email, providerId: partner.id, status: "PENDING", expiresAt: { gt: new Date() } },
     });
     if (staffInvite && !user.memberships.some((item) => item.providerId === partner.id)) {
@@ -101,7 +101,7 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
     return withHost("/access-denied", host);
   }
 
-  const invitation = await prisma.invitation.findFirst({
+  const invitation = await db.invitation.findFirst({
     where: { email: user.email, status: "PENDING", expiresAt: { gt: new Date() } },
   });
   if (invitation && !user.memberships.some((item) => item.providerId === invitation.providerId)) {

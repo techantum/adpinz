@@ -1,11 +1,11 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { logAudit, notifyUser } from "@/lib/audit";
 
 export async function GET() {
   try {
     await requireRole(["superadmin"]);
-    const agents = await prisma.agent.findMany({
+    const agents = await db.agent.findMany({
       include: {
         relationships: { include: { partner: true } },
         bookings: { select: { id: true } },
@@ -45,11 +45,11 @@ export async function PATCH(request: Request) {
   try {
     const admin = await requireRole(["superadmin"]);
     const body = await request.json();
-    const agent = await prisma.agent.update({
+    const agent = await db.agent.update({
       where: { id: String(body.id) },
       data: { status: body.status === "ACTIVE" ? "ACTIVE" : "SUSPENDED" },
     });
-    await prisma.user.update({
+    await db.user.update({
       where: { id: agent.userId },
       data: { status: agent.status },
     });

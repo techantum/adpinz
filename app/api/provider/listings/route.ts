@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { db, type InputJsonValue } from "@/lib/db";
 import { jsonError, requireProvider } from "@/lib/guards";
 import { canPublishInventory } from "@/lib/provider-onboarding";
 import { hasValidStepUp } from "@/lib/step-up";
@@ -23,15 +22,15 @@ const schema = z.object({
 
 async function saveListing(request: Request, mode: "create" | "update") {
   const { user, providerId } = await requireProvider();
-  const provider = await prisma.serviceProvider.findUnique({ where: { id: providerId } });
+  const provider = await db.serviceProvider.findUnique({ where: { id: providerId } });
   if (!provider) return Response.json({ error: "Provider profile missing." }, { status: 400 });
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return Response.json({ error: "Complete all listing fields and upload an image." }, { status: 400 });
-  const genre = await prisma.genre.findUnique({ where: { id: parsed.data.genreId } });
+  const genre = await db.genre.findUnique({ where: { id: parsed.data.genreId } });
   if (!genre) return Response.json({ error: "Unknown genre." }, { status: 400 });
   let subcategoryId = parsed.data.subcategoryId || null;
   if (subcategoryId) {
-    const subcategory = await prisma.subcategory.findUnique({
+    const subcategory = await db.subcategory.findUnique({
       where: { id: subcategoryId },
       include: { category: true },
     });
@@ -44,7 +43,7 @@ async function saveListing(request: Request, mode: "create" | "update") {
 
   if (mode === "update") {
     if (!parsed.data.id) return Response.json({ error: "Missing listing id." }, { status: 400 });
-    const existing = await prisma.mediaListing.findFirst({
+    const existing = await db.mediaListing.findFirst({
       where: { id: parsed.data.id, providerId },
     });
     if (!existing) return Response.json({ error: "Listing not found." }, { status: 404 });
@@ -55,7 +54,7 @@ async function saveListing(request: Request, mode: "create" | "update") {
     if (nextStatus === "ACTIVE" && existing.status !== "ACTIVE" && !(await hasValidStepUp(user.id))) {
       return Response.json({ error: "Verify your mobile number to publish inventory.", code: "STEP_UP_REQUIRED" }, { status: 403 });
     }
-    const listing = await prisma.mediaListing.update({
+    const listing = await db.mediaListing.update({
       where: { id: existing.id },
       data: {
         categoryId: genre.categoryId,
@@ -70,14 +69,14 @@ async function saveListing(request: Request, mode: "create" | "update") {
         status: nextStatus === "ACTIVE" && !canPublishInventory(provider) ? "DRAFT" : nextStatus,
         imagesJson: [parsed.data.imagePath],
         ...(subcategoryId ? { subcategoryId } : {}),
-        ...(parsed.data.attributesJson ? { attributesJson: parsed.data.attributesJson as Prisma.InputJsonValue } : {}),
+        ...(parsed.data.attributesJson ? { attributesJson: parsed.data.attributesJson as InputJsonValue } : {}),
       },
     });
     return Response.json(listing);
   }
 
   const slug = `${parsed.data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString().slice(-4)}`;
-  const listing = await prisma.mediaListing.create({
+  const listing = await db.mediaListing.create({
     data: {
       providerId,
       categoryId: genre.categoryId,
@@ -93,11 +92,11 @@ async function saveListing(request: Request, mode: "create" | "update") {
       status: canPublishInventory(provider) ? parsed.data.status || "DRAFT" : "DRAFT",
       approvalStatus: "PENDING",
       subcategoryId,
-      attributesJson: (parsed.data.attributesJson || {}) as Prisma.InputJsonValue,
+      attributesJson: (parsed.data.attributesJson || {}) as InputJsonValue,
       imagesJson: [parsed.data.imagePath],
     },
   });
-  await prisma.listingAvailability.create({
+  await db.listingAvailability.create({
     data: {
       listingId: listing.id,
       startDate: new Date(),

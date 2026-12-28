@@ -1,10 +1,10 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 
 export async function getProviderChecklist(providerId: string, userId: string) {
   const [provider, user, listings] = await Promise.all([
-    prisma.serviceProvider.findUnique({ where: { id: providerId } }),
-    prisma.user.findUnique({ where: { id: userId } }),
-    prisma.mediaListing.count({ where: { providerId } }),
+    db.serviceProvider.findUnique({ where: { id: providerId } }),
+    db.user.findUnique({ where: { id: userId } }),
+    db.mediaListing.count({ where: { providerId } }),
   ]);
   if (!provider || !user) return { items: [], percent: 0, status: "PROFILE_INCOMPLETE" };
 

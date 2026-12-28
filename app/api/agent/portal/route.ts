@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireAgentWorkspace } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 import { listActiveAgentPartners } from "@/lib/partner-access";
@@ -9,17 +9,17 @@ export async function GET(request: Request) {
     const workspace = await requireAgentWorkspace();
     const partner = workspace.partner;
     const [listings, bookings, notifications, partners] = await Promise.all([
-      prisma.mediaListing.findMany({
+      db.mediaListing.findMany({
         where: { providerId: partner.id, status: "ACTIVE", approvalStatus: "APPROVED" },
         include: { genre: true, category: true, availability: true },
         orderBy: { createdAt: "desc" },
       }),
-      prisma.booking.findMany({
+      db.booking.findMany({
         where: { agentId: workspace.agentId },
         include: { listing: true, provider: true, payments: true },
         orderBy: { createdAt: "desc" },
       }),
-      prisma.notification.findMany({
+      db.notification.findMany({
         where: { userId: workspace.user.id },
         orderBy: { createdAt: "desc" },
         take: 20,

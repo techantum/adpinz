@@ -1,11 +1,11 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 
 export async function GET() {
   try {
     const user = await requireRole(["advertiser", "agency"]);
-    const campaigns = await prisma.campaign.findMany({
+    const campaigns = await db.campaign.findMany({
       where: { advertiserId: user.id },
       include: { bookings: { include: { listing: true, invoice: true, proofs: true } } },
       orderBy: { createdAt: "desc" },

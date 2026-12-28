@@ -1,5 +1,4 @@
-import { OtpPurpose } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { db, type OtpPurpose } from "@/lib/db";
 import { resendConfigured, sendOtpEmail } from "@/lib/mail";
 import { sendOtpSms } from "@/lib/sms";
 
@@ -13,7 +12,7 @@ export type OtpIssueResult = {
 };
 
 async function settings() {
-  const row = await prisma.platformSetting.findUnique({ where: { id: "default" } });
+  const row = await db.platformSetting.findUnique({ where: { id: "default" } });
   return {
     expiryMinutes: row?.otpExpiryMinutes ?? 10,
     maxAttempts: row?.otpMaxAttempts ?? 5,
@@ -30,7 +29,7 @@ export function generateOtp() {
 export async function issueOtp(destination: string, purpose: OtpPurpose, channel: "email" | "sms") {
   const cfg = await settings();
   const now = new Date();
-  const throttle = await prisma.otpThrottle.findUnique({
+  const throttle = await db.otpThrottle.findUnique({
     where: { destination_purpose: { destination, purpose } },
   });
 
@@ -55,8 +54,8 @@ export async function issueOtp(destination: string, purpose: OtpPurpose, channel
   }
 
   const code = generateOtp();
-  await prisma.otpToken.deleteMany({ where: { destination, purpose, consumedAt: null } });
-  await prisma.otpToken.create({
+  await db.otpToken.deleteMany({ where: { destination, purpose, consumedAt: null } });
+  await db.otpToken.create({
     data: {
       destination,
       purpose,
@@ -66,7 +65,7 @@ export async function issueOtp(destination: string, purpose: OtpPurpose, channel
   });
 
   const windowExpired = !throttle || now.getTime() - throttle.windowStart.getTime() > 60 * 60 * 1000;
-  await prisma.otpThrottle.upsert({
+  await db.otpThrottle.upsert({
     where: { destination_purpose: { destination, purpose } },
     update: {
       sendCount: windowExpired ? 1 : { increment: 1 },
@@ -100,14 +99,14 @@ export async function issueOtp(destination: string, purpose: OtpPurpose, channel
 
 export async function consumeOtp(destination: string, code: string, purpose: OtpPurpose) {
   const cfg = await settings();
-  const throttle = await prisma.otpThrottle.findUnique({
+  const throttle = await db.otpThrottle.findUnique({
     where: { destination_purpose: { destination, purpose } },
   });
   if (throttle?.lockedUntil && throttle.lockedUntil > new Date()) {
     return { ok: false, error: "Too many attempts. Request a new code to continue." };
   }
 
-  const token = await prisma.otpToken.findFirst({
+  const token = await db.otpToken.findFirst({
     where: { destination, purpose, consumedAt: null },
     orderBy: { createdAt: "desc" },
   });
@@ -119,9 +118,9 @@ export async function consumeOtp(destination: string, code: string, purpose: Otp
 
   if (token.code !== code.trim()) {
     const attempts = token.attempts + 1;
-    await prisma.otpToken.update({ where: { id: token.id }, data: { attempts } });
+    await db.otpToken.update({ where: { id: token.id }, data: { attempts } });
     if (attempts >= cfg.maxAttempts) {
-      await prisma.otpThrottle.update({
+      await db.otpThrottle.update({
         where: { destination_purpose: { destination, purpose } },
         data: { lockedUntil: new Date(Date.now() + 15 * 60 * 1000) },
       });
@@ -130,7 +129,7 @@ export async function consumeOtp(destination: string, code: string, purpose: Otp
     return { ok: false, error: "The verification code is incorrect. Please try again." };
   }
 
-  await prisma.otpToken.update({ where: { id: token.id }, data: { consumedAt: new Date() } });
-  await prisma.otpToken.deleteMany({ where: { destination, purpose, id: { not: token.id } } });
+  await db.otpToken.update({ where: { id: token.id }, data: { consumedAt: new Date() } });
+  await db.otpToken.deleteMany({ where: { destination, purpose, id: { not: token.id } } });
   return { ok: true };
 }

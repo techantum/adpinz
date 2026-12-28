@@ -1,10 +1,8 @@
-import { PaymentMethod } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { db, type PaymentMethod, type BookingChannel, type BookingSource } from "@/lib/db";
 import { decimal } from "@/lib/format";
 import { sendNoticeEmail } from "@/lib/mail";
 import { assertListingAvailable } from "@/lib/availability";
 import { logAudit, notifyUser } from "@/lib/audit";
-import type { BookingChannel, BookingSource } from "@prisma/client";
 import { detectPortal, partnerSlugFromHost } from "@/lib/portal";
 import { findProviderBySlug } from "@/lib/provider-slug";
 import { resolvePartnerAccess } from "@/lib/partner-access";
@@ -43,11 +41,11 @@ export type CheckoutResult = {
 };
 
 export async function cartTotals(userId: string) {
-  const items = await prisma.cartItem.findMany({
+  const items = await db.cartItem.findMany({
     where: { userId },
     include: { listing: true },
   });
-  const settings = await prisma.platformSetting.findUnique({ where: { id: "default" } });
+  const settings = await db.platformSetting.findUnique({ where: { id: "default" } });
   const gstRate = decimal(settings?.gstRate || 18) / 100;
   let grandTotal = 0;
   let gstTotal = 0;
@@ -77,7 +75,7 @@ export async function fulfillCheckout(input: {
     throw Object.assign(new Error("Your campaign bag is empty."), { status: 400 });
   }
 
-  const campaign = await prisma.campaign.create({
+  const campaign = await db.campaign.create({
     data: {
       name: input.campaignName,
       brandName: input.brandName,
@@ -102,7 +100,7 @@ export async function fulfillCheckout(input: {
     endDate.setMonth(endDate.getMonth() + item.durationMonths);
     await assertListingAvailable(item.listingId, startDate, endDate);
 
-    const booking = await prisma.booking.create({
+    const booking = await db.booking.create({
       data: {
         campaignId: campaign.id,
         campaignName: campaign.name,
@@ -129,7 +127,7 @@ export async function fulfillCheckout(input: {
         entityId: booking.id,
         detail: item.listing.title,
       });
-      const partner = await prisma.serviceProvider.findUnique({ where: { id: item.listing.providerId } });
+      const partner = await db.serviceProvider.findUnique({ where: { id: item.listing.providerId } });
       if (partner) {
         await notifyUser({
           userId: partner.userId,
@@ -145,7 +143,7 @@ export async function fulfillCheckout(input: {
     const invoiceNumber = `INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}-${bookings.length}`;
     invoiceNumbers.push(invoiceNumber);
 
-    await prisma.payment.create({
+    await db.payment.create({
       data: {
         bookingId: booking.id,
         providerId: item.listing.providerId,
@@ -158,7 +156,7 @@ export async function fulfillCheckout(input: {
       },
     });
 
-    await prisma.invoice.create({
+    await db.invoice.create({
       data: {
         bookingId: booking.id,
         invoiceNumber,
@@ -167,7 +165,7 @@ export async function fulfillCheckout(input: {
       },
     });
 
-    await prisma.listingAvailability.create({
+    await db.listingAvailability.create({
       data: {
         listingId: item.listingId,
         startDate,
@@ -177,7 +175,7 @@ export async function fulfillCheckout(input: {
     });
   }
 
-  await prisma.cartItem.deleteMany({ where: { userId: input.userId } });
+  await db.cartItem.deleteMany({ where: { userId: input.userId } });
 
   const result: CheckoutResult = {
     transactionId: input.transactionPrefix || `TXN-ADP-${campaign.id.slice(-6).toUpperCase()}`,

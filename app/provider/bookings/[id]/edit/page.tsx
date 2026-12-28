@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { requireWorkspaceProviderId } from "@/lib/workspace";
 import { ScreenPage } from "@/components/stitch/ScreenPage";
 import { BookingEditScreen } from "@/components/screens/booking-edit";
@@ -12,7 +12,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const providerId = session?.user?.id
     ? await requireWorkspaceProviderId(session.user.id, session.user.providerId)
     : null;
-  const record = await prisma.booking.findFirst({
+  const record = await db.booking.findFirst({
     where: { id, providerId: providerId || "" },
   });
   if (!record) notFound();

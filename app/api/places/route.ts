@@ -1,10 +1,10 @@
 import { autocompletePlaces, placeDetails, placesConfigured } from "@/lib/places";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 
 async function listingSuggestions(query: string) {
   const q = query.trim().toLowerCase();
   if (q.length < 2) return [];
-  const listings = await prisma.mediaListing.findMany({
+  const listings = await db.mediaListing.findMany({
     where: { approvalStatus: "APPROVED", status: "ACTIVE" },
     orderBy: { createdAt: "desc" },
     take: 40,
@@ -27,7 +27,7 @@ async function listingSuggestions(query: string) {
 }
 
 async function listingDetails(placeId: string) {
-  const listing = await prisma.mediaListing.findUnique({ where: { id: placeId.slice("listing:".length) } });
+  const listing = await db.mediaListing.findUnique({ where: { id: placeId.slice("listing:".length) } });
   if (!listing) return null;
   return {
     placeId,

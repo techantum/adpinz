@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { decimal, inr } from "@/lib/format";
 import { resolvePublicPartner } from "@/lib/partner-context";
 import { PartnerSiteShell, PartnerUnavailable } from "@/components/partner/PartnerSiteShell";
@@ -14,7 +14,7 @@ export default async function PartnerLandingPage() {
   }
 
   const partner = scoped.partner;
-  const listings = await prisma.mediaListing.findMany({
+  const listings = await db.mediaListing.findMany({
     where: { providerId: partner.id, status: "ACTIVE", approvalStatus: "APPROVED" },
     include: { category: true, genre: true, availability: true },
     orderBy: { createdAt: "desc" },

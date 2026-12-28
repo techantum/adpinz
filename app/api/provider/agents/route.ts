@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireProvider } from "@/lib/guards";
 import { findAgentByContact, findAgentByEmail, inviteAgentToPartner, setAgentRelationshipStatus } from "@/lib/agents";
 
@@ -44,7 +44,7 @@ export async function GET(request: Request) {
       });
     }
 
-    const relationships = await prisma.partnerAgentRelationship.findMany({
+    const relationships = await db.partnerAgentRelationship.findMany({
       where: { partnerId: providerId, status: { not: "REMOVED" } },
       include: {
         agent: {

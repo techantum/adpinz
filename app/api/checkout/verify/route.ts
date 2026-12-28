@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireUser } from "@/lib/guards";
 import { cartTotals, fulfillCheckout, resolveCheckoutContext } from "@/lib/checkout";
 import { fetchRazorpayPayment, verifyRazorpaySignature } from "@/lib/razorpay";
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const parsed = schema.safeParse(await request.json());
     if (!parsed.success) return Response.json({ error: "Payment confirmation is incomplete." }, { status: 400 });
 
-    const intent = await prisma.checkoutIntent.findUnique({ where: { razorpayOrderId: parsed.data.razorpay_order_id } });
+    const intent = await db.checkoutIntent.findUnique({ where: { razorpayOrderId: parsed.data.razorpay_order_id } });
     if (!intent || intent.userId !== sessionUser.id) {
       return Response.json({ error: "Checkout session not found." }, { status: 404 });
     }
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "Paid amount does not match the campaign total." }, { status: 400 });
     }
 
-    const user = await prisma.user.findUnique({ where: { id: sessionUser.id } });
+    const user = await db.user.findUnique({ where: { id: sessionUser.id } });
     if (!user) return Response.json({ error: "User not found" }, { status: 404 });
 
     const { items } = await cartTotals(user.id);
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       ...bookingContext,
     });
 
-    await prisma.checkoutIntent.update({
+    await db.checkoutIntent.update({
       where: { id: intent.id },
       data: { status: "PAID", resultJson: result },
     });

@@ -1,5 +1,5 @@
 import { cookies, headers } from "next/headers";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { detectPortal, partnerSlugFromHost } from "@/lib/portal";
 import { findProviderBySlug } from "@/lib/provider-slug";
 import { resolvePartnerAccess, userIsPartnerStaff } from "@/lib/partner-access";
@@ -56,7 +56,7 @@ export async function resolveWorkspaceAccess(userId: string, fallbackProviderId?
   if (!providerId) return null;
   const access = await resolvePartnerAccess(userId, providerId);
   if (!access) return null;
-  const partner = await prisma.serviceProvider.findUnique({ where: { id: providerId } });
+  const partner = await db.serviceProvider.findUnique({ where: { id: providerId } });
   if (!partner) return null;
   return { ...access, partner };
 }

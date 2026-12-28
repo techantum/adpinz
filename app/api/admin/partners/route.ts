@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { nextPartnerCode } from "@/lib/codes";
 import { INDIAN_STATES, PARTNER_SERVICES, STATE_CITIES, partnerEnabled, servicesFromValue } from "@/lib/partner-catalog";
@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const page = Math.max(1, Number(url.searchParams.get("page") || 1));
     const pageSize = Math.min(50, Math.max(1, Number(url.searchParams.get("pageSize") || 10)));
 
-    const providers = await prisma.serviceProvider.findMany({
+    const providers = await db.serviceProvider.findMany({
       include: { user: true },
       orderBy: { partnerCode: "asc" },
     });

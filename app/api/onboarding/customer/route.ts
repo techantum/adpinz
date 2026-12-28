@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { auth } from "@/auth";
 import { hasAssignedRole } from "@/lib/guards";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { logAuthActivity } from "@/lib/activity";
 import { portalBase } from "@/lib/portal";
 
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Enter your name, city, and accept the terms to continue." }, { status: 400 });
   }
 
-  const user = await prisma.user.update({
+  const user = await db.user.update({
     where: { id: session.user.id },
     data: {
       name: parsed.data.name,
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     },
   });
 
-  await prisma.customer.upsert({
+  await db.customer.upsert({
     where: { userId: user.id },
     update: {
       name: parsed.data.name,

@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireProvider } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 
@@ -6,7 +6,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   try {
     const { providerId } = await requireProvider();
     const { id } = await context.params;
-    const relationship = await prisma.partnerAgentRelationship.findFirst({
+    const relationship = await db.partnerAgentRelationship.findFirst({
       where: {
         partnerId: providerId,
         OR: [{ id }, { agentId: id }],
@@ -25,7 +25,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       },
     });
     if (!relationship) return Response.json({ error: "Agent relationship not found." }, { status: 404 });
-    const activity = await prisma.auditEvent.findMany({
+    const activity = await db.auditEvent.findMany({
       where: {
         partnerId: providerId,
         OR: [{ entityId: relationship.id }, { detail: { contains: relationship.agent.email } }],

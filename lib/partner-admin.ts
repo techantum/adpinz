@@ -1,5 +1,4 @@
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { db, Decimal } from "@/lib/db";
 import { decimal } from "@/lib/format";
 import { nextPartnerCode } from "@/lib/codes";
 import { isReservedPartnerSlug, uniqueProviderSlug } from "@/lib/provider-slug";
@@ -105,12 +104,12 @@ export async function createManagedPartner(adminId: string, input: PartnerWriteI
 
   const requestedCode = input.partnerCode?.trim().toUpperCase();
   if (requestedCode) {
-    const taken = await prisma.serviceProvider.findUnique({ where: { partnerCode: requestedCode } });
+    const taken = await db.serviceProvider.findUnique({ where: { partnerCode: requestedCode } });
     if (taken) throw Object.assign(new Error("That Partner code is already in use."), { status: 409 });
   }
 
-  const providerRole = await prisma.role.findUnique({ where: { slug: "provider" } });
-  const user = await prisma.user.upsert({
+  const providerRole = await db.role.findUnique({ where: { slug: "provider" } });
+  const user = await db.user.upsert({
     where: { email },
     update: {
       name: contactName,
@@ -132,19 +131,19 @@ export async function createManagedPartner(adminId: string, input: PartnerWriteI
     },
   });
   if (providerRole) {
-    await prisma.userRole.upsert({
+    await db.userRole.upsert({
       where: { userId_roleId: { userId: user.id, roleId: providerRole.id } },
       update: {},
       create: { userId: user.id, roleId: providerRole.id },
     });
   }
-  const existing = await prisma.serviceProvider.findUnique({ where: { userId: user.id } });
+  const existing = await db.serviceProvider.findUnique({ where: { userId: user.id } });
   if (existing) throw Object.assign(new Error("This email already owns a Partner account."), { status: 409 });
 
-  const settings = await prisma.platformSetting.findUnique({ where: { id: "default" } });
+  const settings = await db.platformSetting.findUnique({ where: { id: "default" } });
   const services = asServices(input.services);
   const draft = Boolean(input.draft);
-  const provider = await prisma.serviceProvider.create({
+  const provider = await db.serviceProvider.create({
     data: {
       userId: user.id,
       companyName,
@@ -160,7 +159,7 @@ export async function createManagedPartner(adminId: string, input: PartnerWriteI
       state: input.state || "",
       city: input.city || "",
       pinCode: input.pinCode || "",
-      commissionRate: new Prisma.Decimal(input.commissionRate ?? Number(settings?.defaultCommission || 12)),
+      commissionRate: new Decimal(input.commissionRate ?? Number(settings?.defaultCommission || 12)),
       loginEnabled: input.loginEnabled !== false,
       manageOrdersViewOnly: Boolean(input.manageOrdersViewOnly),
       isDraft: draft,
@@ -170,7 +169,7 @@ export async function createManagedPartner(adminId: string, input: PartnerWriteI
     },
     include: { user: true },
   });
-  await prisma.providerMembership.create({
+  await db.providerMembership.create({
     data: { providerId: provider.id, userId: user.id, roleTitle: "Owner / Admin" },
   });
   await logAudit({
@@ -197,11 +196,11 @@ export async function createManagedPartner(adminId: string, input: PartnerWriteI
 }
 
 export async function updateManagedPartner(adminId: string, id: string, input: PartnerWriteInput & { enabled?: boolean }) {
-  const provider = await prisma.serviceProvider.findUnique({ where: { id }, include: { user: true } });
+  const provider = await db.serviceProvider.findUnique({ where: { id }, include: { user: true } });
   if (!provider) throw Object.assign(new Error("Partner not found."), { status: 404 });
 
   if (typeof input.enabled === "boolean") {
-    const updated = await prisma.serviceProvider.update({
+    const updated = await db.serviceProvider.update({
       where: { id },
       data: {
         loginEnabled: input.enabled,
@@ -225,20 +224,20 @@ export async function updateManagedPartner(adminId: string, id: string, input: P
   const services = input.services ? asServices(input.services) : undefined;
   const requestedCode = input.partnerCode?.trim().toUpperCase();
   if (requestedCode && requestedCode !== provider.partnerCode) {
-    const taken = await prisma.serviceProvider.findUnique({ where: { partnerCode: requestedCode } });
+    const taken = await db.serviceProvider.findUnique({ where: { partnerCode: requestedCode } });
     if (taken) throw Object.assign(new Error("That Partner code is already in use."), { status: 409 });
   }
 
   if (input.email && input.email.trim().toLowerCase() !== provider.user.email) {
     const email = input.email.trim().toLowerCase();
-    const taken = await prisma.user.findUnique({ where: { email } });
+    const taken = await db.user.findUnique({ where: { email } });
     if (taken && taken.id !== provider.userId) {
       throw Object.assign(new Error("That email is already used by another account."), { status: 409 });
     }
-    await prisma.user.update({ where: { id: provider.userId }, data: { email } });
+    await db.user.update({ where: { id: provider.userId }, data: { email } });
   }
 
-  await prisma.user.update({
+  await db.user.update({
     where: { id: provider.userId },
     data: {
       name: input.contactName || provider.contactName,
@@ -249,7 +248,7 @@ export async function updateManagedPartner(adminId: string, id: string, input: P
   });
 
   const draft = input.draft ?? provider.isDraft;
-  const updated = await prisma.serviceProvider.update({
+  const updated = await db.serviceProvider.update({
     where: { id },
     data: {
       partnerCode: requestedCode || provider.partnerCode,
@@ -271,7 +270,7 @@ export async function updateManagedPartner(adminId: string, id: string, input: P
       onboardingStatus: draft ? provider.onboardingStatus : input.draft === false ? "APPROVED" : provider.onboardingStatus,
       isVerified: draft ? provider.isVerified : input.draft === false ? true : provider.isVerified,
       commissionRate:
-        typeof input.commissionRate === "number" ? new Prisma.Decimal(input.commissionRate) : provider.commissionRate,
+        typeof input.commissionRate === "number" ? new Decimal(input.commissionRate) : provider.commissionRate,
     },
     include: { user: true },
   });
@@ -286,14 +285,14 @@ export async function updateManagedPartner(adminId: string, id: string, input: P
 }
 
 export async function archiveOrDeletePartner(adminId: string, id: string) {
-  const provider = await prisma.serviceProvider.findUnique({
+  const provider = await db.serviceProvider.findUnique({
     where: { id },
     include: { listings: { select: { id: true } }, bookings: { select: { id: true } }, agentLinks: { select: { id: true } } },
   });
   if (!provider) throw Object.assign(new Error("Partner not found."), { status: 404 });
   const hasHistory = provider.listings.length + provider.bookings.length + provider.agentLinks.length > 0;
   if (hasHistory) {
-    await prisma.serviceProvider.update({
+    await db.serviceProvider.update({
       where: { id },
       data: { loginEnabled: false, kycStatus: "SUSPENDED", onboardingStatus: "SUSPENDED", isVerified: false },
     });
@@ -307,8 +306,8 @@ export async function archiveOrDeletePartner(adminId: string, id: string) {
     });
     return { archived: true };
   }
-  await prisma.providerMembership.deleteMany({ where: { providerId: id } });
-  await prisma.serviceProvider.delete({ where: { id } });
+  await db.providerMembership.deleteMany({ where: { providerId: id } });
+  await db.serviceProvider.delete({ where: { id } });
   await logAudit({
     actorId: adminId,
     action: "PARTNER_DELETED",

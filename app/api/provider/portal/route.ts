@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireProvider } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 import { getProviderChecklist } from "@/lib/provider-onboarding";
@@ -10,42 +10,42 @@ export async function GET() {
 
     const [provider, listings, bookings, customers, partners, enquiries, quotations, payments, masters, genres, slots, proofs, checklist] =
       await Promise.all([
-        prisma.serviceProvider.findUnique({ where: { id: providerId } }),
-        prisma.mediaListing.findMany({
+        db.serviceProvider.findUnique({ where: { id: providerId } }),
+        db.mediaListing.findMany({
           where: { providerId },
           include: { genre: true, category: true, subcategory: true },
           orderBy: { createdAt: "desc" },
         }),
-        prisma.booking.findMany({
+        db.booking.findMany({
           where: { providerId },
           include: { listing: true, customer: true, payments: true, invoice: true, proofs: true, agent: true },
           orderBy: { createdAt: "desc" },
         }),
-        prisma.customer.findMany({ where: { providerId }, orderBy: { name: "asc" } }),
-        prisma.partner.findMany({ where: { providerId }, orderBy: { name: "asc" } }),
-        prisma.enquiry.findMany({
+        db.customer.findMany({ where: { providerId }, orderBy: { name: "asc" } }),
+        db.partner.findMany({ where: { providerId }, orderBy: { name: "asc" } }),
+        db.enquiry.findMany({
           where: { providerId },
           include: { customer: true },
           orderBy: { createdAt: "desc" },
         }),
-        prisma.quotation.findMany({ where: { providerId }, orderBy: { createdAt: "desc" } }),
-        prisma.payment.findMany({
+        db.quotation.findMany({ where: { providerId }, orderBy: { createdAt: "desc" } }),
+        db.payment.findMany({
           where: { providerId },
           include: { booking: true },
           orderBy: { paidAt: "desc" },
         }),
-        prisma.masterDropdown.findMany({ orderBy: [{ groupKey: "asc" }, { label: "asc" }] }),
-        prisma.genre.findMany({
+        db.masterDropdown.findMany({ orderBy: [{ groupKey: "asc" }, { label: "asc" }] }),
+        db.genre.findMany({
           where: { providerEnabled: true },
           include: { category: true },
           orderBy: { name: "asc" },
         }),
-        prisma.listingAvailability.findMany({
+        db.listingAvailability.findMany({
           where: { listing: { providerId } },
           include: { listing: true },
           orderBy: { startDate: "asc" },
         }),
-        prisma.siteProof.findMany({
+        db.siteProof.findMany({
           where: { booking: { providerId } },
           include: { booking: { include: { listing: true } } },
           orderBy: { uploadedAt: "desc" },
@@ -92,8 +92,8 @@ export async function GET() {
         revenue,
         customers: customers.length,
         partners: partners.length,
-        agents: await prisma.partnerAgentRelationship.count({ where: { partnerId: providerId, status: { not: "REMOVED" } } }),
-        activeAgents: await prisma.partnerAgentRelationship.count({ where: { partnerId: providerId, status: "ACTIVE" } }),
+        agents: await db.partnerAgentRelationship.count({ where: { partnerId: providerId, status: { not: "REMOVED" } } }),
+        activeAgents: await db.partnerAgentRelationship.count({ where: { partnerId: providerId, status: "ACTIVE" } }),
         agentBookings: bookings.filter((booking) => booking.source === "AGENT").length,
         agentBookingValue: bookings
           .filter((booking) => booking.source === "AGENT" && booking.status !== "CANCELLED")

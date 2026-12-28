@@ -1,5 +1,4 @@
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { db, type InputJsonValue } from "@/lib/db";
 import { inferListingService } from "@/lib/service-catalog";
 import { emptyConfig, parseConfig, type SpecField, type SubcategoryConfig } from "@/lib/catalog-config";
 import {
@@ -17,12 +16,12 @@ const CATEGORY_META: Record<string, { code: string; description: string; order: 
 };
 
 export async function ensureCatalogMasters() {
-  const categories = await prisma.serviceCategory.findMany();
+  const categories = await db.serviceCategory.findMany();
   for (const category of categories) {
     const meta = CATEGORY_META[category.slug];
     const code = category.code || meta?.code || category.slug.slice(0, 3).toUpperCase();
     if (category.code !== code || (!category.description && meta?.description)) {
-      await prisma.serviceCategory.update({
+      await db.serviceCategory.update({
         where: { id: category.id },
         data: {
           code,
@@ -35,29 +34,29 @@ export async function ensureCatalogMasters() {
   }
 
   for (const material of DEFAULT_MATERIALS) {
-    await prisma.catalogMaterial.upsert({
+    await db.catalogMaterial.upsert({
       where: { code: material.code },
       update: {},
       create: material,
     });
   }
   for (const inclusion of DEFAULT_INCLUSIONS) {
-    await prisma.catalogInclusion.upsert({
+    await db.catalogInclusion.upsert({
       where: { code: inclusion.code },
       update: {},
       create: inclusion,
     });
   }
 
-  const categoryBySlug = Object.fromEntries((await prisma.serviceCategory.findMany()).map((item) => [item.slug, item]));
+  const categoryBySlug = Object.fromEntries((await db.serviceCategory.findMany()).map((item) => [item.slug, item]));
   for (const item of EXISTING_SUBCATEGORIES) {
     const category = categoryBySlug[item.category];
     if (!category) continue;
-    const existing = await prisma.subcategory.findFirst({
+    const existing = await db.subcategory.findFirst({
       where: { OR: [{ slug: item.slug }, { code: item.code }, { name: item.name, categoryId: category.id }] },
     });
     if (existing) continue;
-    await prisma.subcategory.create({
+    await db.subcategory.create({
       data: {
         categoryId: category.id,
         name: item.name,
@@ -71,8 +70,8 @@ export async function ensureCatalogMasters() {
     });
   }
 
-  const materials = Object.fromEntries((await prisma.catalogMaterial.findMany()).map((item) => [item.code, item.id]));
-  const inclusions = Object.fromEntries((await prisma.catalogInclusion.findMany()).map((item) => [item.code, item.id]));
+  const materials = Object.fromEntries((await db.catalogMaterial.findMany()).map((item) => [item.code, item.id]));
+  const inclusions = Object.fromEntries((await db.catalogInclusion.findMany()).map((item) => [item.code, item.id]));
   const outdoor = categoryBySlug.outdoor;
   if (outdoor) {
     await upsertConfiguredSubcategory({
@@ -107,7 +106,7 @@ async function upsertConfiguredSubcategory(input: {
   displayOrder: number;
   config: ReturnType<typeof busBrandingConfig>;
 }) {
-  const existing = await prisma.subcategory.findFirst({
+  const existing = await db.subcategory.findFirst({
     where: { OR: [{ slug: input.slug }, { code: input.code }, { name: input.name, categoryId: input.categoryId }] },
   });
   if (existing) {
@@ -116,18 +115,18 @@ async function upsertConfiguredSubcategory(input: {
     const needsFilterUpgrade = rawSpecs.some((spec) => spec && typeof spec === "object" && !("filterExpanded" in spec));
     const nextConfig = needsFilterUpgrade ? mergePublicFilterDefaults(parseConfig(existing.configJson), parseConfig(input.config)) : null;
     if (!existing.usesDynamicListingForm || nextConfig) {
-      await prisma.subcategory.update({
+      await db.subcategory.update({
         where: { id: existing.id },
         data: {
           usesDynamicListingForm: true,
           description: existing.description || input.description,
-          configJson: (nextConfig || (Object.keys((existing.configJson as object) || {}).length ? parseConfig(existing.configJson) : input.config)) as Prisma.InputJsonValue,
+          configJson: (nextConfig || (Object.keys((existing.configJson as object) || {}).length ? parseConfig(existing.configJson) : input.config)) as InputJsonValue,
         },
       });
     }
     return existing;
   }
-  return prisma.subcategory.create({
+  return db.subcategory.create({
     data: {
       categoryId: input.categoryId,
       name: input.name,
@@ -137,7 +136,7 @@ async function upsertConfiguredSubcategory(input: {
       displayOrder: input.displayOrder,
       status: "ACTIVE",
       usesDynamicListingForm: true,
-      configJson: input.config as Prisma.InputJsonValue,
+      configJson: input.config as InputJsonValue,
     },
   });
 }
@@ -170,11 +169,11 @@ function mergePublicFilterDefaults(current: SubcategoryConfig, fallback: Subcate
 
 export async function backfillListingSubcategories() {
   const [listings, subcategories] = await Promise.all([
-    prisma.mediaListing.findMany({
+    db.mediaListing.findMany({
       where: { subcategoryId: null },
       include: { genre: true, category: true },
     }),
-    prisma.subcategory.findMany(),
+    db.subcategory.findMany(),
   ]);
   const byName = new Map(subcategories.map((item) => [item.name.toLowerCase(), item]));
   for (const listing of listings) {
@@ -193,7 +192,7 @@ export async function backfillListingSubcategories() {
       });
     const match = byName.get(String(inferred || "").toLowerCase());
     if (!match) continue;
-    await prisma.mediaListing.update({
+    await db.mediaListing.update({
       where: { id: listing.id },
       data: { subcategoryId: match.id },
     });

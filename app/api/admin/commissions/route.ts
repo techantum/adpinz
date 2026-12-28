@@ -1,5 +1,4 @@
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { db, Decimal } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { serializeCommission } from "@/lib/partner-admin";
 import { logAudit } from "@/lib/audit";
@@ -17,8 +16,8 @@ export async function GET(request: Request) {
     const pageSize = Math.min(50, Math.max(1, Number(url.searchParams.get("pageSize") || 10)));
 
     const [rules, partners] = await Promise.all([
-      prisma.partnerCommissionRule.findMany({ orderBy: { createdAt: "desc" } }),
-      prisma.serviceProvider.findMany({ select: { id: true, companyName: true, partnerCode: true }, orderBy: { companyName: "asc" } }),
+      db.partnerCommissionRule.findMany({ orderBy: { createdAt: "desc" } }),
+      db.serviceProvider.findMany({ select: { id: true, companyName: true, partnerCode: true }, orderBy: { companyName: "asc" } }),
     ]);
 
     const filtered = rules.filter((rule) => {
@@ -73,7 +72,7 @@ export async function POST(request: Request) {
     if (partnerScope === "SELECTED" && !partnerIds.length) {
       return Response.json({ error: "Select at least one Partner." }, { status: 400 });
     }
-    const rule = await prisma.partnerCommissionRule.create({
+    const rule = await db.partnerCommissionRule.create({
       data: {
         locationScope,
         state: body.state || "",
@@ -83,7 +82,7 @@ export async function POST(request: Request) {
         partnerScope,
         partnerIdsJson: partnerIds,
         commissionType: body.commissionType || "PERCENTAGE",
-        commissionRate: new Prisma.Decimal(rate),
+        commissionRate: new Decimal(rate),
         validFrom: body.validFrom ? new Date(body.validFrom) : null,
         validTo: body.validTo ? new Date(body.validTo) : null,
         isActive: body.isActive !== false,

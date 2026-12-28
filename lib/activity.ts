@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 
 export async function logAuthActivity(input: {
   userId?: string | null;
@@ -6,7 +6,7 @@ export async function logAuthActivity(input: {
   action: string;
   detail?: string | null;
 }) {
-  await prisma.authActivity.create({
+  await db.authActivity.create({
     data: {
       userId: input.userId || undefined,
       email: input.email || undefined,

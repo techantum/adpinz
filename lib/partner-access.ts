@@ -1,11 +1,11 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 
 export type PartnerAccessKind = "staff" | "agent";
 
 export async function userIsPartnerStaff(userId: string, partnerId: string) {
   const [owned, membership] = await Promise.all([
-    prisma.serviceProvider.findFirst({ where: { id: partnerId, userId }, select: { id: true } }),
-    prisma.providerMembership.findFirst({
+    db.serviceProvider.findFirst({ where: { id: partnerId, userId }, select: { id: true } }),
+    db.providerMembership.findFirst({
       where: { providerId: partnerId, userId, status: "ACTIVE" },
       select: { id: true },
     }),
@@ -14,7 +14,7 @@ export async function userIsPartnerStaff(userId: string, partnerId: string) {
 }
 
 export async function userIsActiveAgent(userId: string, partnerId: string) {
-  const agent = await prisma.agent.findUnique({
+  const agent = await db.agent.findUnique({
     where: { userId },
     include: {
       relationships: {
@@ -31,7 +31,7 @@ export async function resolvePartnerAccess(userId: string, partnerId: string) {
   if (await userIsPartnerStaff(userId, partnerId)) {
     return { kind: "staff" as const, partnerId };
   }
-  const agent = await prisma.agent.findUnique({
+  const agent = await db.agent.findUnique({
     where: { userId },
     include: {
       relationships: { where: { partnerId }, take: 1 },
@@ -50,7 +50,7 @@ export async function resolvePartnerAccess(userId: string, partnerId: string) {
 }
 
 export async function listActiveAgentPartners(userId: string) {
-  const agent = await prisma.agent.findUnique({
+  const agent = await db.agent.findUnique({
     where: { userId },
     include: {
       relationships: {

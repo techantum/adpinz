@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { requireWorkspaceProviderId } from "@/lib/workspace";
 import { ScreenPage } from "@/components/stitch/ScreenPage";
 import { HoardingEditScreen } from "@/components/screens/hoarding-edit";
@@ -12,7 +12,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const providerId = session?.user?.id
     ? await requireWorkspaceProviderId(session.user.id, session.user.providerId)
     : null;
-  const record = await prisma.mediaListing.findFirst({
+  const record = await db.mediaListing.findFirst({
     where: { id, providerId: providerId || "" },
   });
   if (!record) notFound();

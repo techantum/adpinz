@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { ensureCatalogMasters } from "@/lib/catalog-bootstrap";
 import { CATALOG_STATUSES, slugify } from "@/lib/catalog-config";
@@ -28,7 +28,7 @@ export async function GET(request: Request) {
     const page = Math.max(1, Number(url.searchParams.get("page") || 1));
     const pageSize = Math.min(50, Math.max(1, Number(url.searchParams.get("pageSize") || 10)));
 
-    const categories = await prisma.serviceCategory.findMany({
+    const categories = await db.serviceCategory.findMany({
       include: {
         listings: { select: { id: true } },
         subcategories: {
@@ -103,12 +103,12 @@ export async function POST(request: Request) {
     const name = parsed.data.name.trim();
     const code = parsed.data.code.trim().toUpperCase();
     const slug = await uniqueCategorySlug(slugify(parsed.data.slug || name));
-    const duplicate = await prisma.serviceCategory.findFirst({
+    const duplicate = await db.serviceCategory.findFirst({
       where: { OR: [{ code }, { slug }, { name: { equals: name, mode: "insensitive" } }] },
     });
     if (duplicate) return Response.json({ error: "A category with this name, code, or slug already exists." }, { status: 409 });
     const status = parsed.data.status || "ACTIVE";
-    const category = await prisma.serviceCategory.create({
+    const category = await db.serviceCategory.create({
       data: {
         name,
         code,

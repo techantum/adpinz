@@ -1,0 +1,1759 @@
+{
+  "User": {
+    "columns": [
+      "id",
+      "email",
+      "name",
+      "phone",
+      "phoneCountryCode",
+      "phoneVerifiedAt",
+      "avatarUrl",
+      "googleId",
+      "emailVerified",
+      "activeRoleId",
+      "status",
+      "onboardingStatus",
+      "city",
+      "companyName",
+      "termsAcceptedAt",
+      "pendingEmail",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "phoneVerifiedAt",
+      "emailVerified",
+      "termsAcceptedAt",
+      "createdAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "activeRole": {
+        "target": "Role",
+        "local": "activeRoleId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "roles": {
+        "target": "UserRole",
+        "local": "id",
+        "foreign": "userId",
+        "list": true,
+        "owner": false
+      },
+      "provider": {
+        "target": "ServiceProvider",
+        "local": "id",
+        "foreign": "userId",
+        "list": false,
+        "owner": false
+      },
+      "memberships": {
+        "target": "ProviderMembership",
+        "local": "id",
+        "foreign": "userId",
+        "list": true,
+        "owner": false
+      },
+      "customer": {
+        "target": "Customer",
+        "local": "id",
+        "foreign": "userId",
+        "list": false,
+        "owner": false
+      },
+      "partner": {
+        "target": "Partner",
+        "local": "id",
+        "foreign": "userId",
+        "list": false,
+        "owner": false
+      },
+      "agent": {
+        "target": "Agent",
+        "local": "id",
+        "foreign": "userId",
+        "list": false,
+        "owner": false
+      },
+      "cartItems": {
+        "target": "CartItem",
+        "local": "id",
+        "foreign": "userId",
+        "list": true,
+        "owner": false
+      },
+      "campaigns": {
+        "target": "Campaign",
+        "local": "id",
+        "foreign": "advertiserId",
+        "list": true,
+        "owner": false
+      },
+      "bookings": {
+        "target": "Booking",
+        "local": "id",
+        "foreign": "advertiserId",
+        "list": true,
+        "owner": false
+      },
+      "activities": {
+        "target": "AuthActivity",
+        "local": "id",
+        "foreign": "userId",
+        "list": true,
+        "owner": false
+      },
+      "invitations": {
+        "target": "Invitation",
+        "local": "id",
+        "foreign": "invitedById",
+        "list": true,
+        "owner": false
+      },
+      "createdAgentLinks": {
+        "target": "PartnerAgentRelationship",
+        "local": "id",
+        "foreign": "createdById",
+        "list": true,
+        "owner": false
+      },
+      "notifications": {
+        "target": "Notification",
+        "local": "id",
+        "foreign": "userId",
+        "list": true,
+        "owner": false
+      },
+      "auditEvents": {
+        "target": "AuditEvent",
+        "local": "id",
+        "foreign": "actorId",
+        "list": true,
+        "owner": false
+      },
+      "stepUpGrants": {
+        "target": "StepUpGrant",
+        "local": "id",
+        "foreign": "userId",
+        "list": true,
+        "owner": false
+      },
+      "checkoutIntents": {
+        "target": "CheckoutIntent",
+        "local": "id",
+        "foreign": "userId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "UserRole": {
+    "columns": [
+      "userId",
+      "roleId"
+    ],
+    "id": [
+      "userId",
+      "roleId"
+    ],
+    "uniques": [
+      [
+        "userId",
+        "roleId"
+      ]
+    ],
+    "relations": {
+      "user": {
+        "target": "User",
+        "local": "userId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "role": {
+        "target": "Role",
+        "local": "roleId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "OtpToken": {
+    "columns": [
+      "id",
+      "destination",
+      "purpose",
+      "code",
+      "expiresAt",
+      "attempts",
+      "consumedAt",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "expiresAt",
+      "consumedAt",
+      "createdAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {}
+  },
+  "OtpThrottle": {
+    "columns": [
+      "id",
+      "destination",
+      "purpose",
+      "sendCount",
+      "windowStart",
+      "lastSentAt",
+      "lockedUntil"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "windowStart",
+      "lastSentAt",
+      "lockedUntil"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "uniques": [
+      [
+        "destination",
+        "purpose"
+      ]
+    ],
+    "relations": {}
+  },
+  "AuthActivity": {
+    "columns": [
+      "id",
+      "userId",
+      "email",
+      "action",
+      "detail",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "user": {
+        "target": "User",
+        "local": "userId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "StepUpGrant": {
+    "columns": [
+      "id",
+      "userId",
+      "expiresAt",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "expiresAt",
+      "createdAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "user": {
+        "target": "User",
+        "local": "userId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "ProviderMembership": {
+    "columns": [
+      "id",
+      "providerId",
+      "userId",
+      "roleTitle",
+      "status",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "uniques": [
+      [
+        "providerId",
+        "userId"
+      ]
+    ],
+    "relations": {
+      "provider": {
+        "target": "ServiceProvider",
+        "local": "providerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "user": {
+        "target": "User",
+        "local": "userId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "Invitation": {
+    "columns": [
+      "id",
+      "email",
+      "providerId",
+      "roleTitle",
+      "invitedById",
+      "status",
+      "expiresAt",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "expiresAt",
+      "createdAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "provider": {
+        "target": "ServiceProvider",
+        "local": "providerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "invitedBy": {
+        "target": "User",
+        "local": "invitedById",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "Role": {
+    "columns": [
+      "id",
+      "name",
+      "slug",
+      "description",
+      "isSystem"
+    ],
+    "id": [
+      "id"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "permissions": {
+        "target": "FeaturePermission",
+        "local": "id",
+        "foreign": "roleId",
+        "list": true,
+        "owner": false
+      },
+      "users": {
+        "target": "UserRole",
+        "local": "id",
+        "foreign": "roleId",
+        "list": true,
+        "owner": false
+      },
+      "activeUsers": {
+        "target": "User",
+        "local": "id",
+        "foreign": "activeRoleId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "FeaturePermission": {
+    "columns": [
+      "id",
+      "roleId",
+      "moduleKey",
+      "canView",
+      "canCreate",
+      "canEdit",
+      "canDelete"
+    ],
+    "id": [
+      "id"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "uniques": [
+      [
+        "roleId",
+        "moduleKey"
+      ]
+    ],
+    "relations": {
+      "role": {
+        "target": "Role",
+        "local": "roleId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "ServiceCategory": {
+    "columns": [
+      "id",
+      "name",
+      "slug",
+      "code",
+      "icon",
+      "imagePath",
+      "description",
+      "displayOrder",
+      "isActive",
+      "isFeatured",
+      "status"
+    ],
+    "id": [
+      "id"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "genres": {
+        "target": "Genre",
+        "local": "id",
+        "foreign": "categoryId",
+        "list": true,
+        "owner": false
+      },
+      "listings": {
+        "target": "MediaListing",
+        "local": "id",
+        "foreign": "categoryId",
+        "list": true,
+        "owner": false
+      },
+      "templates": {
+        "target": "ListingTemplate",
+        "local": "id",
+        "foreign": "categoryId",
+        "list": true,
+        "owner": false
+      },
+      "subcategories": {
+        "target": "Subcategory",
+        "local": "id",
+        "foreign": "categoryId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "Genre": {
+    "columns": [
+      "id",
+      "name",
+      "slug",
+      "categoryId",
+      "icon",
+      "filterSchemaJson",
+      "isActive",
+      "webNav",
+      "providerEnabled"
+    ],
+    "id": [
+      "id"
+    ],
+    "json": [
+      "filterSchemaJson"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "category": {
+        "target": "ServiceCategory",
+        "local": "categoryId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "listings": {
+        "target": "MediaListing",
+        "local": "id",
+        "foreign": "genreId",
+        "list": true,
+        "owner": false
+      },
+      "templates": {
+        "target": "ListingTemplate",
+        "local": "id",
+        "foreign": "genreId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "ListingTemplate": {
+    "columns": [
+      "id",
+      "genreId",
+      "categoryId",
+      "name",
+      "fieldsSchemaJson"
+    ],
+    "id": [
+      "id"
+    ],
+    "json": [
+      "fieldsSchemaJson"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "genre": {
+        "target": "Genre",
+        "local": "genreId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "category": {
+        "target": "ServiceCategory",
+        "local": "categoryId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "ServiceProvider": {
+    "columns": [
+      "id",
+      "userId",
+      "companyName",
+      "slug",
+      "partnerCode",
+      "previousSlug",
+      "contactName",
+      "partnerType",
+      "primaryCategory",
+      "servicesJson",
+      "gstNumber",
+      "panNumber",
+      "kycStatus",
+      "onboardingStatus",
+      "commissionRate",
+      "address",
+      "state",
+      "city",
+      "pinCode",
+      "loginEnabled",
+      "manageOrdersViewOnly",
+      "isDraft",
+      "bankAccount",
+      "logoPath",
+      "heroPath",
+      "description",
+      "isVerified",
+      "preferencesJson"
+    ],
+    "id": [
+      "id"
+    ],
+    "decimals": [
+      "commissionRate"
+    ],
+    "json": [
+      "servicesJson",
+      "preferencesJson"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "user": {
+        "target": "User",
+        "local": "userId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "memberships": {
+        "target": "ProviderMembership",
+        "local": "id",
+        "foreign": "providerId",
+        "list": true,
+        "owner": false
+      },
+      "invitations": {
+        "target": "Invitation",
+        "local": "id",
+        "foreign": "providerId",
+        "list": true,
+        "owner": false
+      },
+      "listings": {
+        "target": "MediaListing",
+        "local": "id",
+        "foreign": "providerId",
+        "list": true,
+        "owner": false
+      },
+      "bookings": {
+        "target": "Booking",
+        "local": "id",
+        "foreign": "providerId",
+        "list": true,
+        "owner": false
+      },
+      "customers": {
+        "target": "Customer",
+        "local": "id",
+        "foreign": "providerId",
+        "list": true,
+        "owner": false
+      },
+      "partners": {
+        "target": "Partner",
+        "local": "id",
+        "foreign": "providerId",
+        "list": true,
+        "owner": false
+      },
+      "agentLinks": {
+        "target": "PartnerAgentRelationship",
+        "local": "id",
+        "foreign": "partnerId",
+        "list": true,
+        "owner": false
+      },
+      "enquiries": {
+        "target": "Enquiry",
+        "local": "id",
+        "foreign": "providerId",
+        "list": true,
+        "owner": false
+      },
+      "payments": {
+        "target": "Payment",
+        "local": "id",
+        "foreign": "providerId",
+        "list": true,
+        "owner": false
+      },
+      "auditEvents": {
+        "target": "AuditEvent",
+        "local": "id",
+        "foreign": "partnerId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "PartnerCommissionRule": {
+    "columns": [
+      "id",
+      "locationScope",
+      "state",
+      "city",
+      "mediumType",
+      "mediaType",
+      "partnerScope",
+      "partnerIdsJson",
+      "commissionType",
+      "commissionRate",
+      "validFrom",
+      "validTo",
+      "isActive",
+      "createdAt",
+      "updatedAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "validFrom",
+      "validTo",
+      "createdAt",
+      "updatedAt"
+    ],
+    "decimals": [
+      "commissionRate"
+    ],
+    "json": [
+      "partnerIdsJson"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "updatedAt": [
+      "updatedAt"
+    ],
+    "relations": {}
+  },
+  "Subcategory": {
+    "columns": [
+      "id",
+      "categoryId",
+      "name",
+      "slug",
+      "code",
+      "icon",
+      "coverImagePath",
+      "description",
+      "displayOrder",
+      "status",
+      "usesDynamicListingForm",
+      "configJson",
+      "createdAt",
+      "updatedAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt",
+      "updatedAt"
+    ],
+    "json": [
+      "configJson"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "updatedAt": [
+      "updatedAt"
+    ],
+    "relations": {
+      "category": {
+        "target": "ServiceCategory",
+        "local": "categoryId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "listings": {
+        "target": "MediaListing",
+        "local": "id",
+        "foreign": "subcategoryId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "CatalogMaterial": {
+    "columns": [
+      "id",
+      "name",
+      "code",
+      "description",
+      "imagePath",
+      "isActive"
+    ],
+    "id": [
+      "id"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {}
+  },
+  "CatalogInclusion": {
+    "columns": [
+      "id",
+      "name",
+      "code",
+      "description",
+      "displayOrder",
+      "isActive"
+    ],
+    "id": [
+      "id"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {}
+  },
+  "MediaListing": {
+    "columns": [
+      "id",
+      "providerId",
+      "categoryId",
+      "genreId",
+      "subcategoryId",
+      "title",
+      "slug",
+      "city",
+      "area",
+      "address",
+      "dimensions",
+      "illumination",
+      "pricePerMonth",
+      "status",
+      "approvalStatus",
+      "attributesJson",
+      "imagesJson",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt"
+    ],
+    "decimals": [
+      "pricePerMonth"
+    ],
+    "json": [
+      "attributesJson",
+      "imagesJson"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "provider": {
+        "target": "ServiceProvider",
+        "local": "providerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "category": {
+        "target": "ServiceCategory",
+        "local": "categoryId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "genre": {
+        "target": "Genre",
+        "local": "genreId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "subcategory": {
+        "target": "Subcategory",
+        "local": "subcategoryId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "availability": {
+        "target": "ListingAvailability",
+        "local": "id",
+        "foreign": "listingId",
+        "list": true,
+        "owner": false
+      },
+      "cartItems": {
+        "target": "CartItem",
+        "local": "id",
+        "foreign": "listingId",
+        "list": true,
+        "owner": false
+      },
+      "bookings": {
+        "target": "Booking",
+        "local": "id",
+        "foreign": "listingId",
+        "list": true,
+        "owner": false
+      },
+      "quotations": {
+        "target": "QuotationItem",
+        "local": "id",
+        "foreign": "listingId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "ListingAvailability": {
+    "columns": [
+      "id",
+      "listingId",
+      "startDate",
+      "endDate",
+      "status"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "startDate",
+      "endDate"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "listing": {
+        "target": "MediaListing",
+        "local": "listingId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "Customer": {
+    "columns": [
+      "id",
+      "providerId",
+      "userId",
+      "name",
+      "email",
+      "phone",
+      "company",
+      "city",
+      "address"
+    ],
+    "id": [
+      "id"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "provider": {
+        "target": "ServiceProvider",
+        "local": "providerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "user": {
+        "target": "User",
+        "local": "userId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "enquiries": {
+        "target": "Enquiry",
+        "local": "id",
+        "foreign": "customerId",
+        "list": true,
+        "owner": false
+      },
+      "bookings": {
+        "target": "Booking",
+        "local": "id",
+        "foreign": "customerId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "Partner": {
+    "columns": [
+      "id",
+      "providerId",
+      "userId",
+      "name",
+      "email",
+      "phone",
+      "roleTitle",
+      "status"
+    ],
+    "id": [
+      "id"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "provider": {
+        "target": "ServiceProvider",
+        "local": "providerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "user": {
+        "target": "User",
+        "local": "userId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "Agent": {
+    "columns": [
+      "id",
+      "userId",
+      "agentCode",
+      "name",
+      "email",
+      "phone",
+      "company",
+      "city",
+      "address",
+      "status",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "user": {
+        "target": "User",
+        "local": "userId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "relationships": {
+        "target": "PartnerAgentRelationship",
+        "local": "id",
+        "foreign": "agentId",
+        "list": true,
+        "owner": false
+      },
+      "bookings": {
+        "target": "Booking",
+        "local": "id",
+        "foreign": "agentId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "PartnerAgentRelationship": {
+    "columns": [
+      "id",
+      "partnerId",
+      "agentId",
+      "status",
+      "invitedAt",
+      "acceptedAt",
+      "activatedAt",
+      "deactivatedAt",
+      "createdById",
+      "notes",
+      "permissionsJson"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "invitedAt",
+      "acceptedAt",
+      "activatedAt",
+      "deactivatedAt"
+    ],
+    "json": [
+      "permissionsJson"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "uniques": [
+      [
+        "partnerId",
+        "agentId"
+      ]
+    ],
+    "relations": {
+      "partner": {
+        "target": "ServiceProvider",
+        "local": "partnerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "agent": {
+        "target": "Agent",
+        "local": "agentId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "createdBy": {
+        "target": "User",
+        "local": "createdById",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "Notification": {
+    "columns": [
+      "id",
+      "userId",
+      "title",
+      "body",
+      "href",
+      "readAt",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "readAt",
+      "createdAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "user": {
+        "target": "User",
+        "local": "userId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "AuditEvent": {
+    "columns": [
+      "id",
+      "actorId",
+      "partnerId",
+      "action",
+      "entityType",
+      "entityId",
+      "detail",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "actor": {
+        "target": "User",
+        "local": "actorId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "partner": {
+        "target": "ServiceProvider",
+        "local": "partnerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "MasterDropdown": {
+    "columns": [
+      "id",
+      "groupKey",
+      "label",
+      "value",
+      "isActive"
+    ],
+    "id": [
+      "id"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "uniques": [
+      [
+        "groupKey",
+        "value"
+      ]
+    ],
+    "relations": {}
+  },
+  "Enquiry": {
+    "columns": [
+      "id",
+      "providerId",
+      "customerId",
+      "listingId",
+      "subject",
+      "message",
+      "status",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "provider": {
+        "target": "ServiceProvider",
+        "local": "providerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "customer": {
+        "target": "Customer",
+        "local": "customerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "quotations": {
+        "target": "Quotation",
+        "local": "id",
+        "foreign": "enquiryId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "Quotation": {
+    "columns": [
+      "id",
+      "enquiryId",
+      "providerId",
+      "customerId",
+      "title",
+      "status",
+      "subtotal",
+      "gstAmount",
+      "total",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt"
+    ],
+    "decimals": [
+      "subtotal",
+      "gstAmount",
+      "total"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "enquiry": {
+        "target": "Enquiry",
+        "local": "enquiryId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "items": {
+        "target": "QuotationItem",
+        "local": "id",
+        "foreign": "quotationId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "QuotationItem": {
+    "columns": [
+      "id",
+      "quotationId",
+      "listingId",
+      "description",
+      "months",
+      "unitPrice",
+      "amount"
+    ],
+    "id": [
+      "id"
+    ],
+    "decimals": [
+      "unitPrice",
+      "amount"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "quotation": {
+        "target": "Quotation",
+        "local": "quotationId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "listing": {
+        "target": "MediaListing",
+        "local": "listingId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "CartItem": {
+    "columns": [
+      "id",
+      "userId",
+      "listingId",
+      "durationMonths",
+      "startDate",
+      "customOptionsJson"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "startDate"
+    ],
+    "json": [
+      "customOptionsJson"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "uniques": [
+      [
+        "userId",
+        "listingId"
+      ]
+    ],
+    "relations": {
+      "user": {
+        "target": "User",
+        "local": "userId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "listing": {
+        "target": "MediaListing",
+        "local": "listingId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "Campaign": {
+    "columns": [
+      "id",
+      "name",
+      "advertiserId",
+      "brandName",
+      "status",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "advertiser": {
+        "target": "User",
+        "local": "advertiserId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "bookings": {
+        "target": "Booking",
+        "local": "id",
+        "foreign": "campaignId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "Booking": {
+    "columns": [
+      "id",
+      "campaignId",
+      "campaignName",
+      "advertiserId",
+      "providerId",
+      "listingId",
+      "customerId",
+      "startDate",
+      "endDate",
+      "subtotal",
+      "discount",
+      "gstAmount",
+      "totalAmount",
+      "status",
+      "source",
+      "channel",
+      "agentId",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "startDate",
+      "endDate",
+      "createdAt"
+    ],
+    "decimals": [
+      "subtotal",
+      "discount",
+      "gstAmount",
+      "totalAmount"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "campaign": {
+        "target": "Campaign",
+        "local": "campaignId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "advertiser": {
+        "target": "User",
+        "local": "advertiserId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "agent": {
+        "target": "Agent",
+        "local": "agentId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "provider": {
+        "target": "ServiceProvider",
+        "local": "providerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "listing": {
+        "target": "MediaListing",
+        "local": "listingId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "customer": {
+        "target": "Customer",
+        "local": "customerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "payments": {
+        "target": "Payment",
+        "local": "id",
+        "foreign": "bookingId",
+        "list": true,
+        "owner": false
+      },
+      "invoice": {
+        "target": "Invoice",
+        "local": "id",
+        "foreign": "bookingId",
+        "list": false,
+        "owner": false
+      },
+      "proofs": {
+        "target": "SiteProof",
+        "local": "id",
+        "foreign": "bookingId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "Payment": {
+    "columns": [
+      "id",
+      "bookingId",
+      "providerId",
+      "transactionId",
+      "paymentMethod",
+      "amount",
+      "status",
+      "paidAt",
+      "notes"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "paidAt"
+    ],
+    "decimals": [
+      "amount"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "booking": {
+        "target": "Booking",
+        "local": "bookingId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "provider": {
+        "target": "ServiceProvider",
+        "local": "providerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "Invoice": {
+    "columns": [
+      "id",
+      "bookingId",
+      "invoiceNumber",
+      "amount",
+      "gstAmount",
+      "issuedAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "issuedAt"
+    ],
+    "decimals": [
+      "amount",
+      "gstAmount"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "booking": {
+        "target": "Booking",
+        "local": "bookingId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "SiteProof": {
+    "columns": [
+      "id",
+      "bookingId",
+      "imagePath",
+      "gpsCoords",
+      "notes",
+      "uploadedAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "uploadedAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "booking": {
+        "target": "Booking",
+        "local": "bookingId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "SiteBranding": {
+    "columns": [
+      "id",
+      "logoLightPath",
+      "logoDarkPath",
+      "faviconPath",
+      "primaryColor",
+      "secondaryColor",
+      "fontHeading",
+      "fontBody",
+      "phone",
+      "email",
+      "address",
+      "socialLinksJson"
+    ],
+    "id": [
+      "id"
+    ],
+    "json": [
+      "socialLinksJson"
+    ],
+    "relations": {}
+  },
+  "CmsPage": {
+    "columns": [
+      "id",
+      "slug",
+      "title",
+      "metaTitle",
+      "metaDescription",
+      "ogImagePath",
+      "sectionsJson",
+      "footerScripts",
+      "isPublished"
+    ],
+    "id": [
+      "id"
+    ],
+    "json": [
+      "sectionsJson"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {}
+  },
+  "NewsletterSubscriber": {
+    "columns": [
+      "id",
+      "email",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {}
+  },
+  "PlatformSetting": {
+    "columns": [
+      "id",
+      "gstRate",
+      "defaultCommission",
+      "currency",
+      "otpExpiryMinutes",
+      "otpMaxAttempts",
+      "otpMaxResends",
+      "resendCooldownSeconds",
+      "stepUpMinutes",
+      "highValueBookingAmount"
+    ],
+    "id": [
+      "id"
+    ],
+    "decimals": [
+      "gstRate",
+      "defaultCommission",
+      "highValueBookingAmount"
+    ],
+    "relations": {}
+  },
+  "CheckoutIntent": {
+    "columns": [
+      "id",
+      "userId",
+      "razorpayOrderId",
+      "campaignName",
+      "brandName",
+      "paymentMethod",
+      "amount",
+      "status",
+      "resultJson",
+      "createdAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt"
+    ],
+    "decimals": [
+      "amount"
+    ],
+    "json": [
+      "resultJson"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "user": {
+        "target": "User",
+        "local": "userId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  }
+}

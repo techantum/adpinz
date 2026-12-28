@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireUser } from "@/lib/guards";
 import { hasValidStepUp } from "@/lib/step-up";
 import { cartTotals, fulfillCheckout, resolveCheckoutContext } from "@/lib/checkout";
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     const parsed = schema.safeParse(await request.json());
     if (!parsed.success) return Response.json({ error: "Complete campaign and payment details." }, { status: 400 });
 
-    const user = await prisma.user.findUnique({ where: { id: sessionUser.id } });
+    const user = await db.user.findUnique({ where: { id: sessionUser.id } });
     if (!user) return Response.json({ error: "User not found" }, { status: 404 });
 
     if (!user.phoneVerifiedAt || !(await hasValidStepUp(user.id))) {
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       userId: user.id,
     });
 
-    const intent = await prisma.checkoutIntent.create({
+    const intent = await db.checkoutIntent.create({
       data: {
         userId: user.id,
         razorpayOrderId: order.orderId,

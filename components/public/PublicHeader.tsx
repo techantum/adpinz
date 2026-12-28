@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { Icon } from "@/components/ui/Icon";
 
 export async function PublicHeader() {
   const session = await auth();
   const cartCount = session?.user?.id
-    ? await prisma.cartItem.count({ where: { userId: session.user.id } })
+    ? await db.cartItem.count({ where: { userId: session.user.id } })
     : 0;
   const workspaceHref =
     session?.user?.roleSlug === "superadmin"

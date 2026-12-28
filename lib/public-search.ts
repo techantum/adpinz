@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { decimal } from "@/lib/format";
 import { unavailableListingIds } from "@/lib/availability";
 import { ensureCatalogMasters } from "@/lib/catalog-bootstrap";
@@ -388,18 +388,18 @@ export async function runPublicSearch(request: Request) {
   }
 
   const [categories, subcategories, materials, inclusions, listings] = await Promise.all([
-    prisma.serviceCategory.findMany({
+    db.serviceCategory.findMany({
       where: { isActive: true, status: "ACTIVE" },
       orderBy: { displayOrder: "asc" },
     }),
-    prisma.subcategory.findMany({
+    db.subcategory.findMany({
       where: { status: "ACTIVE", category: { isActive: true, status: "ACTIVE" } },
       include: { category: true },
       orderBy: { displayOrder: "asc" },
     }),
-    prisma.catalogMaterial.findMany({ where: { isActive: true } }),
-    prisma.catalogInclusion.findMany({ where: { isActive: true }, orderBy: { displayOrder: "asc" } }),
-    prisma.mediaListing.findMany({
+    db.catalogMaterial.findMany({ where: { isActive: true } }),
+    db.catalogInclusion.findMany({ where: { isActive: true }, orderBy: { displayOrder: "asc" } }),
+    db.mediaListing.findMany({
       where: {
         approvalStatus: "APPROVED",
         status: "ACTIVE",

@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { consumeOtp } from "@/lib/otp";
 import { logAuthActivity } from "@/lib/activity";
 import { clearLoginTicket, readLoginTicket } from "@/lib/login-ticket";
@@ -9,7 +9,7 @@ import { googleOAuthConfigured, googleOAuthCredentials, readGoogleHandoff, readG
 import { detectPortal } from "@/lib/portal";
 
 async function loadUserContext(userId: string) {
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: userId },
     include: {
       activeRole: true,
@@ -34,19 +34,19 @@ async function loadUserContext(userId: string) {
 }
 
 async function findOrCreateUser(email: string, extras?: { name?: string | null; image?: string | null; googleId?: string }) {
-  const existing = await prisma.user.findUnique({ where: { email } });
+  const existing = await db.user.findUnique({ where: { email } });
   if (existing) {
     const data: Record<string, unknown> = {};
     if (!existing.emailVerified) data.emailVerified = new Date();
     if (extras?.googleId && !existing.googleId) data.googleId = extras.googleId;
     if (extras?.image && !existing.avatarUrl) data.avatarUrl = extras.image;
     if (Object.keys(data).length) {
-      return prisma.user.update({ where: { id: existing.id }, data });
+      return db.user.update({ where: { id: existing.id }, data });
     }
     return existing;
   }
 
-  const created = await prisma.user.create({
+  const created = await db.user.create({
     data: {
       email,
       name: extras?.name || email.split("@")[0],
@@ -107,7 +107,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           if (!result.ok) return null;
         }
 
-        const existing = await prisma.user.findUnique({ where: { email } });
+        const existing = await db.user.findUnique({ where: { email } });
         if (!existing) {
           const { headers } = await import("next/headers");
           const host = (await headers()).get("host");
@@ -153,12 +153,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const stored = await readGoogleReturn();
       const { headers } = await import("next/headers");
       const host = stored ? new URL(stored.origin).host : (await headers()).get("host");
-      const existing = await prisma.user.findUnique({ where: { email } });
+      const existing = await db.user.findUnique({ where: { email } });
       if (!existing && detectPortal(host) === "admin") return false;
 
       const googleId = account.providerAccountId;
       if (existing?.googleId && existing.googleId !== googleId) return false;
-      const linked = await prisma.user.findUnique({ where: { googleId } });
+      const linked = await db.user.findUnique({ where: { googleId } });
       if (linked && linked.email !== email) return false;
 
       const saved = await findOrCreateUser(email, {
@@ -176,7 +176,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
     async jwt({ token, user, trigger }) {
       const userId = user?.email
-        ? (await prisma.user.findUnique({ where: { email: user.email.toLowerCase() } }))?.id
+        ? (await db.user.findUnique({ where: { email: user.email.toLowerCase() } }))?.id
         : token.id;
       if (userId) {
         const ctx = await loadUserContext(String(userId));

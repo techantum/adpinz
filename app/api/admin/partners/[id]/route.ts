@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 import { setAgentRelationshipStatus } from "@/lib/agents";
@@ -9,7 +9,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   try {
     await requireRole(["superadmin"]);
     const { id } = await context.params;
-    const provider = await prisma.serviceProvider.findUnique({
+    const provider = await db.serviceProvider.findUnique({
       where: { id },
       include: {
         user: true,
@@ -26,7 +26,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       .filter((booking) => !booking.payments.some((payment) => payment.status === "PAID") && booking.status !== "CANCELLED")
       .reduce((sum, booking) => sum + decimal(booking.totalAmount), 0);
 
-    const commissions = await prisma.partnerCommissionRule.findMany({ orderBy: { createdAt: "desc" } });
+    const commissions = await db.partnerCommissionRule.findMany({ orderBy: { createdAt: "desc" } });
     const applicable = commissions.filter((rule) => {
       const ids = Array.isArray(rule.partnerIdsJson) ? rule.partnerIdsJson.map(String) : [];
       return rule.partnerScope !== "ALL" && ids.includes(provider.id);

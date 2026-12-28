@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { partnerOrigin, portalBase, type PortalKind } from "@/lib/portal";
 import { listActiveAgentPartners } from "@/lib/partner-access";
 
@@ -19,7 +19,7 @@ function proto() {
 }
 
 export async function listWorkspaces(userId: string, host?: string | null): Promise<Workspace[]> {
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: userId },
     include: {
       roles: { include: { role: true } },

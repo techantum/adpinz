@@ -1,6 +1,4 @@
-import { PrismaClient, Prisma } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { db, Decimal } from "../lib/db";
 
 const modules = [
   "marketplace",
@@ -55,49 +53,49 @@ const listings = [
 ] as const;
 
 function money(value: number) {
-  return new Prisma.Decimal(value);
+  return new Decimal(value);
 }
 
 async function main() {
-  await prisma.auditEvent.deleteMany();
-  await prisma.notification.deleteMany();
-  await prisma.partnerAgentRelationship.deleteMany();
-  await prisma.agent.deleteMany();
-  await prisma.siteProof.deleteMany();
-  await prisma.invoice.deleteMany();
-  await prisma.payment.deleteMany();
-  await prisma.booking.deleteMany();
-  await prisma.campaign.deleteMany();
-  await prisma.cartItem.deleteMany();
-  await prisma.quotationItem.deleteMany();
-  await prisma.quotation.deleteMany();
-  await prisma.enquiry.deleteMany();
-  await prisma.listingAvailability.deleteMany();
-  await prisma.mediaListing.deleteMany();
-  await prisma.subcategory.deleteMany();
-  await prisma.catalogMaterial.deleteMany();
-  await prisma.catalogInclusion.deleteMany();
-  await prisma.listingTemplate.deleteMany();
-  await prisma.genre.deleteMany();
-  await prisma.serviceCategory.deleteMany();
-  await prisma.partner.deleteMany();
-  await prisma.customer.deleteMany();
-  await prisma.serviceProvider.deleteMany();
-  await prisma.featurePermission.deleteMany();
-  await prisma.authActivity.deleteMany();
-  await prisma.stepUpGrant.deleteMany();
-  await prisma.invitation.deleteMany();
-  await prisma.providerMembership.deleteMany();
-  await prisma.otpThrottle.deleteMany();
-  await prisma.userRole.deleteMany();
-  await prisma.user.deleteMany();
-  await prisma.role.deleteMany();
-  await prisma.otpToken.deleteMany();
-  await prisma.masterDropdown.deleteMany();
-  await prisma.cmsPage.deleteMany();
-  await prisma.newsletterSubscriber.deleteMany();
-  await prisma.siteBranding.deleteMany();
-  await prisma.platformSetting.deleteMany();
+  await db.auditEvent.deleteMany();
+  await db.notification.deleteMany();
+  await db.partnerAgentRelationship.deleteMany();
+  await db.agent.deleteMany();
+  await db.siteProof.deleteMany();
+  await db.invoice.deleteMany();
+  await db.payment.deleteMany();
+  await db.booking.deleteMany();
+  await db.campaign.deleteMany();
+  await db.cartItem.deleteMany();
+  await db.quotationItem.deleteMany();
+  await db.quotation.deleteMany();
+  await db.enquiry.deleteMany();
+  await db.listingAvailability.deleteMany();
+  await db.mediaListing.deleteMany();
+  await db.subcategory.deleteMany();
+  await db.catalogMaterial.deleteMany();
+  await db.catalogInclusion.deleteMany();
+  await db.listingTemplate.deleteMany();
+  await db.genre.deleteMany();
+  await db.serviceCategory.deleteMany();
+  await db.partner.deleteMany();
+  await db.customer.deleteMany();
+  await db.serviceProvider.deleteMany();
+  await db.featurePermission.deleteMany();
+  await db.authActivity.deleteMany();
+  await db.stepUpGrant.deleteMany();
+  await db.invitation.deleteMany();
+  await db.providerMembership.deleteMany();
+  await db.otpThrottle.deleteMany();
+  await db.userRole.deleteMany();
+  await db.user.deleteMany();
+  await db.role.deleteMany();
+  await db.otpToken.deleteMany();
+  await db.masterDropdown.deleteMany();
+  await db.cmsPage.deleteMany();
+  await db.newsletterSubscriber.deleteMany();
+  await db.siteBranding.deleteMany();
+  await db.platformSetting.deleteMany();
 
   const roleDefs = [
     { slug: "superadmin", name: "Super Admin", description: "Platform governance, KYC, catalog, CMS and payouts." },
@@ -110,7 +108,7 @@ async function main() {
   const roles = Object.fromEntries(
     await Promise.all(
       roleDefs.map(async (role) => {
-        const created = await prisma.role.create({ data: { ...role, isSystem: true } });
+        const created = await db.role.create({ data: { ...role, isSystem: true } });
         return [role.slug, created] as const;
       })
     )
@@ -125,7 +123,7 @@ async function main() {
   };
 
   for (const [slug, keys] of Object.entries(permissionMatrix)) {
-    await prisma.featurePermission.createMany({
+    await db.featurePermission.createMany({
       data: modules.map((moduleKey) => ({
         roleId: roles[slug].id,
         moduleKey,
@@ -137,7 +135,7 @@ async function main() {
     });
   }
 
-  const admin = await prisma.user.create({
+  const admin = await db.user.create({
     data: {
       email: "zara.a@example.net",
       name: "Vikram Deshmukh",
@@ -149,7 +147,7 @@ async function main() {
     },
   });
 
-  const providerUser = await prisma.user.create({
+  const providerUser = await db.user.create({
     data: {
       email: "xena.w@example.org",
       name: "ABC Media Solutions",
@@ -165,7 +163,7 @@ async function main() {
     },
   });
 
-  const advertiser = await prisma.user.create({
+  const advertiser = await db.user.create({
     data: {
       email: "uma.s@example.org",
       name: "Ananya Rao",
@@ -178,7 +176,7 @@ async function main() {
     },
   });
 
-  const agency = await prisma.user.create({
+  const agency = await db.user.create({
     data: {
       email: "tina.r@example.net",
       name: "Northstar Media Agency",
@@ -192,7 +190,7 @@ async function main() {
     },
   });
 
-  const pendingProviderUser = await prisma.user.create({
+  const pendingProviderUser = await db.user.create({
     data: {
       email: "ivan.p@example.net",
       name: "Deccan Outdoor Media",
@@ -206,7 +204,7 @@ async function main() {
     },
   });
 
-  const provider = await prisma.serviceProvider.create({
+  const provider = await db.serviceProvider.create({
     data: {
       userId: providerUser.id,
       companyName: "ABC Media Solutions",
@@ -231,7 +229,7 @@ async function main() {
     },
   });
 
-  const pendingProvider = await prisma.serviceProvider.create({
+  const pendingProvider = await db.serviceProvider.create({
     data: {
       userId: pendingProviderUser.id,
       companyName: "Deccan Outdoor Media Pvt Ltd",
@@ -253,14 +251,14 @@ async function main() {
     },
   });
 
-  await prisma.providerMembership.createMany({
+  await db.providerMembership.createMany({
     data: [
       { providerId: provider.id, userId: providerUser.id, roleTitle: "Owner / Admin" },
       { providerId: pendingProvider.id, userId: pendingProviderUser.id, roleTitle: "Owner / Admin" },
     ],
   });
 
-  await prisma.invitation.create({
+  await db.invitation.create({
     data: {
       email: "karen.d@example.net",
       providerId: provider.id,
@@ -270,7 +268,7 @@ async function main() {
     },
   });
 
-  const xyzUser = await prisma.user.create({
+  const xyzUser = await db.user.create({
     data: {
       email: "raj.g@example.com",
       name: "XYZ Media",
@@ -284,7 +282,7 @@ async function main() {
     },
   });
 
-  const xyzPartner = await prisma.serviceProvider.create({
+  const xyzPartner = await db.serviceProvider.create({
     data: {
       userId: xyzUser.id,
       companyName: "XYZ Media",
@@ -308,11 +306,11 @@ async function main() {
     },
   });
 
-  await prisma.providerMembership.create({
+  await db.providerMembership.create({
     data: { providerId: xyzPartner.id, userId: xyzUser.id, roleTitle: "Owner / Admin" },
   });
 
-  await prisma.partnerCommissionRule.createMany({
+  await db.partnerCommissionRule.createMany({
     data: [
       { locationScope: "SPECIFIC", state: "Telangana", city: "Hyderabad", mediumType: "Outdoor", mediaType: "Hoarding", partnerScope: "SELECTED", partnerIdsJson: [provider.id], commissionType: "PERCENTAGE", commissionRate: money(12), isActive: true },
       { locationScope: "SPECIFIC", state: "Telangana", city: "Hyderabad", mediumType: "Outdoor", mediaType: "Unipole", partnerScope: "SELECTED", partnerIdsJson: [provider.id], commissionType: "PERCENTAGE", commissionRate: money(11), isActive: true },
@@ -323,7 +321,7 @@ async function main() {
     ],
   });
 
-  const agentUser = await prisma.user.create({
+  const agentUser = await db.user.create({
     data: {
       email: "raj@example.com",
       name: "Raj Kumar",
@@ -339,7 +337,7 @@ async function main() {
     },
   });
 
-  const agent = await prisma.agent.create({
+  const agent = await db.agent.create({
     data: {
       userId: agentUser.id,
       agentCode: "AG-0001",
@@ -352,7 +350,7 @@ async function main() {
     },
   });
 
-  await prisma.partnerAgentRelationship.createMany({
+  await db.partnerAgentRelationship.createMany({
     data: [
       {
         partnerId: provider.id,
@@ -374,15 +372,15 @@ async function main() {
   });
 
   const categories = {
-    indoor: await prisma.serviceCategory.create({ data: { name: "Indoor", slug: "indoor", code: "IN", icon: "storefront", displayOrder: 1, description: "Indoor advertising opportunities across malls, cinema, retail and offices." } }),
-    outdoor: await prisma.serviceCategory.create({ data: { name: "Outdoor", slug: "outdoor", code: "OUT", icon: "signpost", displayOrder: 2, description: "Outdoor advertising opportunities across multiple locations and formats." } }),
-    digital: await prisma.serviceCategory.create({ data: { name: "Digital", slug: "digital", code: "DIG", icon: "tv", displayOrder: 3, description: "Digital advertising opportunities across social, search, video and web." } }),
+    indoor: await db.serviceCategory.create({ data: { name: "Indoor", slug: "indoor", code: "IN", icon: "storefront", displayOrder: 1, description: "Indoor advertising opportunities across malls, cinema, retail and offices." } }),
+    outdoor: await db.serviceCategory.create({ data: { name: "Outdoor", slug: "outdoor", code: "OUT", icon: "signpost", displayOrder: 2, description: "Outdoor advertising opportunities across multiple locations and formats." } }),
+    digital: await db.serviceCategory.create({ data: { name: "Digital", slug: "digital", code: "DIG", icon: "tv", displayOrder: 3, description: "Digital advertising opportunities across social, search, video and web." } }),
   };
 
   const genreRecords = Object.fromEntries(
     await Promise.all(
       genres.map(async (genre) => {
-        const created = await prisma.genre.create({
+        const created = await db.genre.create({
           data: {
             name: genre.name,
             slug: genre.slug,
@@ -396,7 +394,7 @@ async function main() {
             },
           },
         });
-        await prisma.listingTemplate.create({
+        await db.listingTemplate.create({
           data: {
             genreId: created.id,
             categoryId: created.categoryId,
@@ -415,7 +413,7 @@ async function main() {
 
   const createdListings = [];
   for (const [slug, title, category, genre, city, area, dimensions, illumination, price, image] of listings) {
-    const listing = await prisma.mediaListing.create({
+    const listing = await db.mediaListing.create({
       data: {
         providerId: slug === "inorbit-mall" || slug === "tech-park-lobby" ? xyzPartner.id : provider.id,
         categoryId: categories[category].id,
@@ -434,7 +432,7 @@ async function main() {
         imagesJson: [image],
       },
     });
-    await prisma.listingAvailability.create({
+    await db.listingAvailability.create({
       data: {
         listingId: listing.id,
         startDate: new Date("2027-02-01"),
@@ -445,7 +443,7 @@ async function main() {
     createdListings.push(listing);
   }
 
-  const customer = await prisma.customer.create({
+  const customer = await db.customer.create({
     data: {
       providerId: provider.id,
       userId: advertiser.id,
@@ -458,7 +456,7 @@ async function main() {
     },
   });
 
-  await prisma.partner.create({
+  await db.partner.create({
     data: {
       providerId: provider.id,
       name: "Ravi Teja",
@@ -468,7 +466,7 @@ async function main() {
     },
   });
 
-  const enquiry = await prisma.enquiry.create({
+  const enquiry = await db.enquiry.create({
     data: {
       providerId: provider.id,
       customerId: customer.id,
@@ -479,7 +477,7 @@ async function main() {
     },
   });
 
-  const quotation = await prisma.quotation.create({
+  const quotation = await db.quotation.create({
     data: {
       enquiryId: enquiry.id,
       providerId: provider.id,
@@ -503,7 +501,7 @@ async function main() {
     },
   });
 
-  const campaign = await prisma.campaign.create({
+  const campaign = await db.campaign.create({
     data: {
       name: "Q1 Hyderabad Brand Awareness",
       advertiserId: advertiser.id,
@@ -512,7 +510,7 @@ async function main() {
     },
   });
 
-  const booking = await prisma.booking.create({
+  const booking = await db.booking.create({
     data: {
       campaignId: campaign.id,
       campaignName: campaign.name,
@@ -530,7 +528,7 @@ async function main() {
     },
   });
 
-  await prisma.payment.create({
+  await db.payment.create({
     data: {
       bookingId: booking.id,
       providerId: provider.id,
@@ -542,7 +540,7 @@ async function main() {
     },
   });
 
-  await prisma.invoice.create({
+  await db.invoice.create({
     data: {
       bookingId: booking.id,
       invoiceNumber: "INV-2027-4418",
@@ -551,7 +549,7 @@ async function main() {
     },
   });
 
-  await prisma.siteProof.create({
+  await db.siteProof.create({
     data: {
       bookingId: booking.id,
       imagePath: "/images/hoarding_night_backlit.jpg",
@@ -560,7 +558,7 @@ async function main() {
     },
   });
 
-  await prisma.cartItem.create({
+  await db.cartItem.create({
     data: {
       userId: advertiser.id,
       listingId: createdListings[1].id,
@@ -569,7 +567,7 @@ async function main() {
     },
   });
 
-  await prisma.masterDropdown.createMany({
+  await db.masterDropdown.createMany({
     data: [
       { groupKey: "city", label: "Hyderabad", value: "Hyderabad" },
       { groupKey: "city", label: "Bengaluru", value: "Bengaluru" },
@@ -581,7 +579,7 @@ async function main() {
     ],
   });
 
-  await prisma.siteBranding.create({
+  await db.siteBranding.create({
     data: {
       logoLightPath: "/images/welcome_skyline_billboard.jpg",
       logoDarkPath: "/images/welcome_skyline_billboard.jpg",
@@ -602,7 +600,7 @@ async function main() {
     },
   });
 
-  await prisma.cmsPage.create({
+  await db.cmsPage.create({
     data: {
       slug: "home",
       title: "Home",
@@ -617,7 +615,7 @@ async function main() {
     },
   });
 
-  await prisma.platformSetting.create({
+  await db.platformSetting.create({
     data: {
       gstRate: money(18),
       defaultCommission: money(12),
@@ -648,7 +646,4 @@ main()
   .catch((error) => {
     console.error(error);
     process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
   });

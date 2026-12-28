@@ -1,10 +1,9 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { db, Decimal } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { isReservedPartnerSlug, normalizeProviderSlug, uniqueProviderSlug } from "@/lib/provider-slug";
 import { logAudit } from "@/lib/audit";
 import { nextPartnerCode } from "@/lib/codes";
-import { Prisma } from "@prisma/client";
 
 const schema = z.object({
   action: z.string().min(1),
@@ -78,8 +77,8 @@ export async function POST(request: Request) {
       if (isReservedPartnerSlug(slug)) {
         return Response.json({ error: "That slug is reserved and cannot be used as a Partner subdomain." }, { status: 400 });
       }
-      const providerRole = await prisma.role.findUnique({ where: { slug: "provider" } });
-      const user = await prisma.user.upsert({
+      const providerRole = await db.role.findUnique({ where: { slug: "provider" } });
+      const user = await db.user.upsert({
         where: { email },
         update: { name: body.contactName || companyName, companyName, city: body.city || undefined, onboardingStatus: "COMPLETE" },
         create: {
@@ -94,16 +93,16 @@ export async function POST(request: Request) {
         },
       });
       if (providerRole) {
-        await prisma.userRole.upsert({
+        await db.userRole.upsert({
           where: { userId_roleId: { userId: user.id, roleId: providerRole.id } },
           update: {},
           create: { userId: user.id, roleId: providerRole.id },
         });
       }
-      const existing = await prisma.serviceProvider.findUnique({ where: { userId: user.id } });
+      const existing = await db.serviceProvider.findUnique({ where: { userId: user.id } });
       if (existing) return Response.json({ error: "This email already owns a Partner account." }, { status: 409 });
-      const settings = await prisma.platformSetting.findUnique({ where: { id: "default" } });
-      const provider = await prisma.serviceProvider.create({
+      const settings = await db.platformSetting.findUnique({ where: { id: "default" } });
+      const provider = await db.serviceProvider.create({
         data: {
           userId: user.id,
           companyName,
@@ -116,13 +115,13 @@ export async function POST(request: Request) {
           address: body.address || "",
           city: body.city || "",
           state: body.city === "Hyderabad" ? "Telangana" : "",
-          commissionRate: new Prisma.Decimal(body.commissionRate ?? Number(settings?.defaultCommission || 12)),
+          commissionRate: new Decimal(body.commissionRate ?? Number(settings?.defaultCommission || 12)),
           kycStatus: "APPROVED",
           onboardingStatus: "APPROVED",
           isVerified: true,
         },
       });
-      await prisma.providerMembership.create({
+      await db.providerMembership.create({
         data: { providerId: provider.id, userId: user.id, roleTitle: "Owner / Admin" },
       });
       await logAudit({
@@ -137,7 +136,7 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "kyc") {
-      const provider = await prisma.serviceProvider.update({
+      const provider = await db.serviceProvider.update({
         where: { id: String(body.id) },
         data: {
           kycStatus: body.status as "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED",
@@ -164,7 +163,7 @@ export async function POST(request: Request) {
 
     if (body.action === "provider-slug") {
       if (!body.id || !body.slug) return Response.json({ error: "Enter a workspace slug." }, { status: 400 });
-      const current = await prisma.serviceProvider.findUnique({ where: { id: String(body.id) } });
+      const current = await db.serviceProvider.findUnique({ where: { id: String(body.id) } });
       if (!current) return Response.json({ error: "Provider not found." }, { status: 404 });
       const requested = normalizeProviderSlug(body.slug);
       if (isReservedPartnerSlug(requested)) {
@@ -174,7 +173,7 @@ export async function POST(request: Request) {
       if (nextSlug !== requested) {
         return Response.json({ error: "That workspace slug is already in use." }, { status: 409 });
       }
-      const provider = await prisma.serviceProvider.update({
+      const provider = await db.serviceProvider.update({
         where: { id: current.id },
         data: { previousSlug: current.slug, slug: nextSlug },
       });
@@ -189,7 +188,7 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "inventory") {
-      const listing = await prisma.mediaListing.update({
+      const listing = await db.mediaListing.update({
         where: { id: String(body.id) },
         data: { approvalStatus: body.status as "PENDING" | "APPROVED" | "REJECTED" },
       });
@@ -197,7 +196,7 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "permission") {
-      const permission = await prisma.featurePermission.update({
+      const permission = await db.featurePermission.update({
         where: { id: String(body.id) },
         data: {
           canView: Boolean(body.canView),
@@ -210,7 +209,7 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "genre") {
-      const genre = await prisma.genre.update({
+      const genre = await db.genre.update({
         where: { id: String(body.id) },
         data: {
           isActive: body.isActive ?? undefined,
@@ -223,7 +222,7 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "cms") {
-      const page = await prisma.cmsPage.update({
+      const page = await db.cmsPage.update({
         where: { id: String(body.id) },
         data: {
           title: body.title,
@@ -238,7 +237,7 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "branding") {
-      const branding = await prisma.siteBranding.update({
+      const branding = await db.siteBranding.update({
         where: { id: "default" },
         data: {
           phone: body.phone,
@@ -258,7 +257,7 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "settings") {
-      const settings = await prisma.platformSetting.update({
+      const settings = await db.platformSetting.update({
         where: { id: "default" },
         data: {
           gstRate: Number(body.gstRate),
@@ -271,10 +270,10 @@ export async function POST(request: Request) {
     if (body.action === "genre-create") {
       const categoryId =
         body.categoryId ||
-        (await prisma.serviceCategory.findFirst({ where: { isActive: true }, orderBy: { displayOrder: "asc" } }))?.id;
+        (await db.serviceCategory.findFirst({ where: { isActive: true }, orderBy: { displayOrder: "asc" } }))?.id;
       if (!categoryId || !body.name) return Response.json({ error: "Genre name is required." }, { status: 400 });
       const slug = (body.slug || body.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      const genre = await prisma.genre.create({
+      const genre = await db.genre.create({
         data: {
           name: body.name,
           slug,
@@ -283,7 +282,7 @@ export async function POST(request: Request) {
           filterSchemaJson: { city: true, budget: true, availability: true },
         },
       });
-      await prisma.listingTemplate.create({
+      await db.listingTemplate.create({
         data: {
           genreId: genre.id,
           categoryId,
@@ -298,7 +297,7 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "template") {
-      const template = await prisma.listingTemplate.update({
+      const template = await db.listingTemplate.update({
         where: { id: String(body.id) },
         data: { fieldsSchemaJson: (body.fieldsSchemaJson as object) ?? undefined, name: body.name },
       });
@@ -307,9 +306,9 @@ export async function POST(request: Request) {
 
     if (body.action === "permissions") {
       const updates = body.permissions || [];
-      await prisma.$transaction(
+      await Promise.all(
         updates.map((permission) =>
-          prisma.featurePermission.update({
+          db.featurePermission.update({
             where: { id: permission.id },
             data: {
               canView: permission.canView,
@@ -340,7 +339,7 @@ export async function POST(request: Request) {
         "escrow_payouts",
         "rbac_settings",
       ];
-      const role = await prisma.role.create({
+      const role = await db.role.create({
         data: {
           name: body.name,
           slug: `${slug}-${Date.now().toString(36)}`,
@@ -361,11 +360,11 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "payout") {
-      const payment = await prisma.payment.update({
+      const payment = await db.payment.update({
         where: { id: String(body.id) },
         data: { status: "PAID", paidAt: new Date() },
       });
-      await prisma.booking.update({
+      await db.booking.update({
         where: { id: payment.bookingId },
         data: { status: "CONFIRMED" },
       });

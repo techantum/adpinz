@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 
 const RESERVED = new Set([
   "login",
@@ -42,7 +42,7 @@ export async function uniqueProviderSlug(name: string, excludeId?: string) {
   let candidate = RESERVED.has(base) ? `${base}-workspace` : base;
   let suffix = 2;
   while (true) {
-    const existing = await prisma.serviceProvider.findFirst({
+    const existing = await db.serviceProvider.findFirst({
       where: {
         OR: [{ slug: candidate }, { previousSlug: candidate }],
         ...(excludeId ? { id: { not: excludeId } } : {}),
@@ -57,7 +57,7 @@ export async function uniqueProviderSlug(name: string, excludeId?: string) {
 
 export async function findProviderBySlug(slug: string) {
   const normalized = slug.toLowerCase();
-  return prisma.serviceProvider.findFirst({
+  return db.serviceProvider.findFirst({
     where: { OR: [{ slug: normalized }, { previousSlug: normalized }] },
   });
 }

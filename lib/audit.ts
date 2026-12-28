@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 
 export async function logAudit(input: {
   actorId?: string | null;
@@ -8,7 +8,7 @@ export async function logAudit(input: {
   entityId?: string | null;
   detail?: string | null;
 }) {
-  await prisma.auditEvent.create({
+  await db.auditEvent.create({
     data: {
       actorId: input.actorId || undefined,
       partnerId: input.partnerId || undefined,
@@ -21,7 +21,7 @@ export async function logAudit(input: {
 }
 
 export async function notifyUser(input: { userId: string; title: string; body: string; href?: string | null }) {
-  await prisma.notification.create({
+  await db.notification.create({
     data: {
       userId: input.userId,
       title: input.title,

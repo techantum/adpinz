@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { campaignToday } from "@/lib/format";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { verifyRecaptcha } from "@/lib/recaptcha";
 
 const quoteRequest = z.object({
@@ -22,8 +22,8 @@ export async function POST(request: Request) {
   const captcha = await verifyRecaptcha(recaptchaToken, "quotation");
   if (!captcha.ok) return Response.json({ error: captcha.error }, { status: 400 });
 
-  const enquiry = await prisma.$transaction(async (tx) => {
-    const listing = await tx.mediaListing.findFirst({
+  const enquiry = await (async () => {
+    const listing = await db.mediaListing.findFirst({
       where: { id: listingId, status: "ACTIVE", approvalStatus: "APPROVED" },
       select: { providerId: true },
     });
@@ -31,18 +31,18 @@ export async function POST(request: Request) {
 
     const { providerId } = listing;
     const contact = { providerId, email, name };
-    const customer = await tx.customer.findFirst({ where: contact, select: { id: true } });
+    const customer = await db.customer.findFirst({ where: contact, select: { id: true } });
     const message = `Reply to: ${email}\nStart: ${startDate} · ${durationMonths} month${durationMonths === 1 ? "" : "s"}\nPrinting & mounting: ${printing ? "Yes" : "No"}`;
     if (customer) {
-      const recent = await tx.enquiry.findFirst({
+      const recent = await db.enquiry.findFirst({
         where: { providerId, listingId, customerId: customer.id, message, createdAt: { gte: new Date(Date.now() - 60_000) } },
         select: { id: true },
       });
       if (recent) return recent;
     }
-    return tx.enquiry.create({
+    return db.enquiry.create({
       data: {
-        provider: { connect: { id: providerId } },
+        providerId,
         customer: customer ? { connect: customer } : { create: contact },
         listingId,
         subject: "Quotation request",
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
       },
       select: { id: true },
     });
-  });
+  })();
   if (!enquiry) return Response.json({ error: "This listing is no longer available." }, { status: 404 });
   return Response.json({ reference: enquiry.id.slice(-8).toUpperCase() });
 }

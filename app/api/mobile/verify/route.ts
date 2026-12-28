@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { consumeOtp } from "@/lib/otp";
 import { normalizePhone } from "@/lib/mask";
 import { createStepUp } from "@/lib/step-up";
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return Response.json({ error: "Enter the verification code sent to your mobile." }, { status: 400 });
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  const user = await db.user.findUnique({ where: { id: session.user.id } });
   if (!user) return Response.json({ error: "Account not found." }, { status: 404 });
 
   const purpose = parsed.data.purpose;
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
 
   if (purpose !== "STEP_UP") {
-    await prisma.user.update({
+    await db.user.update({
       where: { id: user.id },
       data: {
         phone,

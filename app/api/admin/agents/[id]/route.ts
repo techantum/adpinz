@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 
@@ -6,7 +6,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   try {
     await requireRole(["superadmin"]);
     const { id } = await context.params;
-    const agent = await prisma.agent.findUnique({
+    const agent = await db.agent.findUnique({
       where: { id },
       include: {
         user: { include: { activities: { orderBy: { createdAt: "desc" }, take: 20 } } },
@@ -15,7 +15,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       },
     });
     if (!agent) return Response.json({ error: "Agent not found." }, { status: 404 });
-    const audits = await prisma.auditEvent.findMany({
+    const audits = await db.auditEvent.findMany({
       where: { OR: [{ entityId: agent.id }, { detail: { contains: agent.email } }] },
       orderBy: { createdAt: "desc" },
       take: 40,

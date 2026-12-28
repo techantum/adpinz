@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { ensureCatalogMasters } from "@/lib/catalog-bootstrap";
 import { slugify } from "@/lib/catalog-config";
@@ -17,8 +17,8 @@ export async function GET() {
     await requireRole(["superadmin"]);
     await ensureCatalogMasters();
     const [materials, inclusions] = await Promise.all([
-      prisma.catalogMaterial.findMany({ orderBy: { name: "asc" } }),
-      prisma.catalogInclusion.findMany({ orderBy: { displayOrder: "asc" } }),
+      db.catalogMaterial.findMany({ orderBy: { name: "asc" } }),
+      db.catalogInclusion.findMany({ orderBy: { displayOrder: "asc" } }),
     ]);
     return Response.json({ materials, inclusions });
   } catch (error) {
@@ -33,9 +33,9 @@ export async function POST(request: Request) {
     if (!parsed.success) return Response.json({ error: "Enter a master name." }, { status: 400 });
     const code = (parsed.data.code || slugify(parsed.data.name)).toUpperCase();
     if (parsed.data.kind === "material") {
-      const existing = await prisma.catalogMaterial.findUnique({ where: { code } });
+      const existing = await db.catalogMaterial.findUnique({ where: { code } });
       if (existing) return Response.json(existing);
-      const created = await prisma.catalogMaterial.create({
+      const created = await db.catalogMaterial.create({
         data: {
           name: parsed.data.name.trim(),
           code,
@@ -45,10 +45,10 @@ export async function POST(request: Request) {
       });
       return Response.json(created);
     }
-    const existing = await prisma.catalogInclusion.findUnique({ where: { code } });
+    const existing = await db.catalogInclusion.findUnique({ where: { code } });
     if (existing) return Response.json(existing);
-    const count = await prisma.catalogInclusion.count();
-    const created = await prisma.catalogInclusion.create({
+    const count = await db.catalogInclusion.count();
+    const created = await db.catalogInclusion.create({
       data: {
         name: parsed.data.name.trim(),
         code,

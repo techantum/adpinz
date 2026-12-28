@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { decimal } from "@/lib/format";
 import { resolvePublicPartner } from "@/lib/partner-context";
 import { partnerSlugFromHost } from "@/lib/portal";
@@ -15,7 +15,7 @@ export async function GET(request: Request) {
     return Response.json([]);
   }
 
-  const listings = await prisma.mediaListing.findMany({
+  const listings = await db.mediaListing.findMany({
     where: {
       approvalStatus: "APPROVED",
       status: "ACTIVE",

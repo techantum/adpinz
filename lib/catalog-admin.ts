@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { listingUsesConfig, parseConfig, type CatalogStatus } from "@/lib/catalog-config";
 
 export async function uniqueCategorySlug(base: string, ignoreId?: string) {
@@ -6,7 +6,7 @@ export async function uniqueCategorySlug(base: string, ignoreId?: string) {
   let slug = root;
   let n = 2;
   while (true) {
-    const found = await prisma.serviceCategory.findUnique({ where: { slug } });
+    const found = await db.serviceCategory.findUnique({ where: { slug } });
     if (!found || found.id === ignoreId) return slug;
     slug = `${root}-${n++}`;
   }
@@ -17,7 +17,7 @@ export async function uniqueSubcategorySlug(base: string, ignoreId?: string) {
   let slug = root;
   let n = 2;
   while (true) {
-    const found = await prisma.subcategory.findUnique({ where: { slug } });
+    const found = await db.subcategory.findUnique({ where: { slug } });
     if (!found || found.id === ignoreId) return slug;
     slug = `${root}-${n++}`;
   }
@@ -32,27 +32,27 @@ export function statusFlags(status: CatalogStatus) {
 
 export async function categoryUsage(categoryId: string) {
   const [subcategories, listings] = await Promise.all([
-    prisma.subcategory.count({ where: { categoryId, status: { not: "ARCHIVED" } } }),
-    prisma.mediaListing.findMany({ where: { categoryId }, select: { id: true } }),
+    db.subcategory.count({ where: { categoryId, status: { not: "ARCHIVED" } } }),
+    db.mediaListing.findMany({ where: { categoryId }, select: { id: true } }),
   ]);
   const listingIds = listings.map((item) => item.id);
   const bookings = listingIds.length
-    ? await prisma.booking.count({ where: { listingId: { in: listingIds } } })
+    ? await db.booking.count({ where: { listingId: { in: listingIds } } })
     : 0;
   return { subcategories, listings: listings.length, bookings, campaigns: bookings };
 }
 
 export async function subcategoryUsage(subcategoryId: string) {
-  const listings = await prisma.mediaListing.findMany({ where: { subcategoryId }, select: { id: true } });
+  const listings = await db.mediaListing.findMany({ where: { subcategoryId }, select: { id: true } });
   const listingIds = listings.map((item) => item.id);
   const bookings = listingIds.length
-    ? await prisma.booking.count({ where: { listingId: { in: listingIds } } })
+    ? await db.booking.count({ where: { listingId: { in: listingIds } } })
     : 0;
   return { listings: listings.length, bookings, inventory: listings.length };
 }
 
 export async function configItemInUse(subcategoryId: string, itemId: string) {
-  const listings = await prisma.mediaListing.findMany({
+  const listings = await db.mediaListing.findMany({
     where: { subcategoryId },
     select: { attributesJson: true },
   });
@@ -60,14 +60,14 @@ export async function configItemInUse(subcategoryId: string, itemId: string) {
 }
 
 export async function serializeSubcategory(id: string) {
-  const subcategory = await prisma.subcategory.findUnique({
+  const subcategory = await db.subcategory.findUnique({
     where: { id },
     include: { category: true, listings: { select: { id: true } } },
   });
   if (!subcategory) return null;
   const [materials, inclusions] = await Promise.all([
-    prisma.catalogMaterial.findMany({ orderBy: { name: "asc" } }),
-    prisma.catalogInclusion.findMany({ orderBy: { displayOrder: "asc" } }),
+    db.catalogMaterial.findMany({ orderBy: { name: "asc" } }),
+    db.catalogInclusion.findMany({ orderBy: { displayOrder: "asc" } }),
   ]);
   return {
     ...subcategory,
@@ -81,7 +81,7 @@ export async function serializeSubcategory(id: string) {
 }
 
 export async function serializeCategory(id: string) {
-  const category = await prisma.serviceCategory.findUnique({
+  const category = await db.serviceCategory.findUnique({
     where: { id },
     include: {
       subcategories: { orderBy: { displayOrder: "asc" }, include: { listings: { select: { id: true } } } },

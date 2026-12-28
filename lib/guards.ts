@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { requireWorkspaceProviderId, resolveWorkspaceAccess } from "@/lib/workspace";
 
 export async function requireUser() {
@@ -26,7 +26,7 @@ export async function requireProvider() {
 }
 
 export async function hasAssignedRole(userId: string, slugs: string[]) {
-  const assignment = await prisma.userRole.findFirst({
+  const assignment = await db.userRole.findFirst({
     where: { userId, role: { slug: { in: slugs } } },
     select: { roleId: true },
   });
@@ -67,7 +67,7 @@ export async function requireRole(slugs: string[]) {
 export async function hasPermission(moduleKey: string, action: "canView" | "canCreate" | "canEdit" | "canDelete") {
   const user = await requireUser();
   if (!user.roleSlug) return false;
-  const role = await prisma.role.findUnique({
+  const role = await db.role.findUnique({
     where: { slug: user.roleSlug },
     include: { permissions: { where: { moduleKey } } },
   });

@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { logAuthActivity } from "@/lib/activity";
 import { partnerOrigin } from "@/lib/portal";
 import { logAudit, notifyUser } from "@/lib/audit";
@@ -9,7 +9,7 @@ export async function GET() {
   const session = await auth();
   if (!session?.user?.email) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
-  const invitation = await prisma.invitation.findFirst({
+  const invitation = await db.invitation.findFirst({
     where: { email: session.user.email.toLowerCase(), status: "PENDING", expiresAt: { gt: new Date() } },
     include: { provider: true },
   });
@@ -24,7 +24,7 @@ export async function GET() {
     });
   }
 
-  const agentInvite = await prisma.partnerAgentRelationship.findFirst({
+  const agentInvite = await db.partnerAgentRelationship.findFirst({
     where: {
       status: "INVITED",
       agent: { email: session.user.email.toLowerCase() },
@@ -50,22 +50,22 @@ export async function POST() {
   const proto = headerStore.get("x-forwarded-proto") || (process.env.NODE_ENV === "production" ? "https" : "http");
   const host = headerStore.get("host");
 
-  const invitation = await prisma.invitation.findFirst({
+  const invitation = await db.invitation.findFirst({
     where: { email: session.user.email.toLowerCase(), status: "PENDING", expiresAt: { gt: new Date() } },
     include: { provider: true },
   });
 
   if (invitation) {
-    const providerRole = await prisma.role.findUnique({ where: { slug: "provider" } });
+    const providerRole = await db.role.findUnique({ where: { slug: "provider" } });
     if (providerRole) {
-      await prisma.userRole.upsert({
+      await db.userRole.upsert({
         where: { userId_roleId: { userId: session.user.id, roleId: providerRole.id } },
         update: {},
         create: { userId: session.user.id, roleId: providerRole.id },
       });
     }
 
-    await prisma.providerMembership.upsert({
+    await db.providerMembership.upsert({
       where: { providerId_userId: { providerId: invitation.providerId, userId: session.user.id } },
       update: { roleTitle: invitation.roleTitle, status: "ACTIVE" },
       create: {
@@ -75,13 +75,13 @@ export async function POST() {
       },
     });
 
-    await prisma.partner.updateMany({
+    await db.partner.updateMany({
       where: { providerId: invitation.providerId, email: invitation.email },
       data: { userId: session.user.id, status: "ACTIVE" },
     });
 
-    await prisma.invitation.update({ where: { id: invitation.id }, data: { status: "ACCEPTED" } });
-    await prisma.user.update({
+    await db.invitation.update({ where: { id: invitation.id }, data: { status: "ACCEPTED" } });
+    await db.user.update({
       where: { id: session.user.id },
       data: {
         activeRoleId: providerRole?.id,
@@ -103,7 +103,7 @@ export async function POST() {
     });
   }
 
-  const agentInvite = await prisma.partnerAgentRelationship.findFirst({
+  const agentInvite = await db.partnerAgentRelationship.findFirst({
     where: {
       status: "INVITED",
       agent: { userId: session.user.id },
@@ -112,9 +112,9 @@ export async function POST() {
   });
   if (!agentInvite) return Response.json({ error: "No pending invitation was found for this email." }, { status: 404 });
 
-  const agentRole = await prisma.role.findUnique({ where: { slug: "agent" } });
+  const agentRole = await db.role.findUnique({ where: { slug: "agent" } });
   if (agentRole) {
-    await prisma.userRole.upsert({
+    await db.userRole.upsert({
       where: { userId_roleId: { userId: session.user.id, roleId: agentRole.id } },
       update: {},
       create: { userId: session.user.id, roleId: agentRole.id },
@@ -122,11 +122,11 @@ export async function POST() {
   }
 
   const now = new Date();
-  await prisma.partnerAgentRelationship.update({
+  await db.partnerAgentRelationship.update({
     where: { id: agentInvite.id },
     data: { status: "ACTIVE", acceptedAt: now, activatedAt: now },
   });
-  await prisma.user.update({
+  await db.user.update({
     where: { id: session.user.id },
     data: {
       activeRoleId: agentRole?.id || undefined,

@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 import { ga4Overview } from "@/lib/ga4";
@@ -14,37 +14,37 @@ export async function GET() {
 
     const [providers, listings, bookings, genres, categories, templates, roles, pages, branding, settings] =
       await Promise.all([
-        prisma.serviceProvider.findMany({
+        db.serviceProvider.findMany({
           include: { user: true, listings: true, bookings: true, agentLinks: true },
           orderBy: { companyName: "asc" },
         }),
-        prisma.mediaListing.findMany({
+        db.mediaListing.findMany({
           include: { provider: true, genre: true, category: true },
           orderBy: { createdAt: "desc" },
         }),
-        prisma.booking.findMany({
+        db.booking.findMany({
           include: { listing: { include: { category: true } }, provider: true, advertiser: true, payments: true, proofs: true, agent: true },
           orderBy: { createdAt: "desc" },
         }),
-        prisma.genre.findMany({
+        db.genre.findMany({
           include: { category: true, listings: true, templates: true },
           orderBy: { name: "asc" },
         }),
-        prisma.serviceCategory.findMany({
+        db.serviceCategory.findMany({
           include: { genres: true, listings: true },
           orderBy: { displayOrder: "asc" },
         }),
-        prisma.listingTemplate.findMany({
+        db.listingTemplate.findMany({
           include: { genre: true, category: true },
           orderBy: { name: "asc" },
         }),
-        prisma.role.findMany({
+        db.role.findMany({
           include: { permissions: true, users: true },
           orderBy: { name: "asc" },
         }),
-        prisma.cmsPage.findMany({ orderBy: { title: "asc" } }),
-        prisma.siteBranding.findUnique({ where: { id: "default" } }),
-        prisma.platformSetting.findUnique({ where: { id: "default" } }),
+        db.cmsPage.findMany({ orderBy: { title: "asc" } }),
+        db.siteBranding.findUnique({ where: { id: "default" } }),
+        db.platformSetting.findUnique({ where: { id: "default" } }),
       ]);
 
     const paid = bookings.flatMap((booking) => booking.payments.filter((payment) => payment.status === "PAID"));
@@ -101,8 +101,8 @@ export async function GET() {
         categories: categories.length,
         templates: templates.length,
         pages: pages.length,
-        agents: await prisma.agent.count(),
-        activeAgents: await prisma.agent.count({ where: { status: "ACTIVE" } }),
+        agents: await db.agent.count(),
+        activeAgents: await db.agent.count({ where: { status: "ACTIVE" } }),
         agentBookings: bookings.filter((booking) => booking.source === "AGENT").length,
         b2bBookings: bookings.filter((booking) => booking.channel !== "B2C").length,
         b2cBookings: bookings.filter((booking) => booking.channel === "B2C").length,

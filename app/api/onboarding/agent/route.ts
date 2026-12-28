@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 
 const schema = z.object({
   name: z.string().min(2),
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return Response.json({ error: "Complete the minimum Agent profile to continue." }, { status: 400 });
 
-  const user = await prisma.user.update({
+  const user = await db.user.update({
     where: { id: session.user.id },
     data: {
       name: parsed.data.name,
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     },
   });
 
-  await prisma.agent.upsert({
+  await db.agent.upsert({
     where: { userId: user.id },
     update: {
       name: parsed.data.name,

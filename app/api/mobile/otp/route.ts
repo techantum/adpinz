@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { issueOtp } from "@/lib/otp";
 import { maskPhone, normalizePhone } from "@/lib/mask";
 
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   const phone = normalizePhone(parsed.data.phone);
   if (phone.length !== 10) return Response.json({ error: "Enter a valid 10-digit mobile number." }, { status: 400 });
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  const user = await db.user.findUnique({ where: { id: session.user.id } });
   if (!user) return Response.json({ error: "Account not found." }, { status: 404 });
 
   const purpose = parsed.data.purpose;
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   const destination = `${parsed.data.countryCode}${destinationPhone}`;
 
   if (purpose !== "STEP_UP") {
-    const taken = await prisma.user.findFirst({
+    const taken = await db.user.findFirst({
       where: { phone: destinationPhone, phoneVerifiedAt: { not: null }, id: { not: user.id } },
     });
     if (taken) {

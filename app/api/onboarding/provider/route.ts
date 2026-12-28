@@ -1,8 +1,7 @@
 import { z } from "zod";
-import { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import { hasAssignedRole } from "@/lib/guards";
-import { prisma } from "@/lib/prisma";
+import { db, Decimal } from "@/lib/db";
 import { logAuthActivity } from "@/lib/activity";
 import { uniqueProviderSlug } from "@/lib/provider-slug";
 import { nextPartnerCode } from "@/lib/codes";
@@ -35,8 +34,8 @@ export async function POST(request: Request) {
 
   const categories = selectedCategories(parsed.data.primaryCategory);
   const [allowedGenres, allowedCategories] = await Promise.all([
-    prisma.genre.findMany({ where: { isActive: true, providerEnabled: true }, select: { name: true } }),
-    prisma.serviceCategory.findMany({ where: { isActive: true }, select: { name: true } }),
+    db.genre.findMany({ where: { isActive: true, providerEnabled: true }, select: { name: true } }),
+    db.serviceCategory.findMany({ where: { isActive: true }, select: { name: true } }),
   ]);
   const allowed = new Set([...allowedGenres, ...allowedCategories].map((item) => item.name));
   if (!categories.length || categories.some((name) => !allowed.has(name))) {
@@ -44,8 +43,8 @@ export async function POST(request: Request) {
   }
   const primaryCategory = categories.join(", ");
 
-  const settings = await prisma.platformSetting.findUnique({ where: { id: "default" } });
-  const user = await prisma.user.update({
+  const settings = await db.platformSetting.findUnique({ where: { id: "default" } });
+  const user = await db.user.update({
     where: { id: session.user.id },
     data: {
       name: parsed.data.contactName,
@@ -56,9 +55,9 @@ export async function POST(request: Request) {
     },
   });
 
-  const existing = await prisma.serviceProvider.findUnique({ where: { userId: user.id } });
+  const existing = await db.serviceProvider.findUnique({ where: { userId: user.id } });
   const slug = existing?.slug || (await uniqueProviderSlug(parsed.data.companyName, existing?.id));
-  const provider = await prisma.serviceProvider.upsert({
+  const provider = await db.serviceProvider.upsert({
     where: { userId: user.id },
     update: {
       contactName: parsed.data.contactName,
@@ -79,13 +78,13 @@ export async function POST(request: Request) {
       gstNumber: "",
       address: "",
       city: parsed.data.city,
-      commissionRate: settings?.defaultCommission || new Prisma.Decimal(12),
+      commissionRate: settings?.defaultCommission || new Decimal(12),
       kycStatus: "PENDING",
       onboardingStatus: "PROFILE_INCOMPLETE",
     },
   });
 
-  await prisma.providerMembership.upsert({
+  await db.providerMembership.upsert({
     where: { providerId_userId: { providerId: provider.id, userId: user.id } },
     update: { roleTitle: "Owner / Admin", status: "ACTIVE" },
     create: { providerId: provider.id, userId: user.id, roleTitle: "Owner / Admin" },

@@ -1,15 +1,15 @@
 import { cookies } from "next/headers";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 
 export const STEP_UP_COOKIE = "adpinz-step-up";
 
 export async function getStepUpMinutes() {
-  const settings = await prisma.platformSetting.findUnique({ where: { id: "default" } });
+  const settings = await db.platformSetting.findUnique({ where: { id: "default" } });
   return settings?.stepUpMinutes ?? 15;
 }
 
 export async function hasValidStepUp(userId: string) {
-  const grant = await prisma.stepUpGrant.findFirst({
+  const grant = await db.stepUpGrant.findFirst({
     where: { userId, expiresAt: { gt: new Date() } },
     orderBy: { expiresAt: "desc" },
   });
@@ -19,8 +19,8 @@ export async function hasValidStepUp(userId: string) {
 export async function createStepUp(userId: string) {
   const minutes = await getStepUpMinutes();
   const expiresAt = new Date(Date.now() + minutes * 60 * 1000);
-  await prisma.stepUpGrant.deleteMany({ where: { userId } });
-  await prisma.stepUpGrant.create({ data: { userId, expiresAt } });
+  await db.stepUpGrant.deleteMany({ where: { userId } });
+  await db.stepUpGrant.create({ data: { userId, expiresAt } });
   const store = await cookies();
   store.set(STEP_UP_COOKIE, expiresAt.toISOString(), {
     httpOnly: true,
@@ -32,7 +32,7 @@ export async function createStepUp(userId: string) {
 }
 
 export async function clearStepUp(userId?: string) {
-  if (userId) await prisma.stepUpGrant.deleteMany({ where: { userId } });
+  if (userId) await db.stepUpGrant.deleteMany({ where: { userId } });
   const store = await cookies();
   store.delete(STEP_UP_COOKIE);
 }

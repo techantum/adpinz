@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { consumeOtp, issueOtp } from "@/lib/otp";
 import { maskEmail } from "@/lib/mask";
 import { logAuthActivity } from "@/lib/activity";
@@ -15,10 +15,10 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json({ error: "Enter a valid new email address." }, { status: 400 });
 
   const email = parsed.data.email.toLowerCase();
-  const taken = await prisma.user.findUnique({ where: { email } });
+  const taken = await db.user.findUnique({ where: { email } });
   if (taken) return Response.json({ error: "This email is already used by another Adpinz account." }, { status: 409 });
 
-  await prisma.user.update({ where: { id: session.user.id }, data: { pendingEmail: email } });
+  await db.user.update({ where: { id: session.user.id }, data: { pendingEmail: email } });
   const result = await issueOtp(email, "EMAIL_CHANGE", "email");
   if (!result.ok) return Response.json({ error: result.error }, { status: 429 });
   return Response.json({ maskedEmail: maskEmail(email), ...result });
@@ -30,14 +30,14 @@ export async function PATCH(request: Request) {
   const parsed = z.object({ otp: z.string().min(4) }).safeParse(await request.json());
   if (!parsed.success) return Response.json({ error: "Enter the verification code sent to the new email." }, { status: 400 });
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  const user = await db.user.findUnique({ where: { id: session.user.id } });
   if (!user?.pendingEmail) return Response.json({ error: "Request an email change first." }, { status: 400 });
 
   const result = await consumeOtp(user.pendingEmail, parsed.data.otp, "EMAIL_CHANGE");
   if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
 
   const previous = user.email;
-  await prisma.user.update({
+  await db.user.update({
     where: { id: user.id },
     data: { email: user.pendingEmail, pendingEmail: null, emailVerified: new Date() },
   });

@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 
@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     const q = (url.searchParams.get("q") || "").trim().toLowerCase();
     const partnerId = url.searchParams.get("partnerId") || "";
 
-    const bookings = await prisma.booking.findMany({
+    const bookings = await db.booking.findMany({
       where: partnerId ? { providerId: partnerId } : undefined,
       include: { listing: true, provider: true, advertiser: true, payments: true, invoice: true, agent: true },
       orderBy: { createdAt: "desc" },

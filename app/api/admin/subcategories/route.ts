@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { ensureCatalogMasters } from "@/lib/catalog-bootstrap";
 import { CATALOG_STATUSES, emptyConfig, parseConfig, slugify } from "@/lib/catalog-config";
@@ -25,15 +25,15 @@ export async function GET(request: Request) {
     await ensureCatalogMasters();
     const url = new URL(request.url);
     const categoryId = url.searchParams.get("categoryId") || "";
-    const items = await prisma.subcategory.findMany({
+    const items = await db.subcategory.findMany({
       where: categoryId ? { categoryId } : undefined,
       include: { category: true, listings: { select: { id: true } } },
       orderBy: { displayOrder: "asc" },
     });
     const [materials, inclusions, categories] = await Promise.all([
-      prisma.catalogMaterial.findMany({ orderBy: { name: "asc" } }),
-      prisma.catalogInclusion.findMany({ orderBy: { displayOrder: "asc" } }),
-      prisma.serviceCategory.findMany({ orderBy: { displayOrder: "asc" } }),
+      db.catalogMaterial.findMany({ orderBy: { name: "asc" } }),
+      db.catalogInclusion.findMany({ orderBy: { displayOrder: "asc" } }),
+      db.serviceCategory.findMany({ orderBy: { displayOrder: "asc" } }),
     ]);
     return Response.json({
       subcategories: items.map((item) => ({
@@ -61,15 +61,15 @@ export async function POST(request: Request) {
     await requireRole(["superadmin"]);
     const parsed = createSchema.safeParse(await request.json());
     if (!parsed.success) return Response.json({ error: "Enter subcategory name, code, parent category, and display order." }, { status: 400 });
-    const category = await prisma.serviceCategory.findUnique({ where: { id: parsed.data.categoryId } });
+    const category = await db.serviceCategory.findUnique({ where: { id: parsed.data.categoryId } });
     if (!category) return Response.json({ error: "Select a valid parent category." }, { status: 400 });
     const code = parsed.data.code.trim().toUpperCase();
     const slug = await uniqueSubcategorySlug(slugify(parsed.data.slug || parsed.data.name));
-    const duplicate = await prisma.subcategory.findFirst({
+    const duplicate = await db.subcategory.findFirst({
       where: { OR: [{ code }, { slug }, { name: { equals: parsed.data.name.trim(), mode: "insensitive" }, categoryId: category.id }] },
     });
     if (duplicate) return Response.json({ error: "A subcategory with this name, code, or slug already exists." }, { status: 409 });
-    const created = await prisma.subcategory.create({
+    const created = await db.subcategory.create({
       data: {
         categoryId: category.id,
         name: parsed.data.name.trim(),

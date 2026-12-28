@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { decimal } from "@/lib/format";
 import { ScreenPage } from "@/components/stitch/ScreenPage";
 import { CartScreen } from "@/components/screens/cart";
@@ -13,7 +13,7 @@ export const metadata = {
 export default async function CartPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login?next=/cart");
-  const settings = await prisma.platformSetting.findUnique({ where: { id: "default" } });
+  const settings = await db.platformSetting.findUnique({ where: { id: "default" } });
   return (
     <ScreenPage>
       <CartScreen />

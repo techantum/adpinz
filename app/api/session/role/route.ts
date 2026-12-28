@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { dashboardForRole, listWorkspaces } from "@/lib/workspaces";
 import { logAuthActivity } from "@/lib/activity";
 
@@ -21,10 +21,10 @@ export async function POST(request: Request) {
   );
   if (!match) return Response.json({ error: "This workspace is not assigned to your account." }, { status: 403 });
 
-  const role = await prisma.role.findUnique({ where: { slug: match.roleSlug } });
+  const role = await db.role.findUnique({ where: { slug: match.roleSlug } });
   if (!role) return Response.json({ error: "Role not assigned to this account." }, { status: 403 });
 
-  await prisma.user.update({
+  await db.user.update({
     where: { id: session.user.id },
     data: { activeRoleId: role.id },
   });

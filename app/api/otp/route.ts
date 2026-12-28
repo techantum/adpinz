@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { issueOtp } from "@/lib/otp";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { maskEmail } from "@/lib/mask";
 import { verifyRecaptcha } from "@/lib/recaptcha";
 import { detectPortal } from "@/lib/portal";
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   if (!captcha.ok) return Response.json({ error: captcha.error }, { status: 400 });
   const email = parsed.data.email.toLowerCase();
   if (detectPortal(request.headers.get("host")) === "admin") {
-    const admin = await prisma.user.findFirst({
+    const admin = await db.user.findFirst({
       where: { email, roles: { some: { role: { slug: "superadmin" } } } },
     });
     if (!admin) {
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   if (!result.ok) {
     return Response.json({ error: result.error, cooldownSeconds: result.cooldownSeconds }, { status: 429 });
   }
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await db.user.findUnique({ where: { email } });
   return Response.json({
     email,
     knownUser: Boolean(user),

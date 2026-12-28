@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { sendNoticeEmail } from "@/lib/mail";
 import { verifyRecaptcha } from "@/lib/recaptcha";
 
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   const captcha = await verifyRecaptcha(parsed.data.recaptchaToken, "newsletter");
   if (!captcha.ok) return Response.json({ error: captcha.error }, { status: 400 });
   const email = parsed.data.email.toLowerCase();
-  await prisma.newsletterSubscriber.upsert({
+  await db.newsletterSubscriber.upsert({
     where: { email },
     update: {},
     create: { email },

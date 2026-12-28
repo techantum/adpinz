@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 
 function overlaps(startA: Date, endA: Date, startB: Date, endB: Date) {
   return startA < endB && startB < endA;
@@ -6,10 +6,10 @@ function overlaps(startA: Date, endA: Date, startB: Date, endB: Date) {
 
 export async function listingHasConflict(listingId: string, startDate: Date, endDate: Date) {
   const [slots, bookings] = await Promise.all([
-    prisma.listingAvailability.findMany({
+    db.listingAvailability.findMany({
       where: { listingId, status: { in: ["BOOKED", "BLOCKED"] } },
     }),
-    prisma.booking.findMany({
+    db.booking.findMany({
       where: {
         listingId,
         status: { notIn: ["CANCELLED"] },
@@ -33,10 +33,10 @@ export async function assertListingAvailable(listingId: string, startDate: Date,
 export async function unavailableListingIds(listingIds: string[], startDate: Date, endDate: Date) {
   if (!listingIds.length) return new Set<string>();
   const [slots, bookings] = await Promise.all([
-    prisma.listingAvailability.findMany({
+    db.listingAvailability.findMany({
       where: { listingId: { in: listingIds }, status: { in: ["BOOKED", "BLOCKED"] } },
     }),
-    prisma.booking.findMany({
+    db.booking.findMany({
       where: {
         listingId: { in: listingIds },
         status: { notIn: ["CANCELLED"] },

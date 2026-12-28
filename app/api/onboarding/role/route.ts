@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { logAuthActivity } from "@/lib/activity";
 
 const schema = z.object({
@@ -13,18 +13,18 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return Response.json({ error: "Select how you would like to use Adpinz." }, { status: 400 });
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  const user = await db.user.findUnique({ where: { id: session.user.id } });
   if (!user) return Response.json({ error: "Account not found." }, { status: 404 });
   if (user.onboardingStatus === "COMPLETE" && user.activeRoleId) {
     return Response.json({ error: "Your role is already assigned." }, { status: 400 });
   }
 
-  const role = await prisma.role.findUnique({ where: { slug: parsed.data.role } });
+  const role = await db.role.findUnique({ where: { slug: parsed.data.role } });
   if (!role) return Response.json({ error: "Role is not available." }, { status: 400 });
 
-  await prisma.userRole.deleteMany({ where: { userId: user.id } });
-  await prisma.userRole.create({ data: { userId: user.id, roleId: role.id } });
-  await prisma.user.update({
+  await db.userRole.deleteMany({ where: { userId: user.id } });
+  await db.userRole.create({ data: { userId: user.id, roleId: role.id } });
+  await db.user.update({
     where: { id: user.id },
     data: { activeRoleId: role.id, onboardingStatus: "PENDING_PROFILE" },
   });

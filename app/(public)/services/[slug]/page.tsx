@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { ScreenPage } from "@/components/stitch/ScreenPage";
 import { ServiceDetailScreen } from "@/components/screens/service-detail";
 import { MarketplaceHydrator } from "@/components/marketplace/MarketplaceHydrator";
@@ -8,7 +8,7 @@ import { resolvePublicPartner } from "@/lib/partner-context";
 
 export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const listing = await prisma.mediaListing.findUnique({
+  const listing = await db.mediaListing.findUnique({
     where: { slug },
     include: { genre: true, category: true, provider: true, availability: true },
   });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { CATALOG_STATUSES, parseConfig, slugify } from "@/lib/catalog-config";
 import { serializeSubcategory, subcategoryUsage, uniqueSubcategorySlug } from "@/lib/catalog-admin";
@@ -34,17 +34,17 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   try {
     await requireRole(["superadmin"]);
     const { id } = await context.params;
-    const existing = await prisma.subcategory.findUnique({ where: { id } });
+    const existing = await db.subcategory.findUnique({ where: { id } });
     if (!existing) return Response.json({ error: "Subcategory not found." }, { status: 404 });
     const parsed = updateSchema.safeParse(await request.json());
     if (!parsed.success) return Response.json({ error: "Check the subcategory fields and try again." }, { status: 400 });
     const code = parsed.data.code?.trim().toUpperCase();
     if (code) {
-      const clash = await prisma.subcategory.findFirst({ where: { code, id: { not: id } } });
+      const clash = await db.subcategory.findFirst({ where: { code, id: { not: id } } });
       if (clash) return Response.json({ error: "Subcategory code must be unique." }, { status: 409 });
     }
     const slug = parsed.data.slug ? await uniqueSubcategorySlug(slugify(parsed.data.slug), id) : undefined;
-    await prisma.subcategory.update({
+    await db.subcategory.update({
       where: { id },
       data: {
         categoryId: parsed.data.categoryId,
@@ -70,14 +70,14 @@ export async function DELETE(_request: Request, context: { params: Promise<{ id:
   try {
     await requireRole(["superadmin"]);
     const { id } = await context.params;
-    const existing = await prisma.subcategory.findUnique({ where: { id } });
+    const existing = await db.subcategory.findUnique({ where: { id } });
     if (!existing) return Response.json({ error: "Subcategory not found." }, { status: 404 });
     const usage = await subcategoryUsage(id);
     if (usage.listings || usage.bookings) {
-      await prisma.subcategory.update({ where: { id }, data: { status: "ARCHIVED" } });
+      await db.subcategory.update({ where: { id }, data: { status: "ARCHIVED" } });
       return Response.json({ archived: true, usage, message: "Subcategory is in use and was archived." });
     }
-    await prisma.subcategory.delete({ where: { id } });
+    await db.subcategory.delete({ where: { id } });
     return Response.json({ deleted: true });
   } catch (error) {
     return jsonError(error);

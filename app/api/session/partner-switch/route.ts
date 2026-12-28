@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { findProviderBySlug } from "@/lib/provider-slug";
 import { resolvePartnerAccess } from "@/lib/partner-access";
 import { partnerOrigin } from "@/lib/portal";
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  const agent = await prisma.agent.findUnique({
+  const agent = await db.agent.findUnique({
     where: { userId: session.user.id },
     include: { relationships: { where: { status: "ACTIVE" }, include: { partner: true } } },
   });

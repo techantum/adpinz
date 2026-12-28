@@ -1,11 +1,11 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { logAudit, notifyUser } from "@/lib/audit";
 import { sendNoticeEmail } from "@/lib/mail";
 import { partnerOrigin } from "@/lib/portal";
 import { nextAgentCode } from "@/lib/codes";
 
 export async function findAgentByEmail(email: string) {
-  return prisma.agent.findUnique({
+  return db.agent.findUnique({
     where: { email: email.toLowerCase() },
     include: { user: true, relationships: { include: { partner: true } } },
   });
@@ -18,7 +18,7 @@ export async function findAgentByContact(email?: string, phone?: string) {
   }
   const digits = (phone || "").replace(/\D/g, "");
   if (digits.length >= 8) {
-    return prisma.agent.findFirst({
+    return db.agent.findFirst({
       where: { phone: { contains: digits.slice(-10) } },
       include: { user: true, relationships: { include: { partner: true } } },
     });
@@ -38,21 +38,21 @@ export async function inviteAgentToPartner(input: {
   host?: string | null;
 }) {
   const email = input.email.trim().toLowerCase();
-  const partner = await prisma.serviceProvider.findUnique({ where: { id: input.partnerId } });
+  const partner = await db.serviceProvider.findUnique({ where: { id: input.partnerId } });
   if (!partner) throw Object.assign(new Error("Partner not found."), { status: 404 });
 
-  const existingUser = await prisma.user.findUnique({ where: { email } });
+  const existingUser = await db.user.findUnique({ where: { email } });
   const existingAgent = (await findAgentByContact(email, input.phone)) || null;
 
   if (existingAgent) {
-    const current = await prisma.partnerAgentRelationship.findUnique({
+    const current = await db.partnerAgentRelationship.findUnique({
       where: { partnerId_agentId: { partnerId: partner.id, agentId: existingAgent.id } },
     });
     if (current && current.status !== "REMOVED") {
       throw Object.assign(new Error("This Agent is already linked to your Partner workspace."), { status: 409 });
     }
     const relationship = current
-      ? await prisma.partnerAgentRelationship.update({
+      ? await db.partnerAgentRelationship.update({
           where: { id: current.id },
           data: {
             status: "INVITED",
@@ -64,7 +64,7 @@ export async function inviteAgentToPartner(input: {
             notes: input.notes || null,
           },
         })
-      : await prisma.partnerAgentRelationship.create({
+      : await db.partnerAgentRelationship.create({
           data: {
             partnerId: partner.id,
             agentId: existingAgent.id,
@@ -100,7 +100,7 @@ export async function inviteAgentToPartner(input: {
 
   const user =
     existingUser ||
-    (await prisma.user.create({
+    (await db.user.create({
       data: {
         email,
         name: input.name.trim() || email.split("@")[0],
@@ -110,16 +110,16 @@ export async function inviteAgentToPartner(input: {
       },
     }));
 
-  const agentRole = await prisma.role.findUnique({ where: { slug: "agent" } });
+  const agentRole = await db.role.findUnique({ where: { slug: "agent" } });
   if (agentRole) {
-    await prisma.userRole.upsert({
+    await db.userRole.upsert({
       where: { userId_roleId: { userId: user.id, roleId: agentRole.id } },
       update: {},
       create: { userId: user.id, roleId: agentRole.id },
     });
   }
 
-  const agent = await prisma.agent.create({
+  const agent = await db.agent.create({
     data: {
       userId: user.id,
       agentCode: await nextAgentCode(),
@@ -132,7 +132,7 @@ export async function inviteAgentToPartner(input: {
     },
   });
 
-  const relationship = await prisma.partnerAgentRelationship.create({
+  const relationship = await db.partnerAgentRelationship.create({
     data: {
       partnerId: partner.id,
       agentId: agent.id,
@@ -172,14 +172,14 @@ export async function setAgentRelationshipStatus(input: {
   actorId: string;
   status: "ACTIVE" | "INACTIVE" | "SUSPENDED" | "REMOVED";
 }) {
-  const relationship = await prisma.partnerAgentRelationship.findFirst({
+  const relationship = await db.partnerAgentRelationship.findFirst({
     where: { id: input.relationshipId, partnerId: input.partnerId },
     include: { agent: true, partner: true },
   });
   if (!relationship) throw Object.assign(new Error("Agent relationship not found."), { status: 404 });
 
   const now = new Date();
-  const updated = await prisma.partnerAgentRelationship.update({
+  const updated = await db.partnerAgentRelationship.update({
     where: { id: relationship.id },
     data: {
       status: input.status,

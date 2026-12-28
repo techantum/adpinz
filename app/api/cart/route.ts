@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { jsonError, requireUser } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 import { partnerSlugFromHost } from "@/lib/portal";
@@ -14,7 +14,7 @@ const addSchema = z.object({
 export async function GET() {
   try {
     const user = await requireUser();
-    const items = await prisma.cartItem.findMany({
+    const items = await db.cartItem.findMany({
       where: { userId: user.id },
       include: { listing: { include: { genre: true, provider: true } } },
     });
@@ -46,12 +46,12 @@ export async function POST(request: Request) {
     const hostSlug = partnerSlugFromHost(request.headers.get("host"));
     if (hostSlug) {
       const partner = await findProviderBySlug(hostSlug);
-      const listing = await prisma.mediaListing.findUnique({ where: { id: parsed.data.listingId } });
+      const listing = await db.mediaListing.findUnique({ where: { id: parsed.data.listingId } });
       if (!partner || !listing || listing.providerId !== partner.id) {
         return Response.json({ error: "This listing is not available on this Partner site." }, { status: 403 });
       }
     }
-    const item = await prisma.cartItem.upsert({
+    const item = await db.cartItem.upsert({
       where: { userId_listingId: { userId: user.id, listingId: parsed.data.listingId } },
       update: { durationMonths: parsed.data.durationMonths },
       create: {
@@ -73,7 +73,7 @@ export async function PATCH(request: Request) {
     const body = await request.json();
     const id = String(body.id || "");
     const durationMonths = Number(body.durationMonths || 1);
-    await prisma.cartItem.updateMany({
+    await db.cartItem.updateMany({
       where: { id, userId: user.id },
       data: { durationMonths },
     });
@@ -89,7 +89,7 @@ export async function DELETE(request: Request) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id) return Response.json({ error: "Missing id" }, { status: 400 });
-    await prisma.cartItem.deleteMany({ where: { id, userId: user.id } });
+    await db.cartItem.deleteMany({ where: { id, userId: user.id } });
     return Response.json({ ok: true });
   } catch (error) {
     return jsonError(error);

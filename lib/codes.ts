@@ -1,12 +1,12 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 
 async function nextCode(prefix: "PT" | "AG") {
   const codes =
     prefix === "PT"
-      ? (await prisma.serviceProvider.findMany({ where: { partnerCode: { not: null } }, select: { partnerCode: true } })).map(
+      ? (await db.serviceProvider.findMany({ where: { partnerCode: { not: null } }, select: { partnerCode: true } })).map(
           (row) => row.partnerCode
         )
-      : (await prisma.agent.findMany({ where: { agentCode: { not: null } }, select: { agentCode: true } })).map((row) => row.agentCode);
+      : (await db.agent.findMany({ where: { agentCode: { not: null } }, select: { agentCode: true } })).map((row) => row.agentCode);
   const used = new Set(codes.filter(Boolean) as string[]);
   let number = used.size + 1;
   while (used.has(`${prefix}-${String(number).padStart(4, "0")}`)) number += 1;
