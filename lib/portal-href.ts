@@ -2,7 +2,6 @@ import {
   adminInternalPath,
   customerInternalPath,
   detectPortal,
-  partnerOrigin,
   partnerSlugFromHost,
   providerInternalPath,
   providerPublicPath,
@@ -117,9 +116,7 @@ export function toPublicHref(href: string) {
       return `${origin("customer")}/profile${suffix}`;
     }
     if (path === "/provider" || path.startsWith("/provider/")) {
-      const slug = path.split("/").filter(Boolean)[1];
-      if (slug) return `${partnerOrigin(slug, window.location.host, window.location.protocol.replace(":", ""))}/dashboard${suffix}`;
-      const rest = path === "/provider" ? "/" : path;
+      const rest = path === "/provider" || path === "/provider/dashboard" ? "/" : path;
       return `${origin("provider")}${rest}${suffix}`;
     }
     if (path === "/admin" || path.startsWith("/admin/")) {

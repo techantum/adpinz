@@ -875,7 +875,7 @@ export function ServiceDetailScreen({ listing }: { listing: ServiceDetailListing
             <div className={"pt-2"}>
 
 
-              <a href={"/provider/enquiries-quotations"} className={"inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors"}>
+              <a href={"/contact"} className={"inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow transition-colors"}>
 
 
                 <span className={"material-symbols-outlined text-[18px]"}>

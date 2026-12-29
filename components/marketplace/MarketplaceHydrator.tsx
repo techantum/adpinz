@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { campaignToday, inr } from "@/lib/format";
+import { partnerSlugFromHost } from "@/lib/portal";
 import { categoryLabel, inferListingService, listingPackages } from "@/lib/service-catalog";
 import { markAdpinzHydrated } from "@/components/stitch/hydration";
 import { bindPlacesAutocomplete } from "@/lib/places-client";
@@ -73,7 +74,7 @@ type Campaign = {
 };
 
 function listingHref(slug: string) {
-  if (typeof window !== "undefined" && window.location.hostname !== "localhost" && !window.location.hostname.startsWith("www.") && !window.location.hostname.startsWith("app.") && !window.location.hostname.startsWith("admin.") && !window.location.hostname.startsWith("provider.")) {
+  if (typeof window !== "undefined" && partnerSlugFromHost(window.location.host)) {
     return `/listings/${slug}`;
   }
   return `/services/${slug}`;

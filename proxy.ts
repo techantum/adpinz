@@ -115,6 +115,9 @@ export function proxy(request: NextRequest) {
   }
 
   if (portal === "public") {
+    if (/^\/listings\/[^/]+\/?$/.test(pathname)) {
+      return redirect(`${pathname.replace("/listings/", "/services/")}${search}`);
+    }
     if (pathname === "/admin" || pathname.startsWith("/admin/")) {
       if (useAdminPaths) return hasSession(request) ? NextResponse.next() : loginRedirect();
       return redirect(`${adminPublicPath(pathname)}${search}`, "admin");
