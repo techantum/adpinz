@@ -219,10 +219,20 @@ export function PartnerForm({ partnerId }: { partnerId?: string }) {
             </section>
             <section className={`${cardClass} p-5 space-y-3`}>
               <h3 className="font-label text-label-lg">Partner Portal Link</h3>
+              <p className="font-label text-label-sm">Partner Landing Page</p>
+              <div className="flex gap-2">
+                <input readOnly value={urls.publicPortal} className={`${fieldClass} flex-1 bg-surface-subtle`} />
+                <button type="button" onClick={() => navigator.clipboard.writeText(urls.publicPortal)} className={btnSecondary}>Copy</button>
+              </div>
               <p className="font-label text-label-sm">Partner Login URL</p>
               <div className="flex gap-2">
                 <input readOnly value={urls.publicLogin} className={`${fieldClass} flex-1 bg-surface-subtle`} />
                 <button type="button" onClick={() => navigator.clipboard.writeText(urls.publicLogin)} className={btnSecondary}>Copy</button>
+              </div>
+              <p className="font-label text-label-sm">Partner Dashboard</p>
+              <div className="flex gap-2">
+                <input readOnly value={urls.publicDashboard} className={`${fieldClass} flex-1 bg-surface-subtle`} />
+                <button type="button" onClick={() => navigator.clipboard.writeText(urls.publicDashboard)} className={btnSecondary}>Copy</button>
               </div>
               <p className="font-body text-body-sm text-on-surface-muted">Share this link with your partner for portal access. Local: {urls.login}</p>
             </section>

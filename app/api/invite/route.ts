@@ -157,6 +157,6 @@ export async function POST() {
 
   return Response.json({
     ok: true,
-    href: `${partnerOrigin(agentInvite.partner.slug, host, proto)}/dashboard`,
+    href: `${partnerOrigin(agentInvite.agent.slug, host, proto)}/dashboard`,
   });
 }

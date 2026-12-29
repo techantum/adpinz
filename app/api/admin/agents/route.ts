@@ -17,6 +17,8 @@ export async function GET() {
       agents: agents.map((agent) => ({
         id: agent.id,
         agentCode: agent.agentCode || "",
+        slug: agent.slug,
+        dashboardUrl: `https://partner.adpinz.com/${agent.slug}/dashboard`,
         name: agent.name,
         email: agent.email,
         phone: agent.phone || "",

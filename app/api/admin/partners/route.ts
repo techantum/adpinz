@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { nextPartnerCode } from "@/lib/codes";
-import { INDIAN_STATES, PARTNER_SERVICES, STATE_CITIES, partnerEnabled, servicesFromValue } from "@/lib/partner-catalog";
+import { INDIAN_STATES, PARTNER_SERVICES, PARTNER_TYPES, STATE_CITIES, partnerEnabled, servicesFromValue } from "@/lib/partner-catalog";
 import { createManagedPartner, serializePartner } from "@/lib/partner-admin";
 
 export async function GET(request: Request) {
@@ -10,8 +10,9 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const q = (url.searchParams.get("q") || "").trim().toLowerCase();
     const state = url.searchParams.get("state") || "";
-    const city = url.searchParams.get("city") || "";
-    const service = url.searchParams.get("service") || "";
+    const city = url.searchParams.get("city") || url.searchParams.get("location") || "";
+    const service = url.searchParams.get("service") || url.searchParams.get("category") || "";
+    const partnerType = url.searchParams.get("partnerType") || "";
     const status = url.searchParams.get("status") || "";
     const page = Math.max(1, Number(url.searchParams.get("page") || 1));
     const pageSize = Math.min(50, Math.max(1, Number(url.searchParams.get("pageSize") || 10)));
@@ -31,9 +32,10 @@ export async function GET(request: Request) {
       if (state && provider.state !== state) return false;
       if (city && provider.city !== city) return false;
       if (service && !services.includes(service) && !provider.primaryCategory.toLowerCase().includes(service.toLowerCase())) return false;
+      if (partnerType && provider.partnerType !== partnerType) return false;
       const enabled = partnerEnabled(provider.kycStatus, provider.loginEnabled, provider.isDraft);
-      if (status === "Enabled" && !enabled) return false;
-      if (status === "Disabled" && enabled) return false;
+      if ((status === "Enabled" || status === "Active") && !enabled) return false;
+      if ((status === "Disabled" || status === "Inactive") && enabled) return false;
       if (status === "Draft" && !provider.isDraft) return false;
       return true;
     });
@@ -59,6 +61,7 @@ export async function GET(request: Request) {
         cities,
         citiesByState: STATE_CITIES,
         services: PARTNER_SERVICES,
+        partnerTypes: Array.from(new Set([...PARTNER_TYPES, ...providers.map((provider) => provider.partnerType).filter(Boolean)])),
       },
     });
   } catch (error) {

@@ -11,8 +11,9 @@ import {
   type SpecRangeGroup,
   type SubcategoryConfig,
 } from "@/lib/catalog-config";
-import { resolvePublicPartner } from "@/lib/partner-context";
-import { partnerSlugFromHost } from "@/lib/portal";
+import { resolveRequestPartnerFromHttp } from "@/lib/partner-context";
+import { detectPortal } from "@/lib/portal";
+import { partnerIsPubliclyAvailable } from "@/lib/partner-access";
 
 export type SearchQuery = {
   q: string;
@@ -381,9 +382,9 @@ export async function runPublicSearch(request: Request) {
   await ensureCatalogMasters();
   const url = new URL(request.url);
   const query = parseSearchQuery(url.searchParams);
-  const hostSlug = partnerSlugFromHost(request.headers.get("host"));
-  const scoped = hostSlug ? await resolvePublicPartner() : { partner: null, state: "ready" as const };
-  if (hostSlug && scoped.state !== "ready") {
+  const partnerPortal = detectPortal(request.headers.get("host")) === "partner";
+  const partner = partnerPortal ? await resolveRequestPartnerFromHttp(request) : null;
+  if (partnerPortal && (!partner || !partnerIsPubliclyAvailable(partner))) {
     return emptyPayload(query);
   }
 
@@ -403,7 +404,7 @@ export async function runPublicSearch(request: Request) {
       where: {
         approvalStatus: "APPROVED",
         status: "ACTIVE",
-        ...(scoped.partner ? { providerId: scoped.partner.id } : { provider: { kycStatus: "APPROVED", onboardingStatus: "APPROVED" } }),
+        ...(partner ? { providerId: partner.id } : { provider: { kycStatus: "APPROVED", onboardingStatus: "APPROVED" } }),
       },
       include: { category: true, genre: true, provider: true, availability: true, subcategory: true },
       orderBy: { createdAt: "desc" },
@@ -771,7 +772,7 @@ export async function runPublicSearch(request: Request) {
   return {
     query,
     suggested,
-    partnerScoped: Boolean(scoped.partner),
+    partnerScoped: Boolean(partner),
     categories: visibleCategories,
     subcategories: visibleSubcategories,
     locations: {

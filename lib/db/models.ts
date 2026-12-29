@@ -294,6 +294,8 @@ export type Agent = {
   id: string;
   userId: string;
   agentCode: string | null;
+  slug: string;
+  previousSlug: string | null;
   name: string;
   email: string;
   phone: string | null;
@@ -316,6 +318,7 @@ export type PartnerAgentRelationship = {
   createdById: string;
   notes: string | null;
   permissionsJson: JsonValue;
+  loginEnabled: boolean;
 };
 
 export type Notification = {
@@ -1218,6 +1221,8 @@ export type Models = {
       id?: string;
       userId: string;
       agentCode?: string | null;
+      slug: string;
+      previousSlug?: string | null;
       name: string;
       email: string;
       phone?: string | null;
@@ -1231,6 +1236,8 @@ export type Models = {
       id?: string;
       userId?: string;
       agentCode?: string | null;
+      slug?: string;
+      previousSlug?: string | null;
       name?: string;
       email?: string;
       phone?: string | null;
@@ -1261,6 +1268,7 @@ export type Models = {
       createdById: string;
       notes?: string | null;
       permissionsJson?: InputJsonValue;
+      loginEnabled?: boolean;
     };
     update: {
       id?: string;
@@ -1274,6 +1282,7 @@ export type Models = {
       createdById?: string;
       notes?: string | null;
       permissionsJson?: InputJsonValue;
+      loginEnabled?: boolean;
     };
     compound: {
       partnerId_agentId?: { partnerId: string; agentId: string };

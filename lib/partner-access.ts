@@ -18,7 +18,7 @@ export async function userIsActiveAgent(userId: string, partnerId: string) {
     where: { userId },
     include: {
       relationships: {
-        where: { partnerId, status: "ACTIVE" },
+        where: { partnerId, status: "ACTIVE", loginEnabled: true },
         take: 1,
       },
     },
@@ -46,6 +46,7 @@ export async function resolvePartnerAccess(userId: string, partnerId: string) {
     agentId: agent.id,
     relationshipStatus: relationship.status,
     relationshipId: relationship.id,
+    loginEnabled: relationship.loginEnabled,
   };
 }
 
@@ -54,7 +55,7 @@ export async function listActiveAgentPartners(userId: string) {
     where: { userId },
     include: {
       relationships: {
-        where: { status: "ACTIVE" },
+        where: { status: "ACTIVE", loginEnabled: true },
         include: { partner: true },
         orderBy: { invitedAt: "asc" },
       },

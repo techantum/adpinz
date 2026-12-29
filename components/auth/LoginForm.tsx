@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { getRecaptchaToken, preloadRecaptcha } from "@/lib/recaptcha-client";
 
-export function LoginForm({ brand }: { brand?: { name: string; logo?: string } }) {
+export function LoginForm({ brand, blockedMessage }: { brand?: { name: string; logo?: string }; blockedMessage?: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const [email, setEmail] = useState("");
@@ -116,6 +116,17 @@ export function LoginForm({ brand }: { brand?: { name: string; logo?: string } }
     }
     const next = params.get("next") || "";
     window.location.href = `/api/auth/google-start?next=${encodeURIComponent(next)}`;
+  }
+
+  if (blockedMessage) {
+    return (
+      <AuthShell brand={brand}>
+        <div className="w-full max-w-[460px] space-y-4 rounded-xl border border-surface/50 bg-surface/85 p-6 text-center shadow-xl backdrop-blur-md sm:p-8">
+          <h1 className="font-display text-headline-lg text-on-surface">Partner login required</h1>
+          <p className="font-body text-body-md text-on-surface">{blockedMessage}</p>
+        </div>
+      </AuthShell>
+    );
   }
 
   return (

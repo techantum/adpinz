@@ -1033,6 +1033,8 @@
       "id",
       "userId",
       "agentCode",
+      "slug",
+      "previousSlug",
       "name",
       "email",
       "phone",
@@ -1050,6 +1052,12 @@
     ],
     "cuid": [
       "id"
+    ],
+    "uniques": [
+      ["userId"],
+      ["email"],
+      ["agentCode"],
+      ["slug"]
     ],
     "relations": {
       "user": {
@@ -1087,7 +1095,8 @@
       "deactivatedAt",
       "createdById",
       "notes",
-      "permissionsJson"
+      "permissionsJson",
+      "loginEnabled"
     ],
     "id": [
       "id"

@@ -1,17 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AdminChrome, statusChip } from "@/components/portal/AdminChrome";
+import { AdminChrome } from "@/components/portal/AdminChrome";
 import { ScreenPage } from "@/components/stitch/ScreenPage";
-import { PartnerBanner, PartnerListTabs } from "@/components/admin/partner/PartnerBanner";
-import { btnPrimary, btnSecondary, btnTable, btnTableDanger, cardClass, fieldClass, tableHeadClass } from "@/components/portal/buttons";
-import { INDIAN_STATES, PARTNER_SERVICES, STATE_CITIES } from "@/lib/partner-catalog";
+import { PartnerBanner } from "@/components/admin/partner/PartnerBanner";
+import { StatusToggle } from "@/components/admin/category/CategoryBanner";
+import { btnIcon, btnPrimary, btnSecondary, cardClass, fieldClass, tableHeadClass } from "@/components/portal/buttons";
+import { PARTNER_SERVICES, PARTNER_TYPES } from "@/lib/partner-catalog";
 
 type PartnerRow = {
   id: string;
   serial: number;
   partnerCode: string;
   companyName: string;
+  partnerType: string;
+  contactName: string;
   city: string;
   state: string;
   services: string[];
@@ -21,32 +24,62 @@ type PartnerRow = {
   isDraft: boolean;
 };
 
+function partnerTypeClass(type: string) {
+  if (type === "Media Owner") return "bg-[#dbeafe] text-[#1d4ed8]";
+  if (type === "Agency") return "bg-[#ede9fe] text-[#6d28d9]";
+  if (type === "Fleet Operator" || type === "Reseller") return "bg-[#dcfce7] text-[#15803d]";
+  if (type === "Vendor" || type === "Aggregator") return "bg-[#ffedd5] text-[#c2410c]";
+  return "bg-surface-subtle text-on-surface";
+}
+
+function formatPhone(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length === 10) return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  if (digits.length === 12 && digits.startsWith("91")) return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  return phone || "—";
+}
+
+function pageItems(page: number, pages: number) {
+  if (pages <= 7) return Array.from({ length: pages }, (_, index) => index + 1);
+  const items: Array<number | "…"> = [1];
+  const start = Math.max(2, page - 1);
+  const end = Math.min(pages - 1, page + 1);
+  if (start > 2) items.push("…");
+  for (let value = start; value <= end; value += 1) items.push(value);
+  if (end < pages - 1) items.push("…");
+  items.push(pages);
+  return items;
+}
+
 export function PartnersList() {
   const [q, setQ] = useState("");
-  const [state, setState] = useState("");
-  const [city, setCity] = useState("");
-  const [service, setService] = useState("");
+  const [partnerType, setPartnerType] = useState("");
+  const [location, setLocation] = useState("");
   const [status, setStatus] = useState("");
+  const [category, setCategory] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [rows, setRows] = useState<PartnerRow[]>([]);
   const [total, setTotal] = useState(0);
+  const [locations, setLocations] = useState<string[]>([]);
+  const [partnerTypes, setPartnerTypes] = useState<string[]>([...PARTNER_TYPES]);
+  const [categories, setCategories] = useState<string[]>([...PARTNER_SERVICES]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
-  const cities = useMemo(() => (state ? STATE_CITIES[state] || [] : Array.from(new Set(Object.values(STATE_CITIES).flat()))), [state]);
   const pages = Math.max(1, Math.ceil(total / pageSize));
+  const numbers = useMemo(() => pageItems(page, pages), [page, pages]);
 
-  async function load(nextPage = page) {
+  async function load(nextPage = page, filters = { q, partnerType, location, status, category, pageSize }) {
     setLoading(true);
     const params = new URLSearchParams({
-      q,
-      state,
-      city,
-      service,
-      status,
+      q: filters.q,
+      partnerType: filters.partnerType,
+      location: filters.location,
+      status: filters.status,
+      category: filters.category,
       page: String(nextPage),
-      pageSize: String(pageSize),
+      pageSize: String(filters.pageSize),
     });
     const response = await fetch(`/api/admin/partners?${params}`);
     const payload = await response.json();
@@ -59,6 +92,9 @@ export function PartnersList() {
     setRows(payload.partners || []);
     setTotal(payload.total || 0);
     setPage(payload.page || nextPage);
+    if (payload.filters?.cities) setLocations(payload.filters.cities);
+    if (payload.filters?.partnerTypes) setPartnerTypes(payload.filters.partnerTypes);
+    if (payload.filters?.services) setCategories(payload.filters.services);
   }
 
   useEffect(() => {
@@ -80,6 +116,15 @@ export function PartnersList() {
     await load(page);
   }
 
+  function reset() {
+    setQ("");
+    setPartnerType("");
+    setLocation("");
+    setStatus("");
+    setCategory("");
+    void load(1, { q: "", partnerType: "", location: "", status: "", category: "", pageSize });
+  }
+
   return (
     <ScreenPage>
       <AdminChrome
@@ -90,133 +135,121 @@ export function PartnersList() {
             Add Partner
           </a>
         }
-        secondaryNav={<PartnerListTabs active="Partners" />}
       >
-        <PartnerBanner title="Partners" subtitle="Manage your advertising partners, view their details, status and access." />
+        <PartnerBanner title="Partner Management" subtitle="View, search, and manage all advertising partners." />
 
-        <section className={`${cardClass} p-4 flex flex-wrap gap-3 items-end`}>
-          <label className="space-y-1 min-w-[240px] flex-1">
-            <span className="font-label text-label-sm text-on-surface-muted">Search Partner</span>
-            <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search by name, code, email or mobile..." className={fieldClass} />
+        <section className={`${cardClass} p-4 flex flex-wrap xl:flex-nowrap gap-3 items-end`}>
+          <label className="relative min-w-[220px] flex-1">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-muted">search</span>
+            <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search by partner name, code, or contact..." className={`${fieldClass} pl-10`} />
           </label>
-          <label className="space-y-1 min-w-[140px]">
-            <span className="font-label text-label-sm text-on-surface-muted">State</span>
-            <select value={state} onChange={(event) => { setState(event.target.value); setCity(""); }} className={fieldClass}>
-              <option value="">All States</option>
-              {INDIAN_STATES.map((item) => <option key={item}>{item}</option>)}
+          <label className="space-y-1 shrink-0">
+            <span className="font-label text-label-sm text-on-surface-muted">Partner Type</span>
+            <select value={partnerType} onChange={(event) => setPartnerType(event.target.value)} className={`${fieldClass} w-[140px]`}>
+              <option value="">All Types</option>
+              {partnerTypes.map((item) => <option key={item}>{item}</option>)}
             </select>
           </label>
-          <label className="space-y-1 min-w-[140px]">
-            <span className="font-label text-label-sm text-on-surface-muted">City</span>
-            <select value={city} onChange={(event) => setCity(event.target.value)} className={fieldClass}>
-              <option value="">All Cities</option>
-              {cities.map((item) => <option key={item}>{item}</option>)}
+          <label className="space-y-1 shrink-0">
+            <span className="font-label text-label-sm text-on-surface-muted">Location</span>
+            <select value={location} onChange={(event) => setLocation(event.target.value)} className={`${fieldClass} w-[140px]`}>
+              <option value="">All Locations</option>
+              {locations.map((item) => <option key={item}>{item}</option>)}
             </select>
           </label>
-          <label className="space-y-1 min-w-[150px]">
-            <span className="font-label text-label-sm text-on-surface-muted">Service Type</span>
-            <select value={service} onChange={(event) => setService(event.target.value)} className={fieldClass}>
-              <option value="">All Services</option>
-              {PARTNER_SERVICES.map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </label>
-          <label className="space-y-1 min-w-[130px]">
+          <label className="space-y-1 shrink-0">
             <span className="font-label text-label-sm text-on-surface-muted">Status</span>
-            <select value={status} onChange={(event) => setStatus(event.target.value)} className={fieldClass}>
+            <select value={status} onChange={(event) => setStatus(event.target.value)} className={`${fieldClass} w-[130px]`}>
               <option value="">All Status</option>
-              <option>Enabled</option>
-              <option>Disabled</option>
-              <option>Draft</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
             </select>
           </label>
-          <div className="flex gap-2">
-            <button type="button" onClick={() => load(1)} className={btnPrimary}>
-              <span className="material-symbols-outlined text-[18px]">search</span>Search
-            </button>
-            <button type="button" onClick={() => { setQ(""); setState(""); setCity(""); setService(""); setStatus(""); void fetch("/api/admin/partners?page=1&pageSize=" + pageSize).then((response) => response.json()).then((payload) => { setRows(payload.partners || []); setTotal(payload.total || 0); setPage(1); }); }} className={btnSecondary}>
-              <span className="material-symbols-outlined text-[18px]">refresh</span>Reset
-            </button>
-          </div>
+          <label className="space-y-1 shrink-0">
+            <span className="font-label text-label-sm text-on-surface-muted">Category</span>
+            <select value={category} onChange={(event) => setCategory(event.target.value)} className={`${fieldClass} w-[150px]`}>
+              <option value="">All Categories</option>
+              {categories.map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </label>
+          <button type="button" onClick={() => load(1)} className={btnPrimary}>
+            <span className="material-symbols-outlined text-[18px]">search</span>Search
+          </button>
+          <button type="button" onClick={reset} className={btnSecondary}>
+            <span className="material-symbols-outlined text-[18px]">refresh</span>Reset
+          </button>
         </section>
 
         {error ? <p className="text-danger">{error}</p> : null}
 
         <section className={`${cardClass} overflow-hidden`}>
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
+            <table className="w-full text-left min-w-[1080px]">
               <thead>
                 <tr className="bg-surface-subtle">
-                  {["S.No.", "Partner Code", "Partner Name", "Location", "Services", "Contact Details", "Status", "Actions"].map((heading) => (
-                    <th key={heading} className={tableHeadClass}>{heading}</th>
+                  {["S.No.", "Partner Code", "Partner Name", "Partner Type", "Location", "Contact Person", "Phone Number", "Email", "Status", "Actions"].map((heading) => (
+                    <th key={heading} className={`${tableHeadClass} whitespace-nowrap`}>{heading}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={8} className="px-4 py-8 text-on-surface-muted">Loading Partners…</td></tr>
+                  <tr><td colSpan={10} className="px-4 py-8 text-on-surface-muted">Loading Partners…</td></tr>
                 ) : rows.length === 0 ? (
-                  <tr><td colSpan={8} className="px-4 py-8 text-on-surface-muted">No Partners match these filters.</td></tr>
-                ) : rows.map((row) => (
-                  <tr key={row.id} className="border-t border-border">
-                    <td className="px-4 py-3">{row.serial}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <span className="inline-flex px-2 py-0.5 rounded bg-adpinz-yellow-soft font-label text-label-sm">{row.partnerCode}</span>
-                    </td>
-                    <td className="px-4 py-3 font-label text-label-md">{row.companyName}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[16px] text-on-surface-muted">location_on</span>
-                        <span>{row.city}{row.state ? `, ${row.state}` : ""}</span>
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-1">
-                        {row.services.slice(0, 3).map((item) => (
-                          <span key={item} className="px-2 py-0.5 rounded-full bg-surface-subtle border border-border font-label text-label-sm">{item}</span>
-                        ))}
-                        {row.services.length > 3 ? <span className="px-2 py-0.5 rounded-full bg-surface-subtle border border-border font-label text-label-sm">+{row.services.length - 3}</span> : null}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="inline-flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">call</span>{row.phone || "—"}</p>
-                      <p className="inline-flex items-center gap-1 text-on-surface-muted"><span className="material-symbols-outlined text-[16px]">mail</span>{row.email}</p>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2">
-                        <span className={statusChip(row.isDraft ? "Draft" : row.enabled ? "Enabled" : "Disabled")}>
-                          {row.isDraft ? "Draft" : row.enabled ? "Enabled" : "Disabled"}
-                        </span>
-                        <button type="button" onClick={() => toggle(row.id, !row.enabled)} className="inline-flex items-center" aria-label={row.enabled ? "Disable Partner" : "Enable Partner"}>
-                          <span className={`w-10 h-6 rounded-full relative ${row.enabled ? "bg-success" : "bg-border"}`}>
-                            <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white ${row.enabled ? "right-0.5" : "left-0.5"}`} />
-                          </span>
-                        </button>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2">
-                        <a href={`/admin/providers/${row.id}`} className={btnTable}>View</a>
-                        <a href={`/admin/providers/${row.id}/edit`} className={btnTable}>Edit</a>
-                        <button type="button" onClick={() => remove(row.id)} className={btnTableDanger}>Delete</button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                  <tr><td colSpan={10} className="px-4 py-8 text-on-surface-muted">No Partners match these filters.</td></tr>
+                ) : rows.map((row) => {
+                  const active = row.enabled && !row.isDraft;
+                  return (
+                    <tr key={row.id} className="border-t border-border">
+                      <td className="px-3 py-3">{row.serial}</td>
+                      <td className="px-3 py-3 whitespace-nowrap">
+                        <span className="inline-flex px-2 py-0.5 rounded bg-adpinz-yellow-soft font-label text-label-sm">{row.partnerCode}</span>
+                      </td>
+                      <td className="px-3 py-3 font-label text-label-md whitespace-nowrap">{row.companyName}</td>
+                      <td className="px-3 py-3 whitespace-nowrap">
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full font-label text-label-sm ${partnerTypeClass(row.partnerType)}`}>{row.partnerType || "—"}</span>
+                      </td>
+                      <td className="px-3 py-3 whitespace-nowrap">{row.city || "—"}</td>
+                      <td className="px-3 py-3 whitespace-nowrap">{row.contactName || "—"}</td>
+                      <td className="px-3 py-3 whitespace-nowrap">{formatPhone(row.phone)}</td>
+                      <td className="px-3 py-3 whitespace-nowrap">{row.email}</td>
+                      <td className="px-3 py-3 whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <StatusToggle checked={active} onChange={(checked) => toggle(row.id, checked)} label={active ? "Disable Partner" : "Enable Partner"} />
+                          <span className="font-label text-label-sm">{row.isDraft ? "Draft" : active ? "Active" : "Inactive"}</span>
+                        </div>
+                      </td>
+                      <td className="px-3 py-3 whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          <a href={`/admin/providers/${row.id}`} className={btnIcon} aria-label="View Partner"><span className="material-symbols-outlined text-[18px]">visibility</span></a>
+                          <a href={`/admin/providers/${row.id}/edit`} className={btnIcon} aria-label="Edit Partner"><span className="material-symbols-outlined text-[18px]">edit</span></a>
+                          <button type="button" onClick={() => remove(row.id)} className={btnIcon} aria-label="Delete Partner"><span className="material-symbols-outlined text-[18px]">delete</span></button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-border">
             <p className="font-body text-body-sm text-on-surface-muted">
-              Showing {total === 0 ? 0 : (page - 1) * pageSize + 1} – {Math.min(page * pageSize, total)} of {total} Partners
+              Showing {total === 0 ? 0 : (page - 1) * pageSize + 1} – {Math.min(page * pageSize, total)} of {total} partners
             </p>
             <div className="flex items-center gap-2">
+              <span className="font-body text-body-sm text-on-surface-muted">Rows per page</span>
               <select value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))} className="h-9 rounded border border-border px-2">
-                <option value={10}>10 per page</option>
-                <option value={20}>20 per page</option>
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
               </select>
               <button type="button" disabled={page <= 1} onClick={() => load(page - 1)} className="w-8 h-8 rounded border border-border bg-surface hover:bg-surface-subtle">‹</button>
-              {Array.from({ length: pages }, (_, index) => index + 1).slice(0, 5).map((item) => (
-                <button key={item} type="button" onClick={() => load(item)} className={`w-8 h-8 rounded font-label text-label-sm ${item === page ? "bg-adpinz-yellow text-on-adpinz-yellow" : "border border-border bg-surface hover:bg-surface-subtle"}`}>{item}</button>
+              {numbers.map((item, index) => (
+                item === "…" ? (
+                  <span key={`ellipsis-${index}`} className="px-1 text-on-surface-muted">…</span>
+                ) : (
+                  <button key={item} type="button" onClick={() => load(item)} className={`w-8 h-8 rounded font-label text-label-sm ${item === page ? "bg-adpinz-yellow text-on-adpinz-yellow" : "border border-border bg-surface hover:bg-surface-subtle"}`}>{item}</button>
+                )
               ))}
               <button type="button" disabled={page >= pages} onClick={() => load(page + 1)} className="w-8 h-8 rounded border border-border bg-surface hover:bg-surface-subtle">›</button>
             </div>

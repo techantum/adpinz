@@ -5,7 +5,9 @@ export function partnerPortalUrls(slug: string, host?: string | null, proto = "h
   return {
     portal: origin,
     login: `${origin}/login`,
-    publicPortal: `https://${slug}.adpinz.com`,
-    publicLogin: `https://${slug}.adpinz.com/login`,
+    dashboard: `${origin}/dashboard`,
+    publicPortal: `https://partner.adpinz.com/${slug}`,
+    publicLogin: `https://partner.adpinz.com/${slug}/login`,
+    publicDashboard: `https://partner.adpinz.com/${slug}/dashboard`,
   };
 }

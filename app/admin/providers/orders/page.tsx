@@ -1,5 +1,5 @@
-import { PartnerLedgerPage } from "@/components/admin/partner/PartnerLedger";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <PartnerLedgerPage kind="orders" />;
+  redirect("/admin/orders");
 }

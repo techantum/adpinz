@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const partner = await findProviderBySlug(parsed.data.slug);
   if (!partner) return Response.json({ error: "Partner workspace not found." }, { status: 404 });
   const access = await resolvePartnerAccess(session.user.id, partner.id);
-  if (!access || (access.kind === "agent" && access.relationshipStatus !== "ACTIVE")) {
+  if (!access || (access.kind === "agent" && (access.relationshipStatus !== "ACTIVE" || !access.loginEnabled))) {
     return Response.json({ error: "You do not have access to this Partner workspace." }, { status: 403 });
   }
 
@@ -35,13 +35,16 @@ export async function POST(request: Request) {
     detail: partner.slug,
   });
 
-  const token = await issueGoogleHandoff(session.user.id);
+  const { cookies } = await import("next/headers");
+  const store = await cookies();
+  store.set("adpinz-workspace", partner.id, { path: "/", sameSite: "lax" });
+  store.set("adpinz-agent-entry", partner.slug, { path: "/", sameSite: "lax" });
+  const agent = await db.agent.findUnique({ where: { userId: session.user.id } });
   const proto = request.headers.get("x-forwarded-proto") || (process.env.NODE_ENV === "production" ? "https" : "http");
-  const origin = partnerOrigin(partner.slug, request.headers.get("host"), proto);
-  const handoff = new URL("/api/auth/google-handoff", origin);
-  handoff.searchParams.set("token", token);
-  handoff.searchParams.set("next", `${origin}/dashboard`);
-  return Response.json({ href: handoff.toString() });
+  const href = agent?.slug
+    ? `${partnerOrigin(agent.slug, request.headers.get("host"), proto)}/dashboard`
+    : `${partnerOrigin(partner.slug, request.headers.get("host"), proto)}/dashboard`;
+  return Response.json({ href });
 }
 
 export async function GET() {

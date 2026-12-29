@@ -1,5 +1,5 @@
-import { PartnerCommissionPage } from "@/components/admin/partner/PartnerCommission";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <PartnerCommissionPage />;
+  redirect("/admin/commission");
 }

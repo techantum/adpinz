@@ -112,9 +112,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const { headers } = await import("next/headers");
           const host = (await headers()).get("host");
           const { detectPortal } = await import("@/lib/portal");
-          if (detectPortal(host) === "admin") return null;
+          const portal = detectPortal(host);
+          if (portal === "admin" || portal === "partner") return null;
         }
-        const user = await findOrCreateUser(email);
+        const user = existing || (await findOrCreateUser(email));
         await logAuthActivity({
           userId: user.id,
           email,
@@ -154,7 +155,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const { headers } = await import("next/headers");
       const host = stored ? new URL(stored.origin).host : (await headers()).get("host");
       const existing = await db.user.findUnique({ where: { email } });
-      if (!existing && detectPortal(host) === "admin") return false;
+      if (!existing && (detectPortal(host) === "admin" || detectPortal(host) === "partner")) return false;
 
       const googleId = account.providerAccountId;
       if (existing?.googleId && existing.googleId !== googleId) return false;

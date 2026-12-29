@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { AdminChrome } from "@/components/portal/AdminChrome";
 import { ScreenPage } from "@/components/stitch/ScreenPage";
-import { PartnerBanner, PartnerListTabs } from "@/components/admin/partner/PartnerBanner";
+import { PartnerBanner } from "@/components/admin/partner/PartnerBanner";
 import { statusChip } from "@/components/portal/AdminChrome";
 import { btnPrimary, btnSecondary, btnTable, btnTableDanger, cardClass, fieldClass, tableHeadClass } from "@/components/portal/buttons";
 import { INDIAN_STATES, MEDIA_TYPES, MEDIUM_TYPES, STATE_CITIES } from "@/lib/partner-catalog";
@@ -307,11 +307,7 @@ export function PartnerCommissionPanel({ partnerId, partnerName }: { partnerId?:
 export function PartnerCommissionPage() {
   return (
     <ScreenPage>
-      <AdminChrome
-        title="Commission"
-        secondaryNav={<PartnerListTabs active="Commission" />}
-      >
-        <p className="font-body text-body-sm text-on-surface-muted"><a href="/admin/providers" className="text-info">Partners</a> › Commission</p>
+      <AdminChrome title="Commission">
         <PartnerBanner title="Commission" subtitle="Manage commission rules across all Partners." />
         <PartnerCommissionPanel />
       </AdminChrome>

@@ -2,8 +2,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { jsonError, requireUser } from "@/lib/guards";
 import { decimal } from "@/lib/format";
-import { partnerSlugFromHost } from "@/lib/portal";
-import { findProviderBySlug } from "@/lib/provider-slug";
+import { detectPortal } from "@/lib/portal";
+import { resolveRequestPartnerFromHttp } from "@/lib/partner-context";
 
 const addSchema = z.object({
   listingId: z.string().min(1),
@@ -43,9 +43,8 @@ export async function POST(request: Request) {
     const user = await requireUser();
     const parsed = addSchema.safeParse(await request.json());
     if (!parsed.success) return Response.json({ error: "Invalid cart item." }, { status: 400 });
-    const hostSlug = partnerSlugFromHost(request.headers.get("host"));
-    if (hostSlug) {
-      const partner = await findProviderBySlug(hostSlug);
+    if (detectPortal(request.headers.get("host")) === "partner") {
+      const partner = await resolveRequestPartnerFromHttp(request);
       const listing = await db.mediaListing.findUnique({ where: { id: parsed.data.listingId } });
       if (!partner || !listing || listing.providerId !== partner.id) {
         return Response.json({ error: "This listing is not available on this Partner site." }, { status: 403 });

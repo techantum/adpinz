@@ -2,14 +2,20 @@ import Link from "next/link";
 import { auth, signOut } from "@/auth";
 
 const nav = [
-  ["/admin/dashboard", "Overview"],
+  ["/admin/dashboard", "Dashboard"],
   ["/admin/providers", "Partners"],
-  ["/admin/inventory", "Inventory Queue"],
-  ["/admin/bookings", "Bookings & Payouts"],
-  ["/admin/roles", "Roles & Features"],
   ["/admin/catalog", "Categories"],
+  ["/admin/inventory", "Listings"],
+  ["/admin/orders", "Orders"],
+  ["/admin/invoices", "Invoices"],
+  ["/admin/payments", "Payments"],
+  ["/admin/commission", "Commission"],
+  ["/admin/bookings", "Reports & Analytics"],
+  ["/admin/roles", "Users & Access"],
+  ["/admin/agents", "Agents"],
+  ["/admin/catalog/genres", "Master Data"],
   ["/admin/cms", "Website CMS"],
-  ["/admin/settings", "Settings & Rates"],
+  ["/admin/settings", "Settings"],
 ];
 
 export async function AdminShell({

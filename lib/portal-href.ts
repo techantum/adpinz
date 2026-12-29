@@ -3,7 +3,6 @@ import {
   customerInternalPath,
   detectPortal,
   partnerOrigin,
-  partnerSlugFromHost,
   providerInternalPath,
   providerPublicPath,
   portalOrigin,
@@ -14,18 +13,18 @@ import {
 
 export function currentProviderSlug(pathname = typeof window === "undefined" ? "" : window.location.pathname) {
   if (typeof window === "undefined") return null;
-  const hostSlug = partnerSlugFromHost(window.location.host);
-  if (hostSlug) return hostSlug;
+  if (window.location.hostname.startsWith("partner.")) {
+    return pathname.split("/").filter(Boolean)[0] || null;
+  }
   if (!window.location.hostname.startsWith("provider.")) return null;
   return pathname.split("/").filter(Boolean)[0] || null;
 }
 
 export function toInternalProviderPath(pathname: string) {
   if (pathname === "/provider" || pathname.startsWith("/provider/")) return pathname;
-  const hostSlug = typeof window !== "undefined" ? partnerSlugFromHost(window.location.host) : null;
-  if (hostSlug) {
-    const rest = pathname.replace(/^\/+/, "") || "dashboard";
-    return providerInternalPath(rest);
+  if (typeof window !== "undefined" && window.location.hostname.startsWith("partner.")) {
+    const parts = pathname.split("/").filter(Boolean);
+    return providerInternalPath(parts.slice(1).join("/") || "dashboard");
   }
   const parts = pathname.split("/").filter(Boolean);
   if (!parts.length) return "/provider/dashboard";
@@ -77,11 +76,14 @@ export function toPublicHref(href: string) {
     const slug = currentProviderSlug();
     if (path === "/provider" || path.startsWith("/provider/")) {
       const rest = path === "/provider" ? "/dashboard" : path.replace(/^\/provider/, "") || "/dashboard";
-      if (portal === "partner") return `${rest}${suffix}`;
+      if (portal === "partner" && slug) return `/${slug}${rest}${suffix}`;
       if (slug) return `${providerPublicPath(slug, path)}${suffix}`;
     }
-    if (portal === "partner" && (path.startsWith("/services/"))) {
-      return `${path.replace("/services/", "/listings/")}${suffix}`;
+    if (portal === "partner" && slug && (path === "/dashboard" || path === "/login" || path === "/listings" || path.startsWith("/listings/") || path === "/calendar" || path === "/bookings" || path.startsWith("/bookings/") || path === "/my-partners" || path === "/notifications" || path === "/profile" || path === "/settings" || path === "/agents" || path.startsWith("/agents/") || path === "/hoardings" || path.startsWith("/hoardings/"))) {
+      return `/${slug}${path}${suffix}`;
+    }
+    if (portal === "partner" && slug && path.startsWith("/services/")) {
+      return `/${slug}${path.replace("/services/", "/listings/")}${suffix}`;
     }
   }
 
