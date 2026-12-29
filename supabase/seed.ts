@@ -341,6 +341,7 @@ async function main() {
     data: {
       userId: agentUser.id,
       agentCode: "AG-0001",
+      slug: "raj-kumar",
       name: "Raj Kumar",
       email: "raj@example.com",
       phone: "9000011111",

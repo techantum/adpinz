@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { uniqueAgentSlug } from "@/lib/agent-slug";
+import { nextAgentCode } from "@/lib/codes";
 
 const schema = z.object({
   name: z.string().min(2),
@@ -38,6 +40,8 @@ export async function POST(request: Request) {
     },
     create: {
       userId: user.id,
+      agentCode: await nextAgentCode(),
+      slug: await uniqueAgentSlug(parsed.data.name),
       name: parsed.data.name,
       email: user.email,
       phone: parsed.data.phone,

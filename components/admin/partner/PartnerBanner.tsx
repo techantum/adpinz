@@ -20,17 +20,6 @@ export function PartnerBanner({ title, subtitle }: { title: string; subtitle: st
   );
 }
 
-export function PartnerListTabs({ active }: { active: string }) {
-  const tabs = [
-    { id: "Partners", label: "Partners", icon: "handshake", href: "/admin/providers" },
-    { id: "Commission", label: "Commission", icon: "percent", href: "/admin/providers/commission" },
-    { id: "Orders", label: "Orders", icon: "shopping_cart", href: "/admin/providers/orders" },
-    { id: "Invoices", label: "Invoices", icon: "description", href: "/admin/providers/invoices" },
-    { id: "Payments", label: "Payments", icon: "account_balance_wallet", href: "/admin/providers/payments" },
-  ];
-  return <SecondaryNav title="Partners" items={tabs} active={active} />;
-}
-
 export function PartnerTabs({ partnerId, active }: { partnerId: string; active: string }) {
   const base = `/admin/providers/${partnerId}`;
   const tabs = [

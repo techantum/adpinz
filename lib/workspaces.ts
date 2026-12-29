@@ -53,7 +53,7 @@ export async function listWorkspaces(userId: string, host?: string | null): Prom
         label: provider.companyName || "Partner",
         subtitle: "Partner",
         roleSlug: "provider",
-        href: `${partnerOrigin(provider.slug, host || "localhost:3000", proto())}/dashboard`,
+        href: partnerOrigin(provider.slug, host || "localhost:3000", proto()),
       });
     }
     if (!providers.size) {
@@ -67,6 +67,7 @@ export async function listWorkspaces(userId: string, host?: string | null): Prom
     }
   }
 
+  const agent = await db.agent.findUnique({ where: { userId } });
   const agentPartners = await listActiveAgentPartners(userId);
   for (const partner of agentPartners) {
     if (providers.has(partner.id)) continue;
@@ -75,7 +76,7 @@ export async function listWorkspaces(userId: string, host?: string | null): Prom
       label: partner.companyName,
       subtitle: "Agent",
       roleSlug: "agent",
-      href: `${partnerOrigin(partner.slug, host || "localhost:3000", proto())}/dashboard`,
+      href: agent?.slug ? `${partnerOrigin(agent.slug, host || "localhost:3000", proto())}/dashboard` : `${origin("public", host)}/login`,
     });
   }
 
@@ -93,8 +94,8 @@ export async function listWorkspaces(userId: string, host?: string | null): Prom
 }
 
 export function dashboardForRole(roleSlug: string | null | undefined, host?: string | null) {
-  if (roleSlug === "provider") return `${origin("provider", host)}/`;
-  if (roleSlug === "agent") return `${origin("public", host)}/select-workspace`;
+  if (roleSlug === "provider") return `${origin("partner", host)}/`;
+  if (roleSlug === "agent") return `${origin("public", host)}/access-denied?reason=agent-public`;
   if (roleSlug === "superadmin") return `${origin("admin", host)}/dashboard`;
   return `${origin("customer", host)}/dashboard`;
 }

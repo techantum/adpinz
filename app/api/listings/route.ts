@@ -1,7 +1,8 @@
 import { db } from "@/lib/db";
 import { decimal } from "@/lib/format";
-import { resolvePublicPartner } from "@/lib/partner-context";
-import { partnerSlugFromHost } from "@/lib/portal";
+import { resolveRequestPartnerFromHttp } from "@/lib/partner-context";
+import { detectPortal } from "@/lib/portal";
+import { partnerIsPubliclyAvailable } from "@/lib/partner-access";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -9,9 +10,9 @@ export async function GET(request: Request) {
   const category = searchParams.get("category");
   const genre = searchParams.get("genre");
   const city = searchParams.get("city");
-  const hostSlug = partnerSlugFromHost(request.headers.get("host"));
-  const scoped = hostSlug ? await resolvePublicPartner() : { partner: null, state: "ready" as const };
-  if (hostSlug && scoped.state !== "ready") {
+  const partnerPortal = detectPortal(request.headers.get("host")) === "partner";
+  const partner = partnerPortal ? await resolveRequestPartnerFromHttp(request) : null;
+  if (partnerPortal && (!partner || !partnerIsPubliclyAvailable(partner))) {
     return Response.json([]);
   }
 
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
     where: {
       approvalStatus: "APPROVED",
       status: "ACTIVE",
-      ...(scoped.partner ? { providerId: scoped.partner.id } : { provider: { kycStatus: "APPROVED", onboardingStatus: "APPROVED" } }),
+      ...(partner ? { providerId: partner.id } : { provider: { kycStatus: "APPROVED", onboardingStatus: "APPROVED" } }),
       ...(category ? { category: { slug: category } } : {}),
       ...(genre ? { genre: { slug: genre } } : {}),
       ...(city && city !== "all" && city !== "All Cities" ? { city } : {}),

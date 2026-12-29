@@ -3,6 +3,7 @@ import { logAudit, notifyUser } from "@/lib/audit";
 import { sendNoticeEmail } from "@/lib/mail";
 import { partnerOrigin } from "@/lib/portal";
 import { nextAgentCode } from "@/lib/codes";
+import { uniqueAgentSlug } from "@/lib/agent-slug";
 
 export async function findAgentByEmail(email: string) {
   return db.agent.findUnique({
@@ -35,6 +36,8 @@ export async function inviteAgentToPartner(input: {
   company?: string;
   city?: string;
   notes?: string;
+  slug?: string;
+  loginEnabled?: boolean;
   host?: string | null;
 }) {
   const email = input.email.trim().toLowerCase();
@@ -91,8 +94,8 @@ export async function inviteAgentToPartner(input: {
     const proto = process.env.NODE_ENV === "production" ? "https" : "http";
     await sendNoticeEmail(
       existingAgent.email,
-      `${partner.companyName} invited you to Adpinz`,
-      `${partner.companyName} has invited you to access their Adpinz Partner Workspace. Open ${partnerOrigin(partner.slug, input.host, proto)}/login to continue.`
+      `Your ${partner.companyName} Agent Access`,
+      `Hello ${input.name.trim() || existingAgent.name},\n\n${partner.companyName} has invited you to access its advertising inventory and booking portal powered by Adpinz.\n\nLogin Email: ${existingAgent.email}\nLogin URL:\n${partnerOrigin(partner.slug, input.host, proto)}/login\n\nUse your registered email address and complete OTP verification to access your account.\n\nRegards,\n${partner.companyName}`
     ).catch(() => undefined);
 
     return { existing: true, agent: existingAgent, relationship };
@@ -123,6 +126,7 @@ export async function inviteAgentToPartner(input: {
     data: {
       userId: user.id,
       agentCode: await nextAgentCode(),
+      slug: await uniqueAgentSlug(input.slug || input.name.trim() || user.name),
       name: input.name.trim() || user.name,
       email,
       phone: input.phone || user.phone,
@@ -139,6 +143,7 @@ export async function inviteAgentToPartner(input: {
       createdById: input.actorId,
       status: "INVITED",
       notes: input.notes || null,
+      loginEnabled: input.loginEnabled !== false,
     },
   });
 
@@ -159,11 +164,42 @@ export async function inviteAgentToPartner(input: {
   const proto = process.env.NODE_ENV === "production" ? "https" : "http";
   await sendNoticeEmail(
     email,
-    `${partner.companyName} invited you to Adpinz`,
-    `${partner.companyName} has invited you to access their Adpinz Partner Workspace. Open ${partnerOrigin(partner.slug, input.host, proto)}/login to continue.`
+    `Your ${partner.companyName} Agent Access`,
+    `Hello ${input.name.trim() || user.name},\n\n${partner.companyName} has invited you to access its advertising inventory and booking portal powered by Adpinz.\n\nLogin Email: ${email}\nLogin URL:\n${partnerOrigin(partner.slug, input.host, proto)}/login\n\nUse your registered email address and complete OTP verification to access your account.\n\nRegards,\n${partner.companyName}`
   ).catch(() => undefined);
 
   return { existing: Boolean(existingUser), agent, relationship };
+}
+
+export async function resendAgentInvitation(input: {
+  partnerId: string;
+  relationshipId: string;
+  actorId: string;
+  host?: string | null;
+}) {
+  const relationship = await db.partnerAgentRelationship.findFirst({
+    where: { id: input.relationshipId, partnerId: input.partnerId, status: { not: "REMOVED" } },
+    include: { agent: true, partner: true },
+  });
+  if (!relationship) throw Object.assign(new Error("Agent relationship not found."), { status: 404 });
+
+  const proto = process.env.NODE_ENV === "production" ? "https" : "http";
+  await sendNoticeEmail(
+    relationship.agent.email,
+    `Your ${relationship.partner.companyName} Agent Access`,
+    `Hello ${relationship.agent.name},\n\n${relationship.partner.companyName} has invited you to access its advertising inventory and booking portal powered by Adpinz.\n\nLogin Email: ${relationship.agent.email}\nLogin URL:\n${partnerOrigin(relationship.partner.slug, input.host, proto)}/login\n\nUse your registered email address and complete OTP verification to access your account.\n\nRegards,\n${relationship.partner.companyName}`
+  ).catch(() => undefined);
+
+  await logAudit({
+    actorId: input.actorId,
+    partnerId: input.partnerId,
+    action: "AGENT_INVITATION_RESENT",
+    entityType: "PartnerAgentRelationship",
+    entityId: relationship.id,
+    detail: relationship.agent.email,
+  });
+
+  return relationship;
 }
 
 export async function setAgentRelationshipStatus(input: {

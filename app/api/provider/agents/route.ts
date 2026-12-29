@@ -10,6 +10,8 @@ const inviteSchema = z.object({
   company: z.string().optional(),
   city: z.string().optional(),
   notes: z.string().optional(),
+  slug: z.string().optional(),
+  loginEnabled: z.boolean().optional(),
   confirmExisting: z.boolean().optional(),
 });
 
@@ -32,14 +34,10 @@ export async function GET(request: Request) {
         agent: {
           id: agent.id,
           agentCode: agent.agentCode,
+          slug: agent.slug,
           name: agent.name,
           email: agent.email,
           phone: agent.phone,
-          partners: agent.relationships.map((item) => ({
-            partnerId: item.partnerId,
-            status: item.status,
-            companyName: item.partner.companyName,
-          })),
         },
       });
     }
@@ -90,7 +88,7 @@ export async function POST(request: Request) {
     if (existing && !parsed.data.confirmExisting) {
       return Response.json({
         existing: true,
-        agent: { id: existing.id, agentCode: existing.agentCode, name: existing.name, email: existing.email, phone: existing.phone },
+        agent: { id: existing.id, agentCode: existing.agentCode, slug: existing.slug, name: existing.name, email: existing.email, phone: existing.phone },
         message: "Existing Adpinz Agent Found",
       });
     }
@@ -104,9 +102,27 @@ export async function POST(request: Request) {
       company: parsed.data.company,
       city: parsed.data.city,
       notes: parsed.data.notes,
+      slug: parsed.data.slug,
+      loginEnabled: parsed.data.loginEnabled,
       host: request.headers.get("host"),
     });
-    return Response.json({ ok: true, existing: result.existing, relationshipId: result.relationship.id });
+    const proto = request.headers.get("x-forwarded-proto") || "http";
+    const { partnerOrigin } = await import("@/lib/portal");
+    const partner = await db.serviceProvider.findUnique({ where: { id: providerId } });
+    return Response.json({
+      ok: true,
+      existing: result.existing,
+      relationshipId: result.relationship.id,
+      agent: {
+        name: result.agent.name,
+        agentCode: result.agent.agentCode,
+        email: result.agent.email,
+        slug: result.agent.slug,
+        loginUrl: partner ? `${partnerOrigin(partner.slug, request.headers.get("host"), proto)}/login` : "",
+        dashboardUrl: `${partnerOrigin(result.agent.slug, request.headers.get("host"), proto)}/dashboard`,
+        partnerName: partner?.companyName || "",
+      },
+    });
   } catch (error) {
     return jsonError(error);
   }

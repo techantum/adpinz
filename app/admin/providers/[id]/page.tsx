@@ -165,17 +165,23 @@ export default function AdminPartnerDetailPage() {
                 </div>
               </label>
               <div className="md:col-span-2 space-y-2">
-                <p className="font-label text-label-md">Partner Portal</p>
+                <p className="font-label text-label-md">Partner Landing Page</p>
                 <div className="flex flex-wrap gap-2">
                   <input readOnly value={urls.portal} className={`${fieldClass} flex-1 min-w-[220px] bg-surface-subtle`} />
                   <button type="button" onClick={() => navigator.clipboard.writeText(urls.portal)} className={btnSecondary}>Copy</button>
-                  <a href={urls.portal} target="_blank" rel="noreferrer" className={btnSecondary}>Open</a>
+                  <a href={urls.portal} target="_blank" rel="noreferrer" className={btnSecondary}>Open Landing Page</a>
                 </div>
                 <p className="font-label text-label-md">Partner Login</p>
                 <div className="flex flex-wrap gap-2">
                   <input readOnly value={urls.login} className={`${fieldClass} flex-1 min-w-[220px] bg-surface-subtle`} />
                   <button type="button" onClick={() => navigator.clipboard.writeText(urls.login)} className={btnSecondary}>Copy</button>
-                  <a href={urls.login} target="_blank" rel="noreferrer" className={btnSecondary}>Open</a>
+                  <a href={urls.login} target="_blank" rel="noreferrer" className={btnSecondary}>Open Login Page</a>
+                </div>
+                <p className="font-label text-label-md">Partner Dashboard</p>
+                <div className="flex flex-wrap gap-2">
+                  <input readOnly value={urls.dashboard} className={`${fieldClass} flex-1 min-w-[220px] bg-surface-subtle`} />
+                  <button type="button" onClick={() => navigator.clipboard.writeText(urls.dashboard)} className={btnSecondary}>Copy</button>
+                  <a href={urls.dashboard} target="_blank" rel="noreferrer" className={btnSecondary}>Open Dashboard</a>
                 </div>
               </div>
             </section>

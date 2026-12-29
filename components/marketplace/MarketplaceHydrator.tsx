@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { campaignToday, inr } from "@/lib/format";
-import { partnerSlugFromHost } from "@/lib/portal";
+import { detectPortal } from "@/lib/portal";
 import { categoryLabel, inferListingService, listingPackages } from "@/lib/service-catalog";
 import { markAdpinzHydrated } from "@/components/stitch/hydration";
 import { bindPlacesAutocomplete } from "@/lib/places-client";
@@ -74,8 +74,9 @@ type Campaign = {
 };
 
 function listingHref(slug: string) {
-  if (typeof window !== "undefined" && partnerSlugFromHost(window.location.host)) {
-    return `/listings/${slug}`;
+  if (typeof window !== "undefined" && detectPortal(window.location.host) === "partner") {
+    const workspace = window.location.pathname.split("/").filter(Boolean)[0];
+    return workspace ? `/${workspace}/listings/${slug}` : `/listings/${slug}`;
   }
   return `/services/${slug}`;
 }

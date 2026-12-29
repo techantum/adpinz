@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { inr } from "@/lib/format";
-import { partnerSlugFromHost } from "@/lib/portal";
+import { detectPortal } from "@/lib/portal";
 
 type FilterOption = { id: string; value: string; label: string; count: number; disabled: boolean };
 type SearchFilter = {
@@ -82,8 +82,9 @@ function csv(value: string | null) {
 }
 
 function listingHref(slug: string) {
-  if (typeof window !== "undefined" && partnerSlugFromHost(window.location.host)) {
-    return `/listings/${slug}`;
+  if (typeof window !== "undefined" && detectPortal(window.location.host) === "partner") {
+    const workspace = window.location.pathname.split("/").filter(Boolean)[0];
+    return workspace ? `/${workspace}/listings/${slug}` : `/listings/${slug}`;
   }
   return `/services/${slug}`;
 }

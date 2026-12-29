@@ -7,6 +7,9 @@ import { PartnerUnavailable } from "@/components/partner/PartnerSiteShell";
 
 export default async function PartnerListingsPage() {
   const scoped = await resolvePublicPartner();
+  if (scoped.state === "agent") {
+    return <PartnerUnavailable title="Agent workspace" message="Please access your Agent account through your Partner's login page." />;
+  }
   if (scoped.state !== "ready") {
     return (
       <PartnerUnavailable

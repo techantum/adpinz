@@ -3,16 +3,16 @@ import { decimal } from "@/lib/format";
 import { sendNoticeEmail } from "@/lib/mail";
 import { assertListingAvailable } from "@/lib/availability";
 import { logAudit, notifyUser } from "@/lib/audit";
-import { detectPortal, partnerSlugFromHost } from "@/lib/portal";
-import { findProviderBySlug } from "@/lib/provider-slug";
+import { detectPortal } from "@/lib/portal";
 import { resolvePartnerAccess } from "@/lib/partner-access";
+import { resolveWorkspaceProviderId } from "@/lib/workspace";
 
 export async function resolveCheckoutContext(userId: string, host: string | null, providerIds: string[]) {
-  const slug = partnerSlugFromHost(host);
-  if (!slug || detectPortal(host) !== "partner") {
+  if (detectPortal(host) !== "partner") {
     return { source: "ADPINZ_B2C" as const, channel: "B2C" as const, agentId: null as string | null };
   }
-  const partner = await findProviderBySlug(slug);
+  const partnerId = await resolveWorkspaceProviderId();
+  const partner = partnerId ? await db.serviceProvider.findUnique({ where: { id: partnerId } }) : null;
   if (!partner) {
     throw Object.assign(new Error("Partner workspace not found."), { status: 404 });
   }

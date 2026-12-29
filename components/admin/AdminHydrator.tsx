@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { inr } from "@/lib/format";
 import { markAdpinzHydrated } from "@/components/stitch/hydration";
 import { toInternalAdminPath } from "@/lib/portal-href";
+import { adminPublicPath } from "@/lib/portal";
+import { ADMIN_NAV, isAdminNavActive } from "@/components/portal/AdminChrome";
 
 type Portal = {
   user: { id: string; name: string; email: string };
@@ -359,50 +361,23 @@ export function AdminHydrator() {
       document.querySelectorAll("header .rounded-full.bg-sidebar-bg").forEach((node) => {
         if ((node.textContent || "").trim() === "SA") node.textContent = initials(data.user.name);
       });
-      document.querySelectorAll("#app-sidebar a").forEach((link) => {
-        const text = link.textContent || "";
-        if (text.includes("Providers & KYC") || text.includes("Partners")) {
-          const label = link.querySelector("[data-design-text-token='label-lg']") || link.querySelector("span:last-child");
-          if (label && (label.textContent || "").includes("Providers")) label.textContent = "Partners";
-          const icon = link.querySelector(".material-symbols-outlined");
-          if (icon) icon.textContent = "handshake";
-        }
-        if (text.includes("Genres & Services")) {
-          const label = link.querySelector("[data-design-text-token='label-lg']") || link.querySelector("span:last-child");
-          if (label) label.textContent = "Categories";
-          link.setAttribute("href", "/admin/catalog");
-        }
-        const badge = link.querySelector("span.tabular-nums");
-        if (!badge) return;
-        if (text.includes("Providers") || text.includes("Partners")) badge.textContent = String(data.stats.pendingKyc).padStart(2, "0");
-        if (text.includes("Inventory")) badge.textContent = String(data.stats.pendingListings).padStart(2, "0");
-      });
       const nav = document.querySelector("#app-sidebar nav");
-      if (nav && !document.getElementById("admin-agents-nav") && !Array.from(nav.querySelectorAll("a")).some((link) => (link.textContent || "").includes("Agents"))) {
-        const agentsLink = document.createElement("a");
-        agentsLink.id = "admin-agents-nav";
-        agentsLink.href = "/admin/agents";
-        agentsLink.className = "flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change";
-        agentsLink.innerHTML = `<span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px] text-sidebar-muted">groups</span><span>Agents</span></span>`;
-        const providersLink = Array.from(nav.querySelectorAll("a")).find((link) => (link.getAttribute("href") || "").includes("/providers"));
-        if (providersLink) providersLink.insertAdjacentElement("afterend", agentsLink);
-        else nav.appendChild(agentsLink);
+      if (nav) {
+        const quick = nav.querySelector(".border-t");
+        const quickHtml = quick ? quick.outerHTML : "";
+        nav.innerHTML = `${ADMIN_NAV.map((item) => {
+          const active = isAdminNavActive(pathname, item.href);
+          return `<a href="${adminPublicPath(item.href)}" class="flex items-center justify-between px-3 py-2.5 rounded font-label text-label-lg transition-colors duration-state-change ${
+            active ? "bg-adpinz-yellow text-on-adpinz-yellow" : "text-sidebar-text hover:bg-sidebar-surface"
+          }"${active ? ' aria-current="page"' : ""}><span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px] ${active ? "" : "text-sidebar-muted"}">${item.icon}</span><span>${item.label}</span></span>${
+            item.expand ? `<span class="material-symbols-outlined text-[18px] ${active ? "" : "text-sidebar-muted"}">expand_more</span>` : ""
+          }</a>`;
+        }).join("")}${quickHtml}`;
       }
       const kycCount = document.getElementById("sidebar-kyc-count");
       if (kycCount) kycCount.textContent = String(data.stats.pendingKyc).padStart(2, "0");
-      document.querySelectorAll<HTMLAnchorElement>("#app-sidebar nav a").forEach((link) => {
-        const href = toInternalAdminPath(link.getAttribute("href") || "");
-        if (!href.startsWith("/admin/")) return;
-        const active = pathname === href || pathname.startsWith(`${href}/`);
-        const hasBadge = Boolean(link.querySelector("span.tabular-nums, span.rounded-full"));
-        link.className = `flex items-center ${hasBadge ? "justify-between" : "gap-2.5"} px-3 py-2.5 rounded font-label text-label-lg transition-colors duration-state-change ${
-          active ? "bg-adpinz-yellow text-on-adpinz-yellow" : "text-sidebar-text hover:bg-sidebar-surface"
-        }`;
-        if (active) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
-        const icon = link.querySelector(".material-symbols-outlined");
-        if (icon) icon.classList.toggle("text-sidebar-muted", !active);
-      });
+      const subtitle = document.querySelector("#app-sidebar p.font-label");
+      if (subtitle && (subtitle.textContent || "").includes("Super Admin")) subtitle.textContent = "Super Admin";
     }
 
     function hydrateDashboard(data: Portal) {
@@ -560,7 +535,7 @@ export function AdminHydrator() {
                   : `<button type="button" data-kyc="${esc(provider.id)}" data-status="APPROVED" class="px-3 py-1.5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-label text-label-sm">Approve</button>
                      <button type="button" data-kyc="${esc(provider.id)}" data-status="REJECTED" class="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-sm">Reject</button>`;
               return `<tr data-status="${esc(label)}" class="h-16">
-                <td class="px-4 py-3"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-adpinz-yellow-soft border border-adpinz-yellow-tint text-on-warning-bg inline-flex items-center justify-center font-label text-label-sm shrink-0">${esc(initials(provider.companyName))}</span><div><p class="font-label text-label-md text-on-surface">${esc(provider.companyName)}</p><p class="font-body text-body-sm text-on-surface-muted">${esc(provider.partnerCode || "")} · ${esc(provider.contactName || provider.email)}${provider.phone ? ` · ${esc(provider.phone)}` : ""}</p><p class="font-body text-body-sm text-on-surface-muted">${esc(provider.slug || "")}.adpinz.com · ${provider.agents || 0} agents · ${provider.listings} listings</p></div></div></td>
+                <td class="px-4 py-3"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-adpinz-yellow-soft border border-adpinz-yellow-tint text-on-warning-bg inline-flex items-center justify-center font-label text-label-sm shrink-0">${esc(initials(provider.companyName))}</span><div><p class="font-label text-label-md text-on-surface">${esc(provider.companyName)}</p><p class="font-body text-body-sm text-on-surface-muted">${esc(provider.partnerCode || "")} · ${esc(provider.contactName || provider.email)}${provider.phone ? ` · ${esc(provider.phone)}` : ""}</p><p class="font-body text-body-sm text-on-surface-muted">partner.adpinz.com/${esc(provider.slug || "")} · ${provider.agents || 0} agents · ${provider.listings} listings</p></div></div></td>
                 <td class="px-4 py-3"><p class="font-label text-label-md text-on-surface">${esc(provider.city)}</p><p class="font-body text-body-sm text-on-surface-muted">${esc(provider.primaryCategory || "Media agency")}</p></td>
                 <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface tabular-nums">${esc(provider.gstNumber || "—")}</span></td>
                 <td class="px-4 py-3"><span class="font-label text-label-md text-on-surface tabular-nums">${provider.listings}</span></td>

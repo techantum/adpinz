@@ -45,6 +45,10 @@ export function AgentsManager() {
     await load();
   }
 
+  async function resendInvitation(agentId: string) {
+    await fetch(`/api/provider/agents/${agentId}`, { method: "POST" });
+  }
+
   const filtered = useMemo(
     () =>
       agents.filter((agent) => {
@@ -100,6 +104,7 @@ export function AgentsManager() {
                 <td className="px-4 py-3 text-right">
                   <div className="inline-flex flex-wrap items-center justify-end gap-2">
                     <a href={`/provider/agents/${agent.agentId}`} className={btnTable}>View</a>
+                    <button type="button" onClick={() => resendInvitation(agent.agentId)} className={btnTable}>Resend invitation</button>
                     {agent.status === "ACTIVE" ? (
                       <button type="button" onClick={() => updateStatus(agent.id, "INACTIVE")} className={btnTable}>Disable</button>
                     ) : (

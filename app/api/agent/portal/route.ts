@@ -88,7 +88,7 @@ export async function GET(request: Request) {
         logoPath: item.logoPath,
         city: item.city,
         primaryCategory: item.primaryCategory,
-        href: `${partnerOrigin(item.slug, host, proto)}/dashboard`,
+        href: `${partnerOrigin(workspace.partner.slug, host, proto)}`,
       })),
       notifications: notifications.map((item) => ({
         id: item.id,

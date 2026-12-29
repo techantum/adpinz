@@ -10,16 +10,18 @@ type PartnerBrand = {
 
 export function PartnerSiteShell({
   partner,
+  categories = [],
   children,
 }: {
   partner: PartnerBrand;
+  categories?: string[];
   children: React.ReactNode;
 }) {
   return (
     <div className="min-h-screen bg-canvas-bg text-on-surface font-body antialiased flex flex-col">
       <header className="sticky top-0 z-40 bg-surface border-b border-border">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-3 min-w-0">
+          <Link href={`/${partner.slug}`} className="flex items-center gap-3 min-w-0">
             {partner.logoPath ? (
               <img src={partner.logoPath} alt="" className="h-10 w-10 rounded object-cover border border-border" />
             ) : (
@@ -33,11 +35,29 @@ export function PartnerSiteShell({
             </span>
           </Link>
           <nav className="flex items-center gap-2">
-            <Link href="/listings" className="hidden sm:inline-flex h-10 items-center px-4 rounded border border-border font-button text-button-md">
+            <Link href={`/${partner.slug}`} className="hidden md:inline-flex h-10 items-center px-3 font-button text-button-md">
+              Home
+            </Link>
+            <Link href={`/${partner.slug}/listings`} className="hidden sm:inline-flex h-10 items-center px-3 font-button text-button-md">
               Listings
             </Link>
-            <Link href="/login" className="inline-flex h-10 items-center px-4 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow">
-              Partner / Agent Login
+            {categories.map((category) => (
+              <Link
+                key={category}
+                href={`/${partner.slug}/listings?category=${encodeURIComponent(category.toLowerCase())}`}
+                className="hidden lg:inline-flex h-10 items-center px-3 font-button text-button-md"
+              >
+                {category}
+              </Link>
+            ))}
+            <Link href={`/${partner.slug}#about`} className="hidden md:inline-flex h-10 items-center px-3 font-button text-button-md">
+              About
+            </Link>
+            <Link href={`/${partner.slug}/contact`} className="hidden md:inline-flex h-10 items-center px-3 font-button text-button-md">
+              Contact
+            </Link>
+            <Link href={`/${partner.slug}/login`} className="inline-flex h-10 items-center px-4 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover font-button text-button-md text-on-adpinz-yellow">
+              Login
             </Link>
           </nav>
         </div>

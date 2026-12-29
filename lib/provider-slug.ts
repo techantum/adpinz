@@ -1,10 +1,15 @@
 import { db } from "@/lib/db";
+import { isReservedProviderSegment } from "@/lib/portal";
 
 const RESERVED = new Set([
   "login",
+  "logout",
   "dashboard",
+  "register",
+  "signup",
   "admin",
   "provider",
+  "partner",
   "api",
   "www",
   "app",
@@ -13,10 +18,13 @@ const RESERVED = new Set([
   "mail",
   "static",
   "assets",
+  "settings",
   "select-workspace",
   "onboarding",
   "listings",
   "agents",
+  "search",
+  "contact",
 ]);
 
 export function slugifyProviderName(name: string) {
@@ -30,7 +38,7 @@ export function slugifyProviderName(name: string) {
 }
 
 export function isReservedPartnerSlug(slug: string) {
-  return RESERVED.has(slug.toLowerCase());
+  return RESERVED.has(slug.toLowerCase()) || isReservedProviderSegment(slug.toLowerCase());
 }
 
 export function normalizeProviderSlug(value: string) {
@@ -49,7 +57,11 @@ export async function uniqueProviderSlug(name: string, excludeId?: string) {
       },
       select: { id: true },
     });
-    if (!existing) return candidate;
+    const existingAgent = await db.agent.findFirst({
+      where: { OR: [{ slug: candidate }, { previousSlug: candidate }] },
+      select: { id: true },
+    });
+    if (!existing && !existingAgent) return candidate;
     candidate = `${base}-${suffix}`;
     suffix += 1;
   }

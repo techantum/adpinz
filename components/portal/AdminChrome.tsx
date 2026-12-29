@@ -7,17 +7,32 @@ import { markAdpinzHydrated } from "@/components/stitch/hydration";
 import { adminPublicPath } from "@/lib/portal";
 import { toInternalAdminPath } from "@/lib/portal-href";
 
-const NAV = [
-  { href: "/admin/dashboard", label: "Overview", icon: "dashboard" },
-  { href: "/admin/providers", label: "Partners", icon: "handshake", badge: "partners" as const },
+export const ADMIN_NAV = [
+  { href: "/admin/dashboard", label: "Dashboard", icon: "home" },
+  { href: "/admin/providers", label: "Partners", icon: "handshake" },
+  { href: "/admin/catalog", label: "Categories", icon: "layers" },
+  { href: "/admin/inventory", label: "Listings", icon: "grid_view" },
+  { href: "/admin/orders", label: "Orders", icon: "shopping_cart" },
+  { href: "/admin/invoices", label: "Invoices", icon: "description" },
+  { href: "/admin/payments", label: "Payments", icon: "account_balance_wallet" },
+  { href: "/admin/commission", label: "Commission", icon: "percent" },
+  { href: "/admin/bookings", label: "Reports & Analytics", icon: "bar_chart" },
+  { href: "/admin/roles", label: "Users & Access", icon: "group" },
   { href: "/admin/agents", label: "Agents", icon: "groups" },
-  { href: "/admin/inventory", label: "Inventory Queue", icon: "fact_check", badge: "inventory" as const },
-  { href: "/admin/bookings", label: "Bookings & Payouts", icon: "payments" },
-  { href: "/admin/roles", label: "Roles & Features", icon: "admin_panel_settings" },
-  { href: "/admin/catalog", label: "Categories", icon: "category" },
+  { href: "/admin/catalog/genres", label: "Master Data", icon: "database", expand: true },
   { href: "/admin/cms", label: "Website CMS", icon: "web" },
-  { href: "/admin/settings", label: "Settings & Rates", icon: "tune" },
+  { href: "/admin/settings", label: "Settings", icon: "settings" },
 ];
+
+export function isAdminNavActive(pathname: string, href: string) {
+  if (href === "/admin/providers") {
+    return pathname === "/admin/providers" || /^\/admin\/providers\/(?!commission$|orders$|invoices$|payments$)[^/]+/.test(pathname) || pathname === "/admin/providers/new";
+  }
+  if (href === "/admin/catalog") {
+    return pathname === "/admin/catalog" || (pathname.startsWith("/admin/catalog/") && !pathname.startsWith("/admin/catalog/genres"));
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 const QUICK = [
   { href: "/provider/dashboard", label: "Provider Portal", icon: "storefront" },
@@ -39,18 +54,12 @@ export function AdminChrome({
   const pathname = toInternalAdminPath(usePathname());
   const [name, setName] = useState("Super Admin");
   const [open, setOpen] = useState(false);
-  const [badges, setBadges] = useState({ partners: "00", inventory: "00" });
-
   useEffect(() => {
     markAdpinzHydrated();
     void fetch("/api/admin/portal")
       .then((response) => response.json())
       .then((payload) => {
         if (payload?.user?.name) setName(payload.user.name);
-        setBadges({
-          partners: String(payload?.stats?.pendingKyc ?? 0).padStart(2, "0"),
-          inventory: String(payload?.stats?.pendingListings ?? 0).padStart(2, "0"),
-        });
       })
       .catch(() => undefined);
   }, []);
@@ -71,15 +80,11 @@ export function AdminChrome({
               <span className="font-headline text-headline-lg text-adpinz-yellow tracking-tight">adpinz</span>
               <span className="font-label text-caption text-adpinz-yellow">®</span>
             </Link>
-            <p className="font-label text-label-sm text-sidebar-muted mt-1">Super Admin Console</p>
+            <p className="font-label text-label-sm text-sidebar-muted mt-1">Super Admin</p>
           </div>
           <nav className="flex-1 px-3 py-4 overflow-y-auto space-y-1.5" aria-label="Super Admin Navigation">
-            <div className="px-3 pb-1">
-              <span className="font-label text-label-sm text-sidebar-muted">Platform Control</span>
-            </div>
-            {NAV.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-              const badge = item.badge ? badges[item.badge] : null;
+            {ADMIN_NAV.map((item) => {
+              const active = isAdminNavActive(pathname, item.href);
               return (
                 <Link
                   key={item.href}
@@ -93,10 +98,8 @@ export function AdminChrome({
                     <span className={`material-symbols-outlined text-[20px] ${active ? "" : "text-sidebar-muted"}`}>{item.icon}</span>
                     <span>{item.label}</span>
                   </span>
-                  {badge ? (
-                    <span className={`px-2 py-0.5 rounded-full font-label text-label-sm tabular-nums ${active ? "bg-on-adpinz-yellow/10 text-on-adpinz-yellow" : item.badge === "partners" ? "bg-adpinz-yellow text-on-adpinz-yellow" : "bg-sidebar-surface text-adpinz-yellow"}`}>
-                      {badge}
-                    </span>
+                  {item.expand ? (
+                    <span className={`material-symbols-outlined text-[18px] ${active ? "" : "text-sidebar-muted"}`}>expand_more</span>
                   ) : null}
                 </Link>
               );

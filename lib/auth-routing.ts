@@ -1,7 +1,8 @@
 import { db } from "@/lib/db";
 import { dashboardForRole, listWorkspaces } from "@/lib/workspaces";
-import { detectPortal, partnerOrigin, partnerSlugFromHost, portalOrigin } from "@/lib/portal";
+import { detectPortal, partnerOrigin, portalOrigin, workspaceSlugFromPath } from "@/lib/portal";
 import { findProviderBySlug } from "@/lib/provider-slug";
+import { findAgentBySlug } from "@/lib/agent-slug";
 import { resolvePartnerAccess } from "@/lib/partner-access";
 import { userCanAccessProvider } from "@/lib/workspace";
 import { canonicalAuthOrigin, safeAuthOrigin } from "@/lib/google-auth";
@@ -29,6 +30,12 @@ function withHost(path: string, host?: string | null) {
   return `${origin}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+function wantsDashboard(next?: string | null) {
+  if (!next) return false;
+  const path = next.startsWith("http") ? new URL(next).pathname : next.split("?")[0];
+  return /\/dashboard(?:\/|$)/.test(path) || path.includes("/provider/");
+}
+
 export async function resolvePostAuthPath(userId: string, next?: string | null, host?: string | null) {
   host ||= new URL(canonicalAuthOrigin()).host;
   const user = await db.user.findUnique({
@@ -47,21 +54,28 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
   if (user.agent?.status === "SUSPENDED") return withHost("/account/status", host);
 
   const portal = detectPortal(host);
-  const partnerSlug = partnerSlugFromHost(host);
   const proto = process.env.NODE_ENV === "production" ? "https" : "http";
+  const intended = safeNext(next, host);
+  const intendedPath = intended ? (intended.startsWith("http") ? new URL(intended).pathname : intended.split("?")[0]) : "";
+  const workspaceSlug = portal === "partner" ? workspaceSlugFromPath(intendedPath) : null;
 
-  if (portal === "partner" && partnerSlug) {
-    const partner = await findProviderBySlug(partnerSlug);
+  if (portal === "partner" && workspaceSlug) {
+    const partner = await findProviderBySlug(workspaceSlug);
+    const agentWorkspace = partner ? null : await findAgentBySlug(workspaceSlug);
+
+    if (agentWorkspace) {
+      return withHost("/access-denied?reason=agent-entry", host);
+    }
     if (!partner) return withHost("/partner-site/missing", host);
     if (partner.kycStatus === "SUSPENDED" || partner.onboardingStatus === "SUSPENDED" || partner.onboardingStatus === "INACTIVE" || !partner.loginEnabled) {
-      return `${partnerOrigin(partner.slug, host, proto)}/partner-site/unavailable`;
+      return `${partnerOrigin(partner.slug, host, proto)}/unavailable`;
     }
 
     const staffInvite = await db.invitation.findFirst({
       where: { email: user.email, providerId: partner.id, status: "PENDING", expiresAt: { gt: new Date() } },
     });
     if (staffInvite && !user.memberships.some((item) => item.providerId === partner.id)) {
-      return `${partnerOrigin(partner.slug, host, proto)}/invite`;
+      return withHost("/invite", host);
     }
 
     const access = await resolvePartnerAccess(user.id, partner.id);
@@ -69,33 +83,27 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
       if (partner.onboardingStatus === "CHANGES_REQUIRED") {
         return `${partnerOrigin(partner.slug, host, proto)}/business-profile`;
       }
-      const intended = safeNext(next, host);
-      if (intended && !intended.startsWith("http")) {
-        return `${partnerOrigin(partner.slug, host, proto)}${intended === "/" ? "/dashboard" : intended}`;
+      if (wantsDashboard(intended) && intended && !intended.startsWith("http")) {
+        return `${partnerOrigin(partner.slug, host, proto)}${intended.replace(`/${partner.slug}`, "") || "/dashboard"}`;
       }
-      return `${partnerOrigin(partner.slug, host, proto)}/dashboard`;
+      return partnerOrigin(partner.slug, host, proto);
     }
 
-    const invited = user.agent?.relationships.find((item) => item.partnerId === partner.id && item.status === "INVITED");
+    const invited = user.agent?.relationships.find((item) => item.partnerId === partner.id && item.status === "INVITED" && item.loginEnabled);
     if (invited) {
       if (user.onboardingStatus !== "COMPLETE" || !user.agent?.name) {
-        return `${partnerOrigin(partner.slug, host, proto)}/onboarding/agent`;
+        return withHost("/onboarding/agent", host);
       }
-      return `${partnerOrigin(partner.slug, host, proto)}/invite`;
+      return withHost("/invite", host);
     }
 
-    if (access?.kind === "agent" && access.relationshipStatus === "ACTIVE") {
-      const intended = safeNext(next, host);
-      if (intended && !intended.startsWith("http")) {
-        return `${partnerOrigin(partner.slug, host, proto)}${intended === "/" ? "/dashboard" : intended}`;
-      }
-      return `${partnerOrigin(partner.slug, host, proto)}/dashboard`;
+    if (access?.kind === "agent" && access.relationshipStatus === "ACTIVE" && access.loginEnabled && user.agent?.slug) {
+      return `${partnerOrigin(user.agent.slug, host, proto)}/dashboard`;
     }
 
-    return `${partnerOrigin(partner.slug, host, proto)}/access-denied`;
+    return withHost("/access-denied?reason=partner", host);
   }
 
-  const intended = safeNext(next, host);
   const admin = portal === "admin" || (portal === "public" && /^\/admin(?:[/?]|$)/.test(intended || ""));
   if (admin && !user.roles.some((item) => item.role.slug === "superadmin")) {
     return withHost("/access-denied", host);
@@ -109,42 +117,40 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
   }
 
   const agentInvite = user.agent?.relationships.find((item) => item.status === "INVITED");
-  if (agentInvite) {
+  if (agentInvite && portal !== "public") {
     if (user.onboardingStatus !== "COMPLETE") return withHost("/onboarding/agent", host);
-    return `${partnerOrigin(agentInvite.partner.slug, host, proto)}/invite`;
+    return withHost("/invite", host);
   }
 
   if (user.onboardingStatus === "PENDING_ROLE") return withHost("/onboarding/role", host);
   if (user.onboardingStatus === "PENDING_PROFILE") {
     const wantsProvider = user.roles.some((item) => item.role.slug === "provider");
     const wantsAgent = user.roles.some((item) => item.role.slug === "agent") || Boolean(user.agent);
-    if (wantsAgent && !wantsProvider) return withHost("/onboarding/agent", host);
+    if (wantsAgent && !wantsProvider) return withHost("/access-denied?reason=agent-public", host);
     return withHost(wantsProvider ? "/onboarding/provider" : "/onboarding/customer", host);
   }
 
   const workspaces = (await listWorkspaces(userId, host)).filter(({ roleSlug }) => {
     if (admin) return roleSlug === "superadmin";
-    if (portal === "provider") return roleSlug === "provider" || roleSlug === "agent";
+    if (portal === "provider" || portal === "partner") return roleSlug === "provider" || roleSlug === "agent";
     if (portal === "customer") return roleSlug === "advertiser" || roleSlug === "agency";
+    if (portal === "public") return roleSlug !== "agent";
     return true;
   });
+
+  const agentOnly =
+    Boolean(user.agent) &&
+    !user.roles.some((item) => ["advertiser", "agency", "provider", "superadmin"].includes(item.role.slug));
+  if (portal === "public" && agentOnly) {
+    return withHost("/access-denied?reason=agent-public", host);
+  }
+
   if (portal !== "public" && !workspaces.length) return withHost("/access-denied", host);
 
   if (intended) {
     if (intended.startsWith("http")) {
       if (portal !== "public" && new URL(intended).host !== host) return withHost("/access-denied", host);
       return intended;
-    }
-    if (portal === "provider") {
-      const slug = intended.split("?")[0].split("/").filter(Boolean)[0];
-      if (slug === "dashboard") return withHost("/provider/dashboard", host);
-      if (slug && slug !== "provider") {
-        const provider = await findProviderBySlug(slug);
-        if (provider && (await userCanAccessProvider(userId, provider.id))) {
-          return `${partnerOrigin(provider.slug, host, proto)}/dashboard`;
-        }
-        return withHost("/access-denied", host);
-      }
     }
     if (portal === "customer" && (intended === "/admin" || intended.startsWith("/admin/"))) return withHost("/access-denied", host);
     return withHost(intended, host);
@@ -157,6 +163,9 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
     return `${partnerOrigin(provider.slug, host, proto)}/business-profile`;
   }
 
-  if (workspaces.length === 1) return workspaces[0].href;
+  if (workspaces.length === 1) {
+    if (workspaces[0].roleSlug === "provider") return partnerOrigin(provider?.slug || "", host, proto);
+    return workspaces[0].href;
+  }
   return dashboardForRole(user.activeRole?.slug, host);
 }

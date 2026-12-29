@@ -8,6 +8,8 @@ import { btnTable, btnTablePrimary, cardClass, fieldClass, tableHeadClass } from
 type Agent = {
   id: string;
   agentCode: string;
+  slug: string;
+  dashboardUrl: string;
   name: string;
   email: string;
   phone: string;
@@ -76,7 +78,7 @@ export default function AdminAgentsPage() {
           <table className="w-full text-left">
             <thead>
               <tr className="bg-surface-subtle border-b border-border">
-                {["Agent Code", "Agent Name", "Email", "Mobile", "Partners", "Active Relationships", "Bookings", "Status", "Actions"].map((heading) => (
+                {["Agent Code", "Agent Name", "Email", "Mobile", "Slug", "Dashboard", "Partners", "Active Relationships", "Bookings", "Status", "Actions"].map((heading) => (
                   <th key={heading} className={tableHeadClass}>{heading}</th>
                 ))}
               </tr>
@@ -88,6 +90,8 @@ export default function AdminAgentsPage() {
                   <td className="px-4 py-3 font-label text-label-md">{agent.name}</td>
                   <td className="px-4 py-3 font-body text-body-sm">{agent.email}</td>
                   <td className="px-4 py-3 font-body text-body-sm">{agent.phone || "—"}</td>
+                  <td className="px-4 py-3 font-body text-body-sm">{agent.slug || "—"}</td>
+                  <td className="px-4 py-3 font-body text-body-sm">{agent.dashboardUrl || "—"}</td>
                   <td className="px-4 py-3 tabular-nums">{agent.partnerCount}</td>
                   <td className="px-4 py-3 tabular-nums">{agent.activePartners}</td>
                   <td className="px-4 py-3 tabular-nums">{agent.bookings}</td>

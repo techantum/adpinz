@@ -23,11 +23,18 @@ const ADMIN_PATHS: Record<string, string> = {
   "/partners": "/admin/providers",
   "/agents": "/admin/agents",
   "/inventory": "/admin/inventory",
+  "/listings": "/admin/inventory",
+  "/orders": "/admin/orders",
+  "/invoices": "/admin/invoices",
+  "/payments": "/admin/payments",
+  "/commission": "/admin/commission",
   "/bookings": "/admin/bookings",
+  "/reports": "/admin/bookings",
   "/users": "/admin/roles",
   "/roles": "/admin/roles",
   "/categories": "/admin/catalog",
   "/catalog": "/admin/catalog",
+  "/master-data": "/admin/catalog/genres",
   "/content": "/admin/cms",
   "/cms": "/admin/cms",
   "/settings": "/admin/settings",
@@ -51,6 +58,7 @@ export const RESERVED_SUBDOMAINS = new Set([
   "admin",
   "api",
   "provider",
+  "partner",
   "support",
   "help",
   "mail",
@@ -91,10 +99,8 @@ export function subdomainOf(hostHeader: string | null | undefined) {
   return null;
 }
 
-export function partnerSlugFromHost(hostHeader: string | null | undefined) {
-  const subdomain = subdomainOf(hostHeader);
-  if (!subdomain || RESERVED_SUBDOMAINS.has(subdomain)) return null;
-  return subdomain;
+export function partnerSlugFromHost(_hostHeader?: string | null) {
+  return null;
 }
 
 export function detectPortal(hostHeader: string | null | undefined): PortalKind {
@@ -102,9 +108,36 @@ export function detectPortal(hostHeader: string | null | undefined): PortalKind 
   if (!subdomain || subdomain === "www") return "public";
   if (subdomain === "admin") return "admin";
   if (subdomain === "provider") return "provider";
+  if (subdomain === "partner") return "partner";
   if (subdomain === "app") return "customer";
-  if (RESERVED_SUBDOMAINS.has(subdomain)) return "public";
-  return "partner";
+  return "public";
+}
+
+export function workspaceSlugFromPath(pathname: string) {
+  const slug = pathname.split("/").filter(Boolean)[0] || "";
+  if (!slug || isReservedProviderSegment(slug)) return null;
+  return /^[a-z0-9-]+$/.test(slug) ? slug : null;
+}
+
+export function workspaceSlugFromRequest(request: { headers: { get(name: string): string | null } }) {
+  const headerSlug = request.headers.get("x-adpinz-provider-slug");
+  if (headerSlug && /^[a-z0-9-]+$/.test(headerSlug) && !isReservedProviderSegment(headerSlug)) return headerSlug;
+  const cookie = request.headers.get("cookie") || "";
+  const match = cookie.match(/(?:^|; )adpinz-workspace-slug=([^;]+)/);
+  if (match) {
+    const slug = decodeURIComponent(match[1]);
+    if (/^[a-z0-9-]+$/.test(slug) && !isReservedProviderSegment(slug)) return slug;
+  }
+  const referer = request.headers.get("referer");
+  if (referer) {
+    try {
+      const url = new URL(referer);
+      if (detectPortal(url.host) === "partner") return workspaceSlugFromPath(url.pathname);
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 export function rootHostname(hostHeader: string | null | undefined) {
@@ -120,9 +153,8 @@ export function portalHostname(portal: PortalKind, hostHeader: string | null | u
   const root = rootHostname(hostHeader);
   if (portal === "public") return root;
   if (portal === "partner") {
-    const slug = partnerSlugFromHost(hostHeader);
-    if (root === "localhost") return slug ? `${slug}.localhost` : "localhost";
-    return slug ? `${slug}.${root}` : root;
+    if (root === "localhost") return "partner.localhost";
+    return `partner.${root}`;
   }
   if (root === "localhost") return `${portal === "customer" ? "app" : portal}.localhost`;
   return `${portal === "customer" ? "app" : portal}.${root}`;
@@ -140,9 +172,7 @@ export function portalOrigin(portal: PortalKind, hostHeader: string | null | und
 }
 
 export function partnerOrigin(slug: string, hostHeader: string | null | undefined, proto = "http") {
-  const root = rootHostname(hostHeader);
-  const partnerHost = root === "localhost" ? `${slug}.localhost` : `${slug}.${root}`;
-  return originForHost(partnerHost, hostHeader, proto);
+  return `${portalOrigin("partner", hostHeader, proto)}/${slug}`;
 }
 
 // Keep sign-in and workspace links usable before the portal DNS records go live.
@@ -176,6 +206,7 @@ export function adminInternalPath(pathname: string) {
   if (pathname.startsWith("/agents/")) return `/admin${pathname}`;
   if (pathname.startsWith("/categories/")) return `/admin/catalog${pathname.slice("/categories".length)}`;
   if (pathname.startsWith("/catalog/")) return `/admin${pathname}`;
+  if (pathname === "/categories/genres" || pathname.startsWith("/categories/genres")) return "/admin/catalog/genres";
   return null;
 }
 
@@ -184,8 +215,11 @@ export function adminPublicPath(pathname: string) {
   if (pathname.startsWith("/admin/")) {
     const rest = pathname.slice("/admin".length);
     if (rest === "/roles") return "/users";
+    if (rest === "/inventory") return "/listings";
+    if (rest === "/catalog/genres") return "/master-data";
     if (rest === "/catalog" || rest.startsWith("/catalog/")) return rest.replace("/catalog", "/categories");
     if (rest === "/cms") return "/content";
+    if (rest === "/bookings") return "/reports";
     return rest;
   }
   return pathname;
@@ -233,6 +267,17 @@ export function isReservedProviderSegment(segment: string) {
     "agents",
     "cart",
     "services",
+    "logout",
+    "register",
+    "signup",
+    "settings",
+    "assets",
+    "static",
+    "support",
+    "help",
+    "search",
+    "contact",
+    "partner-site",
   ].includes(segment);
 }
 

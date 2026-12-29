@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { jsonError, requireProvider } from "@/lib/guards";
 import { decimal } from "@/lib/format";
+import { resendAgentInvitation } from "@/lib/agents";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
@@ -74,6 +75,27 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         createdAt: item.createdAt.toISOString(),
       })),
     });
+  } catch (error) {
+    return jsonError(error);
+  }
+}
+
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  try {
+    const { user, providerId } = await requireProvider();
+    const { id } = await context.params;
+    const relationship = await db.partnerAgentRelationship.findFirst({
+      where: { partnerId: providerId, OR: [{ id }, { agentId: id }] },
+      select: { id: true },
+    });
+    if (!relationship) return Response.json({ error: "Agent relationship not found." }, { status: 404 });
+    await resendAgentInvitation({
+      partnerId: providerId,
+      relationshipId: relationship.id,
+      actorId: user.id,
+      host: request.headers.get("host"),
+    });
+    return Response.json({ ok: true });
   } catch (error) {
     return jsonError(error);
   }

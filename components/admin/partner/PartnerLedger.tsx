@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AdminChrome, statusChip } from "@/components/portal/AdminChrome";
 import { ScreenPage } from "@/components/stitch/ScreenPage";
-import { PartnerBanner, PartnerListTabs } from "@/components/admin/partner/PartnerBanner";
+import { PartnerBanner } from "@/components/admin/partner/PartnerBanner";
 import { btnPrimary, btnSecondary, btnTable, cardClass, fieldClass, tableHeadClass } from "@/components/portal/buttons";
 import { inr } from "@/lib/format";
 import { channelLabel, sourceLabel } from "@/lib/codes";
@@ -66,10 +66,7 @@ export function PartnerLedgerPage({ kind }: { kind: LedgerKind }) {
 
   return (
     <ScreenPage>
-      <AdminChrome title={copy.title} secondaryNav={<PartnerListTabs active={copy.tab} />}>
-        <p className="font-body text-body-sm text-on-surface-muted">
-          <a href="/admin/providers" className="text-info">Partners</a> › {copy.title}
-        </p>
+      <AdminChrome title={copy.title}>
         <PartnerBanner title={copy.title} subtitle={copy.subtitle} />
         <section className={`${cardClass} p-4 flex flex-wrap gap-3 items-end`}>
           <label className="space-y-1 min-w-[240px] flex-1">
