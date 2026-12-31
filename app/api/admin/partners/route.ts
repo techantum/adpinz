@@ -1,8 +1,10 @@
 import { db } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { nextPartnerCode } from "@/lib/codes";
-import { INDIAN_STATES, PARTNER_SERVICES, PARTNER_TYPES, STATE_CITIES, partnerEnabled, servicesFromValue } from "@/lib/partner-catalog";
+import { partnerEnabled, servicesFromValue } from "@/lib/partner-catalog";
 import { createManagedPartner, serializePartner } from "@/lib/partner-admin";
+import { getMasterDropdowns } from "@/lib/master-data";
+import { getPublicCatalog } from "@/lib/public-catalog";
 
 export async function GET(request: Request) {
   try {
@@ -37,6 +39,13 @@ export async function GET(request: Request) {
       if ((status === "Enabled" || status === "Active") && !enabled) return false;
       if ((status === "Disabled" || status === "Inactive") && enabled) return false;
       if (status === "Draft" && !provider.isDraft) return false;
+      if (status === "Incomplete" && !["PROFILE_INCOMPLETE", "DRAFT", "VERIFICATION_PENDING"].includes(provider.onboardingStatus)) return false;
+      if (status === "Under Review" && !["UNDER_REVIEW", "SUBMITTED_FOR_APPROVAL"].includes(provider.onboardingStatus)) return false;
+      if (status === "Changes Required" && provider.onboardingStatus !== "CHANGES_REQUIRED") return false;
+      if (status === "Resubmitted" && provider.onboardingStatus !== "RESUBMITTED") return false;
+      if (status === "Approved" && provider.onboardingStatus !== "APPROVED") return false;
+      if (status === "Rejected" && provider.onboardingStatus !== "REJECTED") return false;
+      if (status === "Suspended" && provider.accountStatus !== "SUSPENDED" && provider.kycStatus !== "SUSPENDED") return false;
       return true;
     });
 
@@ -47,8 +56,21 @@ export async function GET(request: Request) {
       serial: start + index + 1,
     }));
 
-    const cities = Array.from(new Set(providers.map((provider) => provider.city).filter(Boolean))).sort();
-    const states = Array.from(new Set([...INDIAN_STATES, ...providers.map((provider) => provider.state).filter(Boolean)])).sort();
+    const [masters, catalog] = await Promise.all([
+      getMasterDropdowns({ groups: ["state", "city", "partner_type"] }),
+      getPublicCatalog(),
+    ]);
+
+    const states = Array.from(
+      new Set([...(masters.byGroup.state || []).map((item) => item.value), ...providers.map((provider) => provider.state).filter(Boolean)])
+    ).sort();
+    const cities = Array.from(
+      new Set([...(masters.byGroup.city || []).map((item) => item.value), ...providers.map((provider) => provider.city).filter(Boolean)])
+    ).sort();
+    const partnerTypes = Array.from(
+      new Set([...(masters.byGroup.partner_type || []).map((item) => item.value), ...providers.map((provider) => provider.partnerType).filter(Boolean)])
+    );
+    const services = Array.from(new Set(catalog.subcategories.map((sub) => sub.name)));
 
     return Response.json({
       partners: rows,
@@ -59,9 +81,9 @@ export async function GET(request: Request) {
       filters: {
         states,
         cities,
-        citiesByState: STATE_CITIES,
-        services: PARTNER_SERVICES,
-        partnerTypes: Array.from(new Set([...PARTNER_TYPES, ...providers.map((provider) => provider.partnerType).filter(Boolean)])),
+        citiesByState: masters.citiesByState,
+        services,
+        partnerTypes,
       },
     });
   } catch (error) {

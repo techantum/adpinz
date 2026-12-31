@@ -1,12 +1,10 @@
-import { ScreenPage } from "@/components/stitch/ScreenPage";
-import { AdminSettingsScreen } from "@/components/screens/admin-settings";
-import { AdminHydrator } from "@/components/admin/AdminHydrator";
+import { Suspense } from "react";
+import { AdminSettingsManager } from "@/components/admin/AdminSettingsManager";
 
 export default function Page() {
   return (
-    <ScreenPage>
-      <AdminSettingsScreen />
-      <AdminHydrator />
-    </ScreenPage>
+    <Suspense fallback={<div className="p-8 text-on-surface-muted">Loading settings…</div>}>
+      <AdminSettingsManager />
+    </Suspense>
   );
 }

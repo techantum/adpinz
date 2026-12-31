@@ -1,12 +1,5 @@
-import { ScreenPage } from "@/components/stitch/ScreenPage";
-import { AdminCatalogScreen } from "@/components/screens/admin-catalog";
-import { AdminHydrator } from "@/components/admin/AdminHydrator";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return (
-    <ScreenPage>
-      <AdminCatalogScreen />
-      <AdminHydrator />
-    </ScreenPage>
-  );
+  redirect("/admin/master-data?tab=genres");
 }

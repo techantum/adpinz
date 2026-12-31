@@ -13,8 +13,8 @@ const cards = [
   },
   {
     slug: "provider" as const,
-    title: "Partner / Vendor",
-    copy: "I provide advertising inventory or advertising services.",
+    title: "Service Provider / Partner",
+    copy: "I provide advertising inventory or advertising services and need business verification.",
     icon: "add_business",
   },
 ];

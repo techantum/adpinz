@@ -12,23 +12,26 @@ export function SecondaryNav({
   items,
   active,
   onChange,
+  actions,
 }: {
   title?: string;
   items: SecondaryNavItem[];
   active: string;
   onChange?: (id: string) => void;
+  actions?: React.ReactNode;
 }) {
   return (
-    <aside
-      className="w-full lg:w-[232px] shrink-0 bg-surface border border-border rounded-xl p-2 lg:sticky lg:top-[96px]"
+    <div
+      className="bg-surface border border-border rounded-xl p-1.5 shadow-sm flex flex-wrap items-center justify-between gap-2"
       aria-label={title || "Section navigation"}
     >
-      {title ? <p className="px-3 py-2 font-label text-label-sm text-on-surface-muted">{title}</p> : null}
-      <nav className="flex lg:flex-col gap-1 overflow-x-auto" role="tablist">
+      <nav className="flex items-center gap-1 overflow-x-auto" role="tablist">
         {items.map((item) => {
           const selected = item.id === active;
-          const className = `w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded font-label text-label-md transition-colors whitespace-nowrap ${
-            selected ? "bg-adpinz-yellow text-on-adpinz-yellow" : "text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle"
+          const className = `inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg font-label text-label-md transition-colors whitespace-nowrap ${
+            selected
+              ? "bg-adpinz-yellow text-on-adpinz-yellow shadow-sm"
+              : "text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle"
           }`;
           const content = (
             <>
@@ -57,6 +60,7 @@ export function SecondaryNav({
           );
         })}
       </nav>
-    </aside>
+      {actions ? <div className="flex items-center gap-2 shrink-0 px-1">{actions}</div> : null}
+    </div>
   );
 }

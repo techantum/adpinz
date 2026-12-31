@@ -2,6 +2,7 @@ import { z } from "zod";
 import { campaignToday } from "@/lib/format";
 import { db } from "@/lib/db";
 import { verifyRecaptcha } from "@/lib/recaptcha";
+import { isPartnerAuthorized } from "@/lib/partner-onboarding";
 
 const quoteRequest = z.object({
   listingId: z.string().min(1).max(100),
@@ -25,9 +26,9 @@ export async function POST(request: Request) {
   const enquiry = await (async () => {
     const listing = await db.mediaListing.findFirst({
       where: { id: listingId, status: "ACTIVE", approvalStatus: "APPROVED" },
-      select: { providerId: true },
+      include: { provider: true },
     });
-    if (!listing) return null;
+    if (!listing || !isPartnerAuthorized(listing.provider)) return null;
 
     const { providerId } = listing;
     const contact = { providerId, email, name };

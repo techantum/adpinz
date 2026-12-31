@@ -4,6 +4,7 @@ import { sendNoticeEmail } from "@/lib/mail";
 import { partnerOrigin } from "@/lib/portal";
 import { nextAgentCode } from "@/lib/codes";
 import { uniqueAgentSlug } from "@/lib/agent-slug";
+import { isPartnerAuthorized } from "@/lib/partner-onboarding";
 
 export async function findAgentByEmail(email: string) {
   return db.agent.findUnique({
@@ -43,6 +44,9 @@ export async function inviteAgentToPartner(input: {
   const email = input.email.trim().toLowerCase();
   const partner = await db.serviceProvider.findUnique({ where: { id: input.partnerId } });
   if (!partner) throw Object.assign(new Error("Partner not found."), { status: 404 });
+  if (!isPartnerAuthorized(partner)) {
+    throw Object.assign(new Error("Partner authorization is required before inviting Agents."), { status: 403 });
+  }
 
   const existingUser = await db.user.findUnique({ where: { email } });
   const existingAgent = (await findAgentByContact(email, input.phone)) || null;
@@ -54,15 +58,18 @@ export async function inviteAgentToPartner(input: {
     if (current && current.status !== "REMOVED") {
       throw Object.assign(new Error("This Agent is already linked to your Partner workspace."), { status: 409 });
     }
+    const isActiveExisting = existingAgent.status === "ACTIVE";
+    const now = new Date();
     const relationship = current
       ? await db.partnerAgentRelationship.update({
           where: { id: current.id },
           data: {
-            status: "INVITED",
-            invitedAt: new Date(),
-            acceptedAt: null,
-            activatedAt: null,
+            status: isActiveExisting ? "ACTIVE" : "INVITED",
+            invitedAt: now,
+            acceptedAt: isActiveExisting ? now : null,
+            activatedAt: isActiveExisting ? now : null,
             deactivatedAt: null,
+            loginEnabled: input.loginEnabled !== false,
             createdById: input.actorId,
             notes: input.notes || null,
           },
@@ -72,7 +79,10 @@ export async function inviteAgentToPartner(input: {
             partnerId: partner.id,
             agentId: existingAgent.id,
             createdById: input.actorId,
-            status: "INVITED",
+            status: isActiveExisting ? "ACTIVE" : "INVITED",
+            acceptedAt: isActiveExisting ? now : null,
+            activatedAt: isActiveExisting ? now : null,
+            loginEnabled: input.loginEnabled !== false,
             notes: input.notes || null,
           },
         });

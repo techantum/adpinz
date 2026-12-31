@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
-import { partnerOrigin, portalBase, type PortalKind } from "@/lib/portal";
+import { detectPortal, partnerOrigin, portalBase, type PortalKind } from "@/lib/portal";
 import { listActiveAgentPartners } from "@/lib/partner-access";
+import { onboardingDestinationForPartner } from "@/lib/partner-onboarding";
 
 export type Workspace = {
   id: string;
@@ -42,18 +43,24 @@ export async function listWorkspaces(userId: string, host?: string | null): Prom
     });
   }
 
-  const providers = new Map<string, { id: string; companyName: string; slug: string }>();
+  const providers = new Map<string, NonNullable<typeof user.provider>>();
   if (user.provider) providers.set(user.provider.id, user.provider);
   for (const membership of user.memberships) providers.set(membership.provider.id, membership.provider);
 
   if (providers.size || slugs.has("provider")) {
     for (const provider of providers.values()) {
+      const dest = onboardingDestinationForPartner(provider);
       workspaces.push({
         id: provider.id,
         label: provider.companyName || "Partner",
         subtitle: "Partner",
         roleSlug: "provider",
-        href: partnerOrigin(provider.slug, host || "localhost:3000", proto()),
+        href:
+          dest.kind === "dashboard"
+            ? partnerOrigin(provider.slug, host || "localhost:3000", proto())
+            : detectPortal(host) === "partner"
+              ? `${origin("partner", host)}${dest.path}`
+              : `${origin("public", host)}${dest.path}`,
       });
     }
     if (!providers.size) {

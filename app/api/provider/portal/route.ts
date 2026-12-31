@@ -3,55 +3,78 @@ import { jsonError, requireProvider } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 import { getProviderChecklist } from "@/lib/provider-onboarding";
 import { integrationStatus } from "@/lib/integrations";
+import { getMasterDropdowns } from "@/lib/master-data";
+import { getPublicCatalog } from "@/lib/public-catalog";
+import { getPublicCms } from "@/lib/cms";
 
 export async function GET() {
   try {
     const { user, providerId } = await requireProvider();
 
-    const [provider, listings, bookings, customers, partners, enquiries, quotations, payments, masters, genres, slots, proofs, checklist] =
-      await Promise.all([
-        db.serviceProvider.findUnique({ where: { id: providerId } }),
-        db.mediaListing.findMany({
-          where: { providerId },
-          include: { genre: true, category: true, subcategory: true },
-          orderBy: { createdAt: "desc" },
-        }),
-        db.booking.findMany({
-          where: { providerId },
-          include: { listing: true, customer: true, payments: true, invoice: true, proofs: true, agent: true },
-          orderBy: { createdAt: "desc" },
-        }),
-        db.customer.findMany({ where: { providerId }, orderBy: { name: "asc" } }),
-        db.partner.findMany({ where: { providerId }, orderBy: { name: "asc" } }),
-        db.enquiry.findMany({
-          where: { providerId },
-          include: { customer: true },
-          orderBy: { createdAt: "desc" },
-        }),
-        db.quotation.findMany({ where: { providerId }, orderBy: { createdAt: "desc" } }),
-        db.payment.findMany({
-          where: { providerId },
-          include: { booking: true },
-          orderBy: { paidAt: "desc" },
-        }),
-        db.masterDropdown.findMany({ orderBy: [{ groupKey: "asc" }, { label: "asc" }] }),
-        db.genre.findMany({
-          where: { providerEnabled: true },
-          include: { category: true },
-          orderBy: { name: "asc" },
-        }),
-        db.listingAvailability.findMany({
-          where: { listing: { providerId } },
-          include: { listing: true },
-          orderBy: { startDate: "asc" },
-        }),
-        db.siteProof.findMany({
-          where: { booking: { providerId } },
-          include: { booking: { include: { listing: true } } },
-          orderBy: { uploadedAt: "desc" },
-        }),
-        getProviderChecklist(providerId, user.id),
-      ]);
+    const [
+      provider,
+      listings,
+      bookings,
+      customers,
+      partners,
+      enquiries,
+      quotations,
+      payments,
+      masterData,
+      catalog,
+      cms,
+      genres,
+      slots,
+      proofs,
+      checklist,
+    ] = await Promise.all([
+      db.serviceProvider.findUnique({ where: { id: providerId } }),
+      db.mediaListing.findMany({
+        where: { providerId },
+        include: { genre: true, category: true, subcategory: true },
+        orderBy: { createdAt: "desc" },
+      }),
+      db.booking.findMany({
+        where: { providerId },
+        include: { listing: true, customer: true, payments: true, invoice: true, proofs: true, agent: true },
+        orderBy: { createdAt: "desc" },
+      }),
+      db.customer.findMany({ where: { providerId }, orderBy: { name: "asc" } }),
+      db.partner.findMany({ where: { providerId }, orderBy: { name: "asc" } }),
+      db.enquiry.findMany({
+        where: { providerId },
+        include: { customer: true },
+        orderBy: { createdAt: "desc" },
+      }),
+      db.quotation.findMany({ where: { providerId }, orderBy: { createdAt: "desc" } }),
+      db.payment.findMany({
+        where: { providerId },
+        include: { booking: true },
+        orderBy: { paidAt: "desc" },
+      }),
+      getMasterDropdowns({ includeInactive: true }),
+      getPublicCatalog(),
+      getPublicCms(["global"]),
+      db.genre.findMany({
+        where: { providerEnabled: true },
+        include: { category: true },
+        orderBy: { name: "asc" },
+      }),
+      db.listingAvailability.findMany({
+        where: { listing: { providerId } },
+        include: { listing: true },
+        orderBy: { startDate: "asc" },
+      }),
+      db.siteProof.findMany({
+        where: { booking: { providerId } },
+        include: { booking: { include: { listing: true } } },
+        orderBy: { uploadedAt: "desc" },
+      }),
+      getProviderChecklist(providerId, user.id),
+    ]);
+
+    const masters = masterData.items;
+    const defaultListingImage = cms.branding.config.defaultListingImage || "";
 
     if (!provider) return Response.json({ error: "Provider profile missing." }, { status: 400 });
 
@@ -120,7 +143,11 @@ export async function GET() {
           (typeof listing.attributesJson === "object" && listing.attributesJson && "service" in listing.attributesJson
             ? String((listing.attributesJson as { service?: string }).service || "")
             : "") || listing.subcategory?.name || "",
-        image: Array.isArray(listing.imagesJson) ? String(listing.imagesJson[0] || "/images/hoarding_necklace_road.jpg") : "/images/hoarding_necklace_road.jpg",
+        image:
+          (Array.isArray(listing.imagesJson) && listing.imagesJson[0] ? String(listing.imagesJson[0]) : "") ||
+          listing.subcategory?.coverImagePath ||
+          listing.category.imagePath ||
+          defaultListingImage,
       })),
       bookings: bookings.map((booking) => ({
         id: booking.id,
@@ -195,10 +222,17 @@ export async function GET() {
       masters: masters.map((row) => ({
         id: row.id,
         groupKey: row.groupKey,
+        groupLabel: row.groupLabel,
+        moduleName: row.moduleName,
         label: row.label,
         value: row.value,
+        parentValue: row.parentValue,
+        displayOrder: row.displayOrder,
         isActive: row.isActive,
       })),
+      masterGroups: masterData.byGroup,
+      citiesByState: masterData.citiesByState,
+      catalog,
       genres: genres.map((genre) => ({
         id: genre.id,
         name: genre.name,

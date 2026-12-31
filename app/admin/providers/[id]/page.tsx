@@ -6,24 +6,12 @@ import { AdminChrome, statusChip } from "@/components/portal/AdminChrome";
 import { ScreenPage } from "@/components/stitch/ScreenPage";
 import { PartnerBanner, PartnerTabs } from "@/components/admin/partner/PartnerBanner";
 import { PartnerCommissionPanel } from "@/components/admin/partner/PartnerCommission";
+import { PartnerLedgerPanel } from "@/components/admin/partner/PartnerLedger";
 import { btnPrimary, btnSecondary, btnTable, cardClass, fieldClass, tableHeadClass } from "@/components/portal/buttons";
 import { partnerPortalUrls } from "@/lib/partner-urls";
 import { inr } from "@/lib/format";
-import { channelLabel, sourceLabel } from "@/lib/codes";
 
 const PARTNER_TABS = ["Partner Details", "Commission", "Orders", "Invoices", "Payments"] as const;
-
-type LedgerRow = {
-  id: string;
-  booking: string;
-  listing: string;
-  invoiceNumber: string;
-  amount: number;
-  method: string;
-  status: string;
-  channel: string;
-  source: string;
-};
 
 export default function AdminPartnerDetailPage() {
   const params = useParams<{ id: string }>();
@@ -33,8 +21,6 @@ export default function AdminPartnerDetailPage() {
   const [data, setData] = useState<any>(null);
   const [slug, setSlug] = useState("");
   const [host, setHost] = useState("localhost:3001");
-  const [ledgerRows, setLedgerRows] = useState<LedgerRow[]>([]);
-  const [ledgerLoading, setLedgerLoading] = useState(false);
 
   async function load() {
     const response = await fetch(`/api/admin/partners/${params.id}`);
@@ -49,16 +35,6 @@ export default function AdminPartnerDetailPage() {
     setHost(window.location.host);
     void load();
   }, [params.id]);
-
-  useEffect(() => {
-    if (tab !== "Orders" && tab !== "Invoices" && tab !== "Payments") return;
-    const kind = tab.toLowerCase();
-    setLedgerLoading(true);
-    void fetch(`/api/admin/partners/ledger?kind=${kind}&partnerId=${encodeURIComponent(params.id)}`)
-      .then((response) => response.json())
-      .then((payload) => setLedgerRows(payload.rows || []))
-      .finally(() => setLedgerLoading(false));
-  }, [params.id, tab]);
 
   const urls = useMemo(() => (data ? partnerPortalUrls(data.partner.slug, host) : null), [data, host]);
 
@@ -107,11 +83,12 @@ export default function AdminPartnerDetailPage() {
         action={
           <div className="flex gap-2">
             <a href={`/admin/providers/${partner.id}/edit`} className={btnSecondary}>Edit</a>
+            <a href={`/admin/providers/${partner.id}/review`} className={btnPrimary}>Review Application</a>
             {partner.kycStatus === "APPROVED" ? (
               <button type="button" onClick={() => setKyc("SUSPENDED")} className={btnSecondary}>Disable</button>
-            ) : (
+            ) : partner.onboardingStatus === "APPROVED" ? (
               <button type="button" onClick={() => setKyc("APPROVED")} className={btnPrimary}>Enable</button>
-            )}
+            ) : null}
           </div>
         }
         secondaryNav={<PartnerTabs partnerId={partner.id} active={tab} />}
@@ -248,36 +225,11 @@ export default function AdminPartnerDetailPage() {
         {tab === "Commission" ? <PartnerCommissionPanel partnerId={partner.id} partnerName={partner.companyName} /> : null}
 
         {tab === "Orders" || tab === "Invoices" || tab === "Payments" ? (
-          <section className={`${cardClass} overflow-hidden`}>
-            <div className="px-4 py-3 border-b border-border font-label text-label-lg">{tab} for {partner.companyName}</div>
-            <table className="w-full text-left">
-              <thead>
-                <tr className="bg-surface-subtle">
-                  {(tab === "Payments" ? ["Booking", "Amount", "Method", "Status"] : tab === "Invoices" ? ["Invoice", "Booking", "Amount", "Status"] : ["Booking", "Channel", "Source", "Amount", "Status"]).map((heading) => (
-                    <th key={heading} className={tableHeadClass}>{heading}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {ledgerLoading ? (
-                  <tr><td colSpan={5} className="px-4 py-8 text-on-surface-muted">Loading {tab.toLowerCase()}…</td></tr>
-                ) : ledgerRows.map((row) => (
-                  <tr key={row.id} className="border-t border-border">
-                    {tab === "Invoices" ? <td className="px-4 py-3">{row.invoiceNumber}</td> : null}
-                    <td className="px-4 py-3">{row.booking}<p className="text-body-sm text-on-surface-muted">{row.listing}</p></td>
-                    {tab === "Orders" ? <td className="px-4 py-3">{channelLabel(row.channel)}</td> : null}
-                    {tab === "Orders" ? <td className="px-4 py-3">{sourceLabel(row.source)}</td> : null}
-                    <td className="px-4 py-3">{inr(row.amount)}</td>
-                    {tab === "Payments" ? <td className="px-4 py-3">{row.method}</td> : null}
-                    <td className="px-4 py-3"><span className={statusChip(row.status)}>{row.status}</span></td>
-                  </tr>
-                ))}
-                {!ledgerLoading && !ledgerRows.length ? (
-                  <tr><td colSpan={5} className="px-4 py-8 text-on-surface-muted">No {tab.toLowerCase()} yet for {partner.companyName}.</td></tr>
-                ) : null}
-              </tbody>
-            </table>
-          </section>
+          <PartnerLedgerPanel
+            kind={tab.toLowerCase() as "orders" | "invoices" | "payments"}
+            fixedPartnerId={partner.id}
+            partnerName={partner.companyName}
+          />
         ) : null}
       </AdminChrome>
     </ScreenPage>

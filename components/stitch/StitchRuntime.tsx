@@ -29,8 +29,11 @@ export function StitchRuntime() {
       }
     };
 
-    toggleBtn?.addEventListener("click", onToggle);
-    backdrop?.addEventListener("click", () => setMobileSidebar(false));
+    const sidebarManaged = sidebar?.dataset.managed === "react";
+    if (!sidebarManaged) {
+      toggleBtn?.addEventListener("click", onToggle);
+      backdrop?.addEventListener("click", () => setMobileSidebar(false));
+    }
     mobileBtn?.addEventListener("click", () => {
       if (mobileMenu) mobileMenu.hidden = !mobileMenu.hidden;
     });

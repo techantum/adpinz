@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { detectPortal, workspaceSlugFromPath } from "@/lib/portal";
 import { findProviderBySlug } from "@/lib/provider-slug";
 import { findAgentBySlug } from "@/lib/agent-slug";
-import { resolvePartnerAccess, userIsPartnerStaff } from "@/lib/partner-access";
+import { listActiveAgentPartners, resolvePartnerAccess, userIsPartnerStaff } from "@/lib/partner-access";
 
 export const WORKSPACE_COOKIE = "adpinz-workspace";
 export const WORKSPACE_SLUG_COOKIE = "adpinz-workspace-slug";
@@ -67,7 +67,11 @@ export async function requireWorkspaceProviderId(userId: string, fallbackProvide
 }
 
 export async function resolveWorkspaceAccess(userId: string, fallbackProviderId?: string | null) {
-  const providerId = await resolveWorkspaceProviderId(fallbackProviderId);
+  let providerId = await resolveWorkspaceProviderId(fallbackProviderId);
+  if (!providerId) {
+    const agentPartners = await listActiveAgentPartners(userId);
+    providerId = agentPartners[0]?.id || null;
+  }
   if (!providerId) return null;
   const access = await resolvePartnerAccess(userId, providerId);
   if (!access) return null;

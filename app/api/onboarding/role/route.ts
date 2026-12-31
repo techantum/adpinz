@@ -2,6 +2,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { logAuthActivity } from "@/lib/activity";
+import { ensurePartnerApplication } from "@/lib/partner-onboarding";
 
 const schema = z.object({
   role: z.enum(["advertiser", "provider"]),
@@ -24,6 +25,21 @@ export async function POST(request: Request) {
 
   await db.userRole.deleteMany({ where: { userId: user.id } });
   await db.userRole.create({ data: { userId: user.id, roleId: role.id } });
+  if (parsed.data.role === "provider") {
+    await db.user.update({
+      where: { id: user.id },
+      data: { activeRoleId: role.id, onboardingStatus: "COMPLETE" },
+    });
+    await ensurePartnerApplication(user.id);
+    await logAuthActivity({
+      userId: user.id,
+      email: user.email,
+      action: "ROLE_SELECTED",
+      detail: "Service Provider / Partner",
+    });
+    return Response.json({ ok: true, href: "/onboarding" });
+  }
+
   await db.user.update({
     where: { id: user.id },
     data: { activeRoleId: role.id, onboardingStatus: "PENDING_PROFILE" },
@@ -32,11 +48,11 @@ export async function POST(request: Request) {
     userId: user.id,
     email: user.email,
     action: "ROLE_SELECTED",
-    detail: parsed.data.role === "provider" ? "Partner / Vendor" : "Advertiser / Customer",
+    detail: "Advertiser / Customer",
   });
 
   return Response.json({
     ok: true,
-    href: parsed.data.role === "provider" ? "/onboarding/provider" : "/onboarding/customer",
+    href: "/onboarding/customer",
   });
 }

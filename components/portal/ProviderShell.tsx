@@ -16,6 +16,7 @@ const nav = [
   ["/provider/business-profile", "Business Profile"],
   ["/provider/master-data", "Master Data"],
   ["/provider/settings", "Settings"],
+  ["/provider/profile", "My Profile"],
 ];
 
 export async function ProviderShell({
@@ -52,8 +53,8 @@ export async function ProviderShell({
           <h1 className="font-headline text-headline-lg text-on-surface">{title}</h1>
           <div className="flex items-center gap-3">
             <span className="font-body text-body-sm text-on-surface-muted">{session?.user?.name}</span>
-            <Link href="/account" className="h-9 rounded border border-border px-3 font-button text-button-md leading-9">
-              Account
+            <Link href="/provider/profile" className="h-9 rounded border border-border px-3 font-button text-button-md leading-9">
+              My Profile
             </Link>
             <form
               action={async () => {

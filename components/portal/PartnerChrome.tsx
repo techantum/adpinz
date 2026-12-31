@@ -4,18 +4,20 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { markAdpinzHydrated } from "@/components/stitch/hydration";
 import { providerInternalPath } from "@/lib/portal";
-import { PROVIDER_SERVICES, serviceInventoryHref } from "@/lib/service-catalog";
+import { serviceInventoryHref } from "@/lib/service-catalog";
+
+type CatalogGroup = {
+  id: string;
+  slug: string;
+  name: string;
+  icon: string;
+  subcategories: { id: string; slug: string; name: string; icon: string }[];
+};
 
 function partnerNavPath(pathname: string) {
   if (pathname === "/provider" || pathname.startsWith("/provider/")) return pathname;
   return providerInternalPath(pathname.replace(/^\/+/, "") || "dashboard");
 }
-
-const SERVICE_GROUPS = [
-  { id: "indoor", label: "Indoor", icon: "apartment" },
-  { id: "outdoor", label: "Outdoor", icon: "featured_video" },
-  { id: "digital", label: "Digital", icon: "laptop_mac" },
-] as const;
 
 const OPS = [
   { href: "/provider/hoardings", label: "My Inventory", icon: "layers" },
@@ -33,6 +35,7 @@ const OPS = [
   { href: "/provider/business-profile", label: "Business Profile", icon: "business" },
   { href: "/provider/master-data", label: "Master Data", icon: "tune", badge: "masters" as const },
   { href: "/provider/settings", label: "Settings", icon: "settings" },
+  { href: "/provider/profile", label: "My Profile", icon: "person" },
 ];
 
 export function PartnerChrome({
@@ -51,8 +54,11 @@ export function PartnerChrome({
   const pathname = partnerNavPath(usePathname());
   const [service, setService] = useState("");
   const [company, setCompany] = useState("Partner");
+  const [brandLogo, setBrandLogo] = useState("");
+  const [wordmark, setWordmark] = useState("adpinz");
   const [open, setOpen] = useState(false);
   const [badges, setBadges] = useState({ partners: "00", agents: "00", enquiries: "00", masters: "00" });
+  const [catalogGroups, setCatalogGroups] = useState<CatalogGroup[]>([]);
 
   useEffect(() => {
     setService(new URLSearchParams(window.location.search).get("service") || "");
@@ -60,10 +66,21 @@ export function PartnerChrome({
 
   useEffect(() => {
     markAdpinzHydrated();
+    void fetch("/api/public/cms?slugs=global")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((cms) => {
+        const b = cms?.branding;
+        if (!b) return;
+        const raw = b.logoDarkPath || b.logoLightPath || "";
+        if (raw && !raw.startsWith("/images/welcome_skyline")) setBrandLogo(raw);
+        if (b.config?.wordmark) setWordmark(b.config.wordmark);
+      })
+      .catch(() => undefined);
     void fetch("/api/provider/portal")
       .then((response) => response.json())
       .then((payload) => {
         if (payload?.provider?.companyName) setCompany(payload.provider.companyName);
+        if (payload?.catalog?.categories) setCatalogGroups(payload.catalog.categories);
         setBadges({
           partners: String(payload?.stats?.partners ?? 0).padStart(2, "0"),
           agents: String(payload?.stats?.agents ?? 0).padStart(2, "0"),
@@ -93,12 +110,22 @@ export function PartnerChrome({
           }`}
           aria-label="Partner Sidebar"
         >
-          <div className="px-5 pt-5 pb-4 border-b border-sidebar-border">
-            <a href="/provider/dashboard" className="inline-flex items-center gap-1">
-              <span className="font-headline text-headline-lg text-adpinz-yellow tracking-tight">adpinz</span>
-              <span className="font-label text-caption text-adpinz-yellow">®</span>
+          <div className="px-5 pt-4 pb-4 border-b border-sidebar-border">
+            <a href="/provider/dashboard" className="inline-flex items-center gap-1 max-w-full">
+              {brandLogo ? (
+                <img
+                  src={brandLogo}
+                  alt={wordmark}
+                  className="min-h-[60px] h-[60px] max-h-[68px] max-w-full w-auto object-contain"
+                />
+              ) : (
+                <>
+                  <span className="font-headline text-headline-lg text-adpinz-yellow tracking-tight">{wordmark}</span>
+                  <span className="font-label text-caption text-adpinz-yellow">®</span>
+                </>
+              )}
             </a>
-            <p className="font-label text-label-sm text-sidebar-muted mt-1">Partner Dashboard</p>
+            <p className="font-label text-label-sm text-sidebar-muted mt-1.5">Partner Dashboard</p>
           </div>
           <nav className="flex-1 px-3 py-4 overflow-y-auto space-y-2" aria-label="Partner Navigation">
             <a href="/provider/dashboard" className={navClass(pathname === "/provider/dashboard" || pathname === "/provider")}>
@@ -108,20 +135,20 @@ export function PartnerChrome({
             <div className="pt-3 pb-1 px-3">
               <span className="font-label text-label-sm text-sidebar-muted">Advertising Services</span>
             </div>
-            {SERVICE_GROUPS.map((group) => (
+            {catalogGroups.map((group) => (
               <div key={group.id} className="space-y-1">
                 <div className="w-full flex items-center justify-between px-3 py-2 rounded text-sidebar-text">
                   <span className="flex items-center gap-2.5">
-                    <span className="material-symbols-outlined text-[20px] text-adpinz-yellow">{group.icon}</span>
-                    <span className="font-label text-label-lg">{group.label}</span>
+                    <span className="material-symbols-outlined text-[20px] text-adpinz-yellow">{group.icon || "category"}</span>
+                    <span className="font-label text-label-lg">{group.name}</span>
                   </span>
                   <span className="material-symbols-outlined text-[18px] text-sidebar-muted">expand_more</span>
                 </div>
                 <ul className="pl-8 pr-2 space-y-1">
-                  {PROVIDER_SERVICES.filter((item) => item.category === group.id).map((item) => {
+                  {group.subcategories.map((item) => {
                     const active = onInventory && service === item.name;
                     return (
-                      <li key={item.name}>
+                      <li key={item.id}>
                         <a
                           href={serviceInventoryHref(item.name)}
                           className={`flex items-center gap-2 py-1.5 px-2 rounded font-body text-body-sm transition-colors duration-state-change ${
@@ -193,7 +220,7 @@ export function PartnerChrome({
                 <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-danger ring-2 ring-surface" />
               </button>
               <div className="hidden sm:block h-7 w-px bg-border" />
-              <a href="/provider/business-profile" className="flex items-center gap-3 py-1 px-1.5 rounded hover:bg-surface-subtle">
+              <a href="/provider/profile" className="flex items-center gap-3 py-1 px-1.5 rounded hover:bg-surface-subtle">
                 <span className="w-9 h-9 rounded-full bg-sidebar-bg text-adpinz-yellow inline-flex items-center justify-center font-label text-label-sm shrink-0">
                   {company.slice(0, 2).toUpperCase()}
                 </span>
@@ -207,9 +234,9 @@ export function PartnerChrome({
           </header>
           <main className="flex-1 p-page-margin min-w-0">
             {secondaryNav ? (
-              <div className="flex flex-col lg:flex-row gap-6 items-start">
+              <div className="space-y-5">
                 {secondaryNav}
-                <div className="flex-1 min-w-0 space-y-6 w-full">{children}</div>
+                <div className="min-w-0 space-y-6 w-full">{children}</div>
               </div>
             ) : (
               <div className="space-y-6">{children}</div>

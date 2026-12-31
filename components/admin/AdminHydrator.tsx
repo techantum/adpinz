@@ -5,8 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { inr } from "@/lib/format";
 import { markAdpinzHydrated } from "@/components/stitch/hydration";
 import { toInternalAdminPath } from "@/lib/portal-href";
-import { adminPublicPath } from "@/lib/portal";
-import { ADMIN_NAV, isAdminNavActive } from "@/components/portal/AdminChrome";
 
 type Portal = {
   user: { id: string; name: string; email: string };
@@ -59,6 +57,8 @@ type Provider = {
   city: string;
   primaryCategory: string;
   kycStatus: string;
+  onboardingStatus?: string;
+  accountStatus?: string;
   listings: number;
   bookings?: number;
   agents?: number;
@@ -361,23 +361,6 @@ export function AdminHydrator() {
       document.querySelectorAll("header .rounded-full.bg-sidebar-bg").forEach((node) => {
         if ((node.textContent || "").trim() === "SA") node.textContent = initials(data.user.name);
       });
-      const nav = document.querySelector("#app-sidebar nav");
-      if (nav) {
-        const quick = nav.querySelector(".border-t");
-        const quickHtml = quick ? quick.outerHTML : "";
-        nav.innerHTML = `${ADMIN_NAV.map((item) => {
-          const active = isAdminNavActive(pathname, item.href);
-          return `<a href="${adminPublicPath(item.href)}" class="flex items-center justify-between px-3 py-2.5 rounded font-label text-label-lg transition-colors duration-state-change ${
-            active ? "bg-adpinz-yellow text-on-adpinz-yellow" : "text-sidebar-text hover:bg-sidebar-surface"
-          }"${active ? ' aria-current="page"' : ""}><span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px] ${active ? "" : "text-sidebar-muted"}">${item.icon}</span><span>${item.label}</span></span>${
-            item.expand ? `<span class="material-symbols-outlined text-[18px] ${active ? "" : "text-sidebar-muted"}">expand_more</span>` : ""
-          }</a>`;
-        }).join("")}${quickHtml}`;
-      }
-      const kycCount = document.getElementById("sidebar-kyc-count");
-      if (kycCount) kycCount.textContent = String(data.stats.pendingKyc).padStart(2, "0");
-      const subtitle = document.querySelector("#app-sidebar p.font-label");
-      if (subtitle && (subtitle.textContent || "").includes("Super Admin")) subtitle.textContent = "Super Admin";
     }
 
     function hydrateDashboard(data: Portal) {
@@ -409,7 +392,7 @@ export function AdminHydrator() {
       const body = document.getElementById("governance-tbody");
       if (!body) return;
       const kycRows = data.providers
-        .filter((provider) => provider.kycStatus !== "APPROVED")
+        .filter((provider) => provider.onboardingStatus !== "APPROVED" || provider.kycStatus !== "APPROVED")
         .slice(0, 3)
         .map(
           (provider) => `<tr data-type="kyc" class="h-14">
@@ -417,7 +400,7 @@ export function AdminHydrator() {
             <td class="px-4 py-3"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-bg text-on-warning-bg font-label text-label-sm">Provider KYC</span></td>
             <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted">${esc(provider.city)}</span></td>
             <td class="px-4 py-3"><span class="font-body text-body-sm text-on-surface-muted tabular-nums">${esc(kycLabel(provider.kycStatus))}</span></td>
-            <td class="px-4 py-3 text-right"><a href="/admin/providers" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-label text-label-sm">Review KYC</a></td>
+            <td class="px-4 py-3 text-right"><a href="/admin/providers/${esc(provider.id)}/review" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-label text-label-sm">Review Application</a></td>
           </tr>`
         );
       const listingRows = data.listings
@@ -801,8 +784,8 @@ export function AdminHydrator() {
         const active = btn.getAttribute("data-tab") === tabName;
         btn.setAttribute("aria-selected", String(active));
         btn.className =
-          "catalog-tab w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded font-label text-label-md transition-colors " +
-          (active ? "bg-adpinz-yellow text-on-adpinz-yellow" : "text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle");
+          "catalog-tab inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg font-label text-label-md transition-colors whitespace-nowrap " +
+          (active ? "bg-adpinz-yellow text-on-adpinz-yellow shadow-sm" : "text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle");
       });
       const genres = document.getElementById("panel-genres");
       const categories = document.getElementById("panel-categories");
@@ -817,8 +800,8 @@ export function AdminHydrator() {
         const active = btn.getAttribute("data-cms-tab") === tabName;
         btn.setAttribute("aria-selected", String(active));
         btn.className =
-          "cms-tab w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded font-label text-label-md transition-colors " +
-          (active ? "bg-adpinz-yellow text-on-adpinz-yellow" : "text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle");
+          "cms-tab inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg font-label text-label-md transition-colors whitespace-nowrap " +
+          (active ? "bg-adpinz-yellow text-on-adpinz-yellow shadow-sm" : "text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle");
       });
       ["pages", "branding", "header-footer", "seo", "scripts"].forEach((name) => {
         const panel = document.getElementById(`cms-panel-${name}`);

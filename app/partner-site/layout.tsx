@@ -16,5 +16,8 @@ export default async function PartnerSiteLayout({ children }: { children: React.
   if (scoped.state === "missing") {
     return <PartnerUnavailable title="Partner workspace not found" message="This Partner workspace is not registered on Adpinz." />;
   }
+  if (scoped.state === "unavailable") {
+    return <PartnerUnavailable title="Partner workspace unavailable" message="This Partner is not authorized for public booking yet." />;
+  }
   return children;
 }

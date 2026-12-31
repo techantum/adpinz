@@ -24,6 +24,7 @@ type Agent = {
 
 export default function AdminAgentsPage() {
   const [agents, setAgents] = useState<Agent[]>([]);
+  const [statusOptions, setStatusOptions] = useState<{ id: string; label: string; value: string }[]>([]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [partner, setPartner] = useState("all");
@@ -36,6 +37,12 @@ export default function AdminAgentsPage() {
 
   useEffect(() => {
     void load();
+    void fetch("/api/public/master-data?groups=agent_status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.byGroup?.agent_status) setStatusOptions(data.byGroup.agent_status);
+      })
+      .catch(() => null);
   }, []);
 
   async function setAgentStatus(id: string, next: string) {
@@ -70,8 +77,9 @@ export default function AdminAgentsPage() {
           </select>
           <select value={status} onChange={(event) => setStatus(event.target.value)} className={`${fieldClass} !w-auto min-w-[160px]`}>
             <option value="all">All Statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="SUSPENDED">Suspended</option>
+            {statusOptions.map((opt) => (
+              <option key={opt.id} value={opt.value}>{opt.label}</option>
+            ))}
           </select>
         </div>
         <div className={`${cardClass} overflow-hidden`}>

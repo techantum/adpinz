@@ -9,6 +9,8 @@ import { isPartnerStaffOnlyPath, partnerOrigin } from "@/lib/portal";
 import { listWorkspaces } from "@/lib/workspaces";
 import { AGENT_ENTRY_COOKIE, WORKSPACE_COOKIE } from "@/lib/workspace";
 import { db } from "@/lib/db";
+import { isPartnerAuthorized, isPartnerSuspendedOrInactive, onboardingDestinationForPartner } from "@/lib/partner-onboarding";
+import { portalOrigin } from "@/lib/portal";
 
 export default async function ProviderLayout({ children }: LayoutProps<"/provider">) {
   const session = await auth();
@@ -50,7 +52,7 @@ export default async function ProviderLayout({ children }: LayoutProps<"/provide
       });
       const selected = relationships.find((item) => item.partnerId === selectedId) || relationships[0];
       if (!selected) redirect("/access-denied?reason=partner");
-      if (selected.partner.kycStatus === "SUSPENDED" || selected.partner.onboardingStatus === "SUSPENDED" || !selected.partner.loginEnabled) {
+      if (!isPartnerAuthorized(selected.partner) || isPartnerSuspendedOrInactive(selected.partner)) {
         redirect("/partner-site/unavailable");
       }
       const pathname = publicPath?.split("?")[0] || "";
@@ -60,7 +62,7 @@ export default async function ProviderLayout({ children }: LayoutProps<"/provide
 
     const provider = await findProviderBySlug(slug);
     if (!provider) redirect("/partner-site/missing");
-    if (provider.kycStatus === "SUSPENDED" || provider.onboardingStatus === "SUSPENDED" || !provider.loginEnabled) {
+    if (isPartnerSuspendedOrInactive(provider) || provider.kycStatus === "SUSPENDED" || provider.onboardingStatus === "SUSPENDED" || !provider.loginEnabled) {
       redirect("/partner-site/unavailable");
     }
     if (provider.previousSlug === slug && provider.slug !== slug) {
@@ -68,6 +70,13 @@ export default async function ProviderLayout({ children }: LayoutProps<"/provide
     }
     const access = await resolvePartnerAccess(session.user.id, provider.id);
     if (!access) redirect("/access-denied?reason=partner");
+    if (access.kind === "staff" && !isPartnerAuthorized(provider)) {
+      const dest = onboardingDestinationForPartner(provider);
+      redirect(`${portalOrigin("partner", host || "localhost:3000", proto)}${dest.path}`);
+    }
+    if (access.kind === "agent" && !isPartnerAuthorized(provider)) {
+      redirect("/partner-site/unavailable");
+    }
     if (access.kind === "agent") {
       if (access.relationshipStatus !== "ACTIVE" || !access.loginEnabled || !session.user.id) redirect("/access-denied?reason=partner");
       const agentRecord = await db.agent.findUnique({ where: { userId: session.user.id } });

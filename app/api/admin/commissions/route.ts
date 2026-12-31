@@ -2,6 +2,8 @@ import { db, Decimal } from "@/lib/db";
 import { jsonError, requireRole } from "@/lib/guards";
 import { serializeCommission } from "@/lib/partner-admin";
 import { logAudit } from "@/lib/audit";
+import { getMasterDropdowns } from "@/lib/master-data";
+import { getPublicCatalog } from "@/lib/public-catalog";
 
 export async function GET(request: Request) {
   try {
@@ -15,9 +17,11 @@ export async function GET(request: Request) {
     const page = Math.max(1, Number(url.searchParams.get("page") || 1));
     const pageSize = Math.min(50, Math.max(1, Number(url.searchParams.get("pageSize") || 10)));
 
-    const [rules, partners] = await Promise.all([
+    const [rules, partners, masters, catalog] = await Promise.all([
       db.partnerCommissionRule.findMany({ orderBy: { createdAt: "desc" } }),
       db.serviceProvider.findMany({ select: { id: true, companyName: true, partnerCode: true }, orderBy: { companyName: "asc" } }),
+      getMasterDropdowns({ groups: ["state", "city", "commission_type"] }),
+      getPublicCatalog(),
     ]);
 
     const filtered = rules.filter((rule) => {
@@ -46,6 +50,20 @@ export async function GET(request: Request) {
       page,
       pageSize,
       partners,
+      options: {
+        states: Array.from(new Set((masters.byGroup.state || []).map((item) => item.value).filter(Boolean))),
+        cities: Array.from(new Set((masters.byGroup.city || []).map((item) => item.value).filter(Boolean))),
+        citiesByState: masters.citiesByState,
+        commissionTypes: (masters.byGroup.commission_type || []).map((item) => ({ value: item.value, label: item.label })),
+        mediumTypes: Array.from(new Set(catalog.categories.map((cat) => cat.name).filter(Boolean))),
+        mediaTypes: Array.from(new Set(catalog.subcategories.map((sub) => sub.name).filter(Boolean))),
+        mediaTypesByMedium: catalog.categories.reduce<Record<string, string[]>>((acc, cat) => {
+          acc[cat.name] = Array.from(
+            new Set(catalog.subcategories.filter((sub) => sub.categoryName === cat.name).map((sub) => sub.name).filter(Boolean))
+          );
+          return acc;
+        }, {}),
+      },
     });
   } catch (error) {
     return jsonError(error);

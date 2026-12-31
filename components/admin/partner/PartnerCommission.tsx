@@ -6,7 +6,6 @@ import { ScreenPage } from "@/components/stitch/ScreenPage";
 import { PartnerBanner } from "@/components/admin/partner/PartnerBanner";
 import { statusChip } from "@/components/portal/AdminChrome";
 import { btnPrimary, btnSecondary, btnTable, btnTableDanger, cardClass, fieldClass, tableHeadClass } from "@/components/portal/buttons";
-import { INDIAN_STATES, MEDIA_TYPES, MEDIUM_TYPES, STATE_CITIES } from "@/lib/partner-catalog";
 
 type Rule = {
   id: string;
@@ -52,6 +51,13 @@ export function PartnerCommissionPanel({ partnerId, partnerName }: { partnerId?:
   const [rows, setRows] = useState<Rule[]>([]);
   const [total, setTotal] = useState(0);
   const [partners, setPartners] = useState<{ id: string; companyName: string }[]>([]);
+  const [states, setStates] = useState<string[]>([]);
+  const [allCities, setAllCities] = useState<string[]>([]);
+  const [citiesByState, setCitiesByState] = useState<Record<string, string[]>>({});
+  const [mediumTypes, setMediumTypes] = useState<string[]>([]);
+  const [mediaTypes, setMediaTypes] = useState<string[]>([]);
+  const [mediaTypesByMedium, setMediaTypesByMedium] = useState<Record<string, string[]>>({});
+  const [commissionTypes, setCommissionTypes] = useState<{ label: string; value: string }[]>([{ label: "Percentage (%)", value: "PERCENTAGE" }]);
   const [form, setForm] = useState({ ...EMPTY_FORM, partnerScope: partnerId ? "SELECTED" : "ALL", partnerIds: partnerId ? [partnerId] : [] });
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
@@ -76,6 +82,23 @@ export function PartnerCommissionPanel({ partnerId, partnerName }: { partnerId?:
     setRows(payload.commissions || []);
     setTotal(payload.total || 0);
     setPartners(payload.partners || []);
+    if (payload.options) {
+      const toNames = (list: unknown): string[] =>
+        Array.from(
+          new Set(
+            (Array.isArray(list) ? list : [])
+              .map((entry) => (typeof entry === "string" ? entry : (entry as { name?: string; label?: string; value?: string })?.name || (entry as { value?: string })?.value || ""))
+              .filter(Boolean)
+          )
+        );
+      setStates(toNames(payload.options.states));
+      setAllCities(toNames(payload.options.cities));
+      setCitiesByState(payload.options.citiesByState || {});
+      setMediumTypes(toNames(payload.options.mediumTypes));
+      setMediaTypes(toNames(payload.options.mediaTypes));
+      setMediaTypesByMedium(payload.options.mediaTypesByMedium || {});
+      if (payload.options.commissionTypes?.length) setCommissionTypes(payload.options.commissionTypes);
+    }
     setPage(payload.page || nextPage);
   }
 
@@ -144,7 +167,8 @@ export function PartnerCommissionPanel({ partnerId, partnerName }: { partnerId?:
   }
 
   const pages = Math.max(1, Math.ceil(total / 10));
-  const cities = STATE_CITIES[form.state] || [];
+  const cities = citiesByState[form.state] || allCities;
+  const formMediaTypes = (mediaTypesByMedium[form.mediumType]?.length ? mediaTypesByMedium[form.mediumType] : mediaTypes);
 
   return (
     <div className="grid xl:grid-cols-[minmax(0,1fr)_340px] gap-4">
@@ -159,15 +183,15 @@ export function PartnerCommissionPanel({ partnerId, partnerName }: { partnerId?:
         <div className="grid md:grid-cols-5 gap-2">
           <select value={location} onChange={(event) => setLocation(event.target.value)} className={fieldClass}>
             <option>All Locations</option>
-            {Object.values(STATE_CITIES).flat().map((item) => <option key={item}>{item}</option>)}
+            {allCities.map((item) => <option key={item}>{item}</option>)}
           </select>
           <select value={mediumType} onChange={(event) => setMediumType(event.target.value)} className={fieldClass}>
             <option>All Medium Types</option>
-            {MEDIUM_TYPES.map((item) => <option key={item}>{item}</option>)}
+            {mediumTypes.map((item) => <option key={item}>{item}</option>)}
           </select>
           <select value={mediaType} onChange={(event) => setMediaType(event.target.value)} className={fieldClass}>
             <option>All Media Types</option>
-            {MEDIA_TYPES.map((item) => <option key={item}>{item}</option>)}
+            {mediaTypes.map((item) => <option key={item}>{item}</option>)}
           </select>
           {partnerId ? null : (
             <select value={partnerFilter} onChange={(event) => setPartnerFilter(event.target.value)} className={fieldClass}>
@@ -247,7 +271,7 @@ export function PartnerCommissionPanel({ partnerId, partnerName }: { partnerId?:
         {form.locationScope === "SPECIFIC" ? (
           <div className="grid grid-cols-2 gap-2">
             <select value={form.state} onChange={(event) => setForm({ ...form, state: event.target.value, city: "" })} className={fieldClass}>
-              {INDIAN_STATES.map((item) => <option key={item}>{item}</option>)}
+              {states.map((item) => <option key={item}>{item}</option>)}
             </select>
             <select value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} className={fieldClass}>
               <option value="">City</option>
@@ -256,19 +280,23 @@ export function PartnerCommissionPanel({ partnerId, partnerName }: { partnerId?:
           </div>
         ) : null}
         <label className="block space-y-1"><span className="font-label text-label-sm">Medium Type *</span>
-          <select value={form.mediumType} onChange={(event) => setForm({ ...form, mediumType: event.target.value })} className={fieldClass}>
-            {MEDIUM_TYPES.map((item) => <option key={item}>{item}</option>)}
+          <select value={form.mediumType} onChange={(event) => {
+            const nextMedium = event.target.value;
+            const matching = mediaTypesByMedium[nextMedium];
+            setForm({ ...form, mediumType: nextMedium, mediaType: matching?.length && !matching.includes(form.mediaType) ? matching[0] : form.mediaType });
+          }} className={fieldClass}>
+            {mediumTypes.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         </label>
         <label className="block space-y-1"><span className="font-label text-label-sm">Media Type *</span>
           <select value={form.mediaType} onChange={(event) => setForm({ ...form, mediaType: event.target.value })} className={fieldClass}>
-            {MEDIA_TYPES.map((item) => <option key={item}>{item}</option>)}
+            {formMediaTypes.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         </label>
         <div className="grid grid-cols-2 gap-2">
           <label className="space-y-1"><span className="font-label text-label-sm">Commission Type *</span>
             <select value={form.commissionType} onChange={(event) => setForm({ ...form, commissionType: event.target.value })} className={fieldClass}>
-              <option value="PERCENTAGE">Percentage (%)</option>
+              {commissionTypes.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
             </select>
           </label>
           <label className="space-y-1"><span className="font-label text-label-sm">Commission Rate *</span>

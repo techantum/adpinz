@@ -1,1 +1,1 @@
-export { default, metadata } from "../services/page";
+export { default, generateMetadata } from "../services/page";

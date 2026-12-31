@@ -34,7 +34,7 @@ const ADMIN_PATHS: Record<string, string> = {
   "/roles": "/admin/roles",
   "/categories": "/admin/catalog",
   "/catalog": "/admin/catalog",
-  "/master-data": "/admin/catalog/genres",
+  "/master-data": "/admin/master-data",
   "/content": "/admin/cms",
   "/cms": "/admin/cms",
   "/settings": "/admin/settings",
@@ -206,7 +206,6 @@ export function adminInternalPath(pathname: string) {
   if (pathname.startsWith("/agents/")) return `/admin${pathname}`;
   if (pathname.startsWith("/categories/")) return `/admin/catalog${pathname.slice("/categories".length)}`;
   if (pathname.startsWith("/catalog/")) return `/admin${pathname}`;
-  if (pathname === "/categories/genres" || pathname.startsWith("/categories/genres")) return "/admin/catalog/genres";
   return null;
 }
 

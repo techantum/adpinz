@@ -1,30 +1,35 @@
 import { Icon } from "@/components/ui/Icon";
+import { getPublicCatalog } from "@/lib/public-catalog";
 
-const links = [
-  ["Outdoor", "signpost", "outdoor"],
-  ["Indoor", "storefront", "indoor"],
-  ["Digital", "tv", "digital"],
-  ["Mall Media", "shopping_bag", "indoor", "Mall Advertising"],
-  ["Transit", "directions_bus", "outdoor", "Transit Media"],
-  ["Cinema", "movie", "indoor", "Cinema Advertising"],
-  ["Airport", "flight", "indoor", "Airport Advertising"],
-  ["Hoardings", "view_carousel", "outdoor", "Hoardings & Billboards"],
-] as const;
+export async function ServiceCategoryNav() {
+  const catalog = await getPublicCatalog();
 
-export function ServiceCategoryNav() {
+  const items: Array<{ label: string; icon: string; href: string }> = [
+    ...catalog.categories.map((cat) => ({
+      label: cat.name,
+      icon: cat.icon || "category",
+      href: `/services?category=${encodeURIComponent(cat.slug)}`,
+    })),
+    ...catalog.subcategories.slice(0, 6).map((sub) => ({
+      label: sub.name,
+      icon: sub.icon || "campaign",
+      href: `/services?category=${encodeURIComponent(sub.categorySlug)}&subcategory=${encodeURIComponent(sub.slug)}`,
+    })),
+  ];
+
   return (
     <nav aria-label="Service categories" className="overflow-x-auto border-t border-adpinz-yellow-hover bg-adpinz-yellow text-on-adpinz-yellow">
       <div className="site-width mx-auto flex h-11 w-max items-center gap-6 px-4 sm:px-6 lg:justify-center">
-        {links.map(([label, icon, category, service]) => {
-          const params = new URLSearchParams({ category });
-          if (service) params.set("service", service);
-          return (
-            <a key={label} href={`/services?${params}`} className="inline-flex h-full items-center gap-1.5 whitespace-nowrap font-label text-label-sm font-semibold hover:underline focus-visible:underline">
-              <Icon name={icon} className="text-[16px]" />
-              {label}
-            </a>
-          );
-        })}
+        {items.map((item) => (
+          <a
+            key={`${item.href}-${item.label}`}
+            href={item.href}
+            className="inline-flex h-full items-center gap-1.5 whitespace-nowrap font-label text-label-sm font-semibold hover:underline focus-visible:underline"
+          >
+            <Icon name={item.icon} className="text-[16px]" />
+            {item.label}
+          </a>
+        ))}
       </div>
     </nav>
   );

@@ -7,296 +7,6 @@ export function AdminCatalogScreen() {
       <div className={"min-h-screen flex relative"}>
 
 
-
-
-        <div id={"sidebar-backdrop"} className={"fixed inset-0 bg-sidebar-bg/50 z-30 lg:hidden hidden"} aria-hidden={"true"} />
-
-
-
-
-        <aside id={"app-sidebar"} className={"fixed lg:sticky inset-y-0 left-0 z-40 w-[248px] shrink-0 bg-sidebar-bg text-sidebar-text h-screen flex flex-col border-r border-sidebar-border transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 lg:top-0 max-h-screen overflow-hidden"} aria-label={"Super Admin Sidebar"}>
-
-
-          <div className={"px-5 pt-5 pb-4 border-b border-sidebar-border"}>
-
-
-            <a href={"/admin/dashboard"} className={"inline-flex items-center gap-1 group focus-visible:outline-none"}>
-
-
-              <span className={"font-headline text-headline-lg text-adpinz-yellow tracking-tight"}>
-                adpinz
-              </span>
-
-
-              <span className={"font-label text-caption text-adpinz-yellow"} aria-hidden={"true"}>
-                ®
-              </span>
-
-
-            </a>
-
-
-            <p className={"font-label text-label-sm text-sidebar-muted mt-1"} data-design-text-token={"label-sm"}>
-              Super Admin Console
-            </p>
-
-
-          </div>
-
-
-          <nav className={"flex-1 px-3 py-4 overflow-y-auto space-y-1.5"} aria-label={"Super Admin Navigation"}>
-
-
-            <div className={"px-3 pb-1"}>
-
-
-              <span className={"font-label text-label-sm text-sidebar-muted"} data-design-text-token={"label-sm"}>
-                Platform Control
-              </span>
-
-
-            </div>
-
-
-            <a href={"/admin/dashboard"} className={"flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
-
-
-              <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                dashboard
-              </span>
-
-
-              <span data-design-text-token={"label-lg"}>
-                Overview
-              </span>
-
-
-            </a>
-
-
-            <a href={"/admin/providers"} className={"flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
-
-
-              <span className={"flex items-center gap-2.5"}>
-
-
-                <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                  handshake
-                </span>
-
-
-                <span data-design-text-token={"label-lg"}>
-                  Partners
-                </span>
-
-
-              </span>
-
-
-              <span className={"px-2 py-0.5 rounded-full bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-sm tabular-nums"} data-design-text-token={"label-sm"}>
-                00
-              </span>
-
-
-            </a>
-
-
-                        <a id={"admin-agents-nav"} href={"/admin/agents"} className={"flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
-
-
-              <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                groups
-              </span>
-
-
-              <span data-design-text-token={"label-lg"}>
-                Agents
-              </span>
-
-
-            </a>
-
-
-<a href={"/admin/inventory"} className={"flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
-
-
-              <span className={"flex items-center gap-2.5"}>
-
-
-                <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                  fact_check
-                </span>
-
-
-                <span data-design-text-token={"label-lg"}>
-                  Inventory Queue
-                </span>
-
-
-              </span>
-
-
-              <span className={"px-2 py-0.5 rounded-full bg-sidebar-surface text-adpinz-yellow font-label text-label-sm tabular-nums"} data-design-text-token={"label-sm"}>
-                00
-              </span>
-
-
-            </a>
-
-
-            <a href={"/admin/bookings"} className={"flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
-
-
-              <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                payments
-              </span>
-
-
-              <span data-design-text-token={"label-lg"}>
-                Bookings & Payouts
-              </span>
-
-
-            </a>
-
-
-            <a href={"/admin/roles"} className={"flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
-
-
-              <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                admin_panel_settings
-              </span>
-
-
-              <span data-design-text-token={"label-lg"}>
-                Roles & Features
-              </span>
-
-
-            </a>
-
-
-            <a href={"/admin/catalog"} className={"flex items-center gap-2.5 px-3 py-2.5 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-lg transition-colors duration-state-change"} aria-current={"page"}>
-
-
-              <span className={"material-symbols-outlined text-[20px]"} aria-hidden={"true"}>
-                category
-              </span>
-
-
-              <span data-design-text-token={"label-lg"}>
-                Genres & Services
-              </span>
-
-
-            </a>
-
-
-            <a href={"/admin/cms"} className={"flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
-
-
-              <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                web
-              </span>
-
-
-              <span data-design-text-token={"label-lg"}>
-                Website CMS
-              </span>
-
-
-            </a>
-
-
-            <a href={"/admin/settings"} className={"flex items-center gap-2.5 px-3 py-2.5 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
-
-
-              <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                tune
-              </span>
-
-
-              <span data-design-text-token={"label-lg"}>
-                Settings & Rates
-              </span>
-
-
-            </a>
-
-
-            <div className={"pt-4 mt-4 border-t border-sidebar-border space-y-1.5"}>
-
-
-              <div className={"px-3 pb-1"}>
-
-
-                <span className={"font-label text-label-sm text-sidebar-muted"} data-design-text-token={"label-sm"}>
-                  Quick Portals
-                </span>
-
-
-              </div>
-
-
-              <a href={"/provider/dashboard"} className={"flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
-
-
-                <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                  storefront
-                </span>
-
-
-                <span data-design-text-token={"label-lg"}>
-                  Provider Portal
-                </span>
-
-
-              </a>
-
-
-              <a href={"/"} className={"flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
-
-
-                <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                  public
-                </span>
-
-
-                <span data-design-text-token={"label-lg"}>
-                  Public Marketplace
-                </span>
-
-
-              </a>
-
-
-              <a href={"/select-role"} className={"flex items-center gap-2.5 px-3 py-2 rounded text-sidebar-text hover:bg-sidebar-surface font-label text-label-lg transition-colors duration-state-change"}>
-
-
-                <span className={"material-symbols-outlined text-[20px] text-sidebar-muted"} aria-hidden={"true"}>
-                  swap_horiz
-                </span>
-
-
-                <span data-design-text-token={"label-lg"}>
-                  Switch Role
-                </span>
-
-
-              </a>
-
-
-            </div>
-
-
-          </nav>
-
-
-        </aside>
-
-
-
-
         <div className={"flex-1 flex flex-col min-w-0"}>
 
 
@@ -548,145 +258,77 @@ export function AdminCatalogScreen() {
 
 
 
-            <section className={"bg-adpinz-yellow-soft border border-adpinz-yellow-tint rounded-md px-5 py-3.5 flex flex-wrap items-center justify-between gap-4"}>
+            <div className={"space-y-5"}>
 
 
-              <div className={"flex items-center gap-3"}>
+              <div className={"bg-surface border border-border rounded-xl p-1.5 shadow-sm flex flex-wrap items-center justify-between gap-2"}>
 
 
-                <span className={"material-symbols-outlined text-[20px] text-on-warning-bg"} aria-hidden={"true"}>
-                  hub
-                </span>
+                <div className={"flex items-center gap-1 overflow-x-auto"} role={"tablist"} aria-label={"Catalog Management Views"}>
 
 
-                <p className={"font-body text-body-sm text-on-surface"} data-design-text-token={"body-sm"}>
-                  
-              Changes published here sync directly to 
-                  <a href={"/services"} className={"font-semibold underline hover:text-on-adpinz-yellow"}>
-                    Website Explore Filters
-                  </a>
-                  , 
-                  <a href={"/"} className={"font-semibold underline hover:text-on-adpinz-yellow"}>
-                    Website Category Nav
-                  </a>
-                  , and 
-                  <a href={"/provider/hoardings/new"} className={"font-semibold underline hover:text-on-adpinz-yellow"}>
-                    Provider Listing Creation
-                  </a>
-                  .
-            
-                </p>
+                  <button type={"button"} role={"tab"} aria-selected={"true"} data-tab={"genres"} className={"catalog-tab inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-md shadow-sm transition-colors whitespace-nowrap"}>
 
 
-              </div>
+                    <span className={"material-symbols-outlined text-[18px]"} aria-hidden={"true"}>
+                      category
+                    </span>
 
 
-              <div className={"flex items-center gap-2"}>
+                    <span>
+                      Media Genres (14)
+                    </span>
 
 
-                <a href={"/provider/hoardings/new"} className={"inline-flex items-center gap-1.5 h-8 px-3 rounded bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-subtle whitespace-nowrap"}>
+                  </button>
 
 
-                  <span className={"material-symbols-outlined text-[16px]"} aria-hidden={"true"}>
-                    open_in_new
-                  </span>
-                  
-              Preview Provider Form
-            
-                </a>
+                  <button type={"button"} role={"tab"} aria-selected={"false"} data-tab={"categories"} className={"catalog-tab inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors whitespace-nowrap"}>
 
 
-                <a href={"/services"} className={"inline-flex items-center gap-1.5 h-8 px-3 rounded bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-subtle whitespace-nowrap"}>
+                    <span className={"material-symbols-outlined text-[18px]"} aria-hidden={"true"}>
+                      workspaces
+                    </span>
 
 
-                  <span className={"material-symbols-outlined text-[16px]"} aria-hidden={"true"}>
-                    open_in_new
-                  </span>
-                  
-              Preview Website Filters
-            
-                </a>
+                    <span>
+                      Service Categories & Services
+                    </span>
 
 
-              </div>
+                  </button>
 
 
-            </section>
+                  <button type={"button"} role={"tab"} aria-selected={"false"} data-tab={"templates"} className={"catalog-tab inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors whitespace-nowrap"}>
 
 
+                    <span className={"material-symbols-outlined text-[18px]"} aria-hidden={"true"}>
+                      dynamic_form
+                    </span>
 
 
-            <div className={"flex flex-col lg:flex-row gap-6 items-start"}>
+                    <span>
+                      Service-Wise Listing Creation
+                    </span>
 
 
-              <div className={"flex flex-col gap-1 w-full lg:w-[232px] shrink-0 bg-surface border border-border rounded-xl p-2 lg:sticky lg:top-[96px]"} role={"tablist"} aria-label={"Catalog Management Views"}>
+                  </button>
 
 
-                <button type={"button"} role={"tab"} aria-selected={"true"} data-tab={"genres"} className={"catalog-tab w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-md transition-colors"}>
+                </div>
 
 
-                  <span className={"material-symbols-outlined text-[18px]"} aria-hidden={"true"}>
-                    category
-                  </span>
+                <div className={"flex items-center gap-2 shrink-0 px-1"}>
 
 
-                  <span>
-                    Media Genres (14)
-                  </span>
+                  <button id={"add-genre-btn"} type={"button"} className={"inline-flex items-center justify-center gap-2 h-10 px-4 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-button text-button-md whitespace-nowrap"}>
 
 
-                </button>
-
-
-                <button type={"button"} role={"tab"} aria-selected={"false"} data-tab={"categories"} className={"catalog-tab w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors"}>
-
-
-                  <span className={"material-symbols-outlined text-[18px]"} aria-hidden={"true"}>
-                    workspaces
-                  </span>
-
-
-                  <span>
-                    Service Categories & Services
-                  </span>
-
-
-                </button>
-
-
-                <button type={"button"} role={"tab"} aria-selected={"false"} data-tab={"templates"} className={"catalog-tab w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded bg-surface text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors"}>
-
-
-                  <span className={"material-symbols-outlined text-[18px]"} aria-hidden={"true"}>
-                    dynamic_form
-                  </span>
-
-
-                  <span>
-                    Service-Wise Listing Creation
-                  </span>
-
-
-                </button>
-
-
-              </div>
-
-
-              <div className={"flex-1 min-w-0 space-y-4 w-full"}>
-
-
-              <div className={"flex items-center justify-end gap-2"}>
-
-
-                <button id={"add-genre-btn"} type={"button"} className={"inline-flex items-center justify-center gap-2 h-10 px-4 rounded border border-border bg-surface hover:bg-surface-subtle text-on-surface font-button text-button-md whitespace-nowrap"}>
-
-
-                  <span className={"material-symbols-outlined text-[17px]"} aria-hidden={"true"}>
-                    add
-                  </span>
-                  
-              Add Genre
+                    <span className={"material-symbols-outlined text-[17px]"} aria-hidden={"true"}>
+                      add
+                    </span>
+                    
+                Add Genre
             
                 </button>
 
@@ -701,6 +343,9 @@ export function AdminCatalogScreen() {
               Add Service
             
                 </button>
+
+
+              </div>
 
 
               </div>
@@ -992,9 +637,6 @@ export function AdminCatalogScreen() {
 
 
             </section>
-
-
-              </div>
 
 
             </div>

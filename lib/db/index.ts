@@ -1,10 +1,21 @@
 import { createDbClient, type DbClient } from "./client";
+import schema from "./schema.json";
 
-const globalForDb = globalThis as unknown as { adpinzDb?: DbClient };
+const schemaKey = Object.values(schema as Record<string, { columns: string[] }>)
+  .map((t) => t.columns.length)
+  .join(",");
 
-export const db = globalForDb.adpinzDb ?? createDbClient();
+const globalForDb = globalThis as unknown as { adpinzDb?: DbClient; adpinzDbKey?: string };
 
-if (process.env.NODE_ENV !== "production") globalForDb.adpinzDb = db;
+export const db =
+  globalForDb.adpinzDb && globalForDb.adpinzDbKey === schemaKey
+    ? globalForDb.adpinzDb
+    : createDbClient();
+
+if (process.env.NODE_ENV !== "production") {
+  globalForDb.adpinzDb = db;
+  globalForDb.adpinzDbKey = schemaKey;
+}
 
 export { DbError } from "./client";
 export { Decimal, type InputJsonValue, type JsonValue } from "./values";

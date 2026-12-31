@@ -32,8 +32,18 @@ export function CategoriesList() {
   const [stats, setStats] = useState({ totalCategories: 0, totalSubcategories: 0, totalListings: 0, activeCategories: 0, inactiveCategories: 0 });
   const [total, setTotal] = useState(0);
   const [openIds, setOpenIds] = useState<string[]>([]);
+  const [statusOptions, setStatusOptions] = useState<{ id: string; label: string; value: string }[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    void fetch("/api/public/master-data?groups=catalog_status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.byGroup?.catalog_status) setStatusOptions(data.byGroup.catalog_status);
+      })
+      .catch(() => null);
+  }, []);
 
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const pageNumbers = useMemo(() => Array.from({ length: pages }, (_, index) => index + 1), [pages]);
@@ -132,10 +142,9 @@ export function CategoriesList() {
             <span className="font-label text-label-sm text-on-surface-muted">Status</span>
             <select value={status} onChange={(event) => setStatus(event.target.value)} className={fieldClass}>
               <option value="">All Status</option>
-              <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
-              <option value="DRAFT">Draft</option>
-              <option value="ARCHIVED">Archived</option>
+              {statusOptions.map((opt) => (
+                <option key={opt.id} value={opt.value}>{opt.label}</option>
+              ))}
             </select>
           </label>
           <label className="space-y-1 min-w-[160px]">
@@ -149,7 +158,7 @@ export function CategoriesList() {
           </label>
           <button type="button" className={btnPrimary} onClick={() => void load(1)}>Search</button>
           <button type="button" className={btnSecondary} onClick={() => { setQ(""); setStatus(""); setCategoryId(""); void load(1); }}>Reset</button>
-          <a href="/admin/catalog/genres" className={btnSecondary}>Genres & Templates</a>
+          <a href="/admin/master-data?tab=genres" className={btnSecondary}>Master Data & Genres</a>
         </section>
 
         {error ? <p className="font-body text-body-sm text-danger">{error}</p> : null}

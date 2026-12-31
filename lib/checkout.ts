@@ -3,9 +3,11 @@ import { decimal } from "@/lib/format";
 import { sendNoticeEmail } from "@/lib/mail";
 import { assertListingAvailable } from "@/lib/availability";
 import { logAudit, notifyUser } from "@/lib/audit";
+import { getInvoiceSetup } from "@/lib/invoice-settings";
 import { detectPortal } from "@/lib/portal";
-import { resolvePartnerAccess } from "@/lib/partner-access";
+import { partnerIsPubliclyAvailable, resolvePartnerAccess } from "@/lib/partner-access";
 import { resolveWorkspaceProviderId } from "@/lib/workspace";
+import { isPartnerAuthorized } from "@/lib/partner-onboarding";
 
 export async function resolveCheckoutContext(userId: string, host: string | null, providerIds: string[]) {
   if (detectPortal(host) !== "partner") {
@@ -15,6 +17,9 @@ export async function resolveCheckoutContext(userId: string, host: string | null
   const partner = partnerId ? await db.serviceProvider.findUnique({ where: { id: partnerId } }) : null;
   if (!partner) {
     throw Object.assign(new Error("Partner workspace not found."), { status: 404 });
+  }
+  if (!partnerIsPubliclyAvailable(partner)) {
+    throw Object.assign(new Error("This Partner is not available for booking."), { status: 403 });
   }
   if (providerIds.some((id) => id !== partner.id)) {
     throw Object.assign(new Error("This Partner site can only book this Partner's inventory."), { status: 403 });
@@ -74,6 +79,15 @@ export async function fulfillCheckout(input: {
   if (!items.length) {
     throw Object.assign(new Error("Your campaign bag is empty."), { status: 400 });
   }
+  for (const item of items) {
+    const listing = await db.mediaListing.findUnique({
+      where: { id: item.listingId },
+      include: { provider: true },
+    });
+    if (!listing || listing.status !== "ACTIVE" || listing.approvalStatus !== "APPROVED" || !isPartnerAuthorized(listing.provider)) {
+      throw Object.assign(new Error("One or more listings are not available for booking."), { status: 403 });
+    }
+  }
 
   const campaign = await db.campaign.create({
     data: {
@@ -84,6 +98,8 @@ export async function fulfillCheckout(input: {
     },
   });
 
+  const invoiceSetup = await getInvoiceSetup();
+  const invoicePrefix = invoiceSetup.invoicePrefix || "INV";
   const bookings = [];
   let grandTotal = 0;
   let gstTotal = 0;
@@ -140,7 +156,7 @@ export async function fulfillCheckout(input: {
     bookings.push(booking);
 
     const transactionId = `${input.transactionPrefix || "TXN-ADP"}-${Date.now().toString().slice(-6)}-${bookings.length}`;
-    const invoiceNumber = `INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}-${bookings.length}`;
+    const invoiceNumber = `${invoicePrefix}-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}-${bookings.length}`;
     invoiceNumbers.push(invoiceNumber);
 
     await db.payment.create({

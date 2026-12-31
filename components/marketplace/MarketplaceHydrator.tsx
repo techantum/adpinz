@@ -172,14 +172,23 @@ function homeCard(listing: Listing, index: number) {
     </a>`;
 }
 
-function cartCard(item: CartItem) {
+type DurationOption = { label: string; value: string };
+
+function cartCard(item: CartItem, durations: DurationOption[], fallbackImg: string) {
   const start = formatDate(item.startDate);
+  const opts = durations.length
+    ? durations
+    : [
+        { value: "1", label: "1 Month" },
+        { value: "3", label: "3 Months" },
+        { value: "6", label: "6 Months" },
+      ];
   return `
     <article class="bg-surface border border-border rounded-xl p-4 shadow-sm flex flex-col sm:flex-row gap-4" data-cart-id="${esc(item.id)}">
       <label class="flex items-start pt-1">
         <input type="checkbox" class="cart-select rounded border-border text-adpinz-yellow focus:ring-adpinz-yellow" data-id="${esc(item.id)}" checked />
       </label>
-      <img src="${esc(item.image || "/images/hoarding_necklace_road.jpg")}" alt="${esc(item.title)}" class="w-full sm:w-36 h-24 rounded object-cover border border-border" />
+      <img src="${esc(item.image || fallbackImg)}" alt="${esc(item.title)}" class="w-full sm:w-36 h-24 rounded object-cover border border-border" />
       <div class="flex-1 min-w-0 space-y-2">
         <div class="flex items-start justify-between gap-3">
           <div>
@@ -191,9 +200,7 @@ function cartCard(item: CartItem) {
         <div class="flex flex-wrap items-center gap-3">
           <label class="font-label text-label-sm text-on-surface-muted">Duration
             <select class="cart-duration ml-2 h-9 rounded border border-border bg-surface-subtle px-2" data-id="${esc(item.id)}">
-              <option value="1" ${item.durationMonths === 1 ? "selected" : ""}>1 Month</option>
-              <option value="3" ${item.durationMonths === 3 ? "selected" : ""}>3 Months</option>
-              <option value="6" ${item.durationMonths === 6 ? "selected" : ""}>6 Months</option>
+              ${opts.map((opt) => `<option value="${esc(opt.value)}" ${Number(opt.value) === item.durationMonths ? "selected" : ""}>${esc(opt.label)}</option>`).join("")}
             </select>
           </label>
           <span class="font-caption text-caption text-on-surface-muted">Start ${esc(start)}</span>
@@ -251,7 +258,10 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
     async function refreshBagCount() {
       const session = await fetch("/api/auth/session").then((response) => response.json()).catch(() => null);
       const login = document.getElementById("cms-hdr-login");
-      const loginLink = login?.closest("a") || document.querySelector<HTMLAnchorElement>('a[href="/login"]');
+      const managedByReact = Boolean(login?.closest('[data-react-profile-menu="1"]'));
+      const loginLink = managedByReact
+        ? null
+        : login?.closest("a") || document.querySelector<HTMLAnchorElement>('a[href="/login"]');
       if (session?.user?.email && loginLink) {
         const firstName = String(session.user.name || session.user.email).split(" ")[0];
         if (login) login.textContent = firstName;
@@ -260,7 +270,15 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
         });
         const icon = loginLink.querySelector(".material-symbols-outlined");
         if (icon) icon.textContent = "person";
-        const href = session.user.onboardingStatus === "COMPLETE" ? "/account" : "/onboarding/role";
+        const role = session.user.roleSlug || "";
+        const href =
+          session.user.onboardingStatus !== "COMPLETE"
+            ? "/onboarding/role"
+            : role === "superadmin"
+              ? "/admin/dashboard"
+              : role === "provider" || role === "agent"
+                ? "/provider/dashboard"
+                : "/campaigns";
         loginLink.setAttribute("href", href);
         document.querySelectorAll<HTMLAnchorElement>('#mobile-menu a[href="/login"]').forEach((link) => {
           link.setAttribute("href", href);
@@ -340,9 +358,8 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
     }
 
     async function hydrateHome() {
-      const heading = Array.from(document.querySelectorAll("h2")).find((node) => node.textContent?.trim() === "Top Viewed Media");
-      const grid = heading?.parentElement?.nextElementSibling;
-      if (!grid) return;
+      const grid = document.getElementById("top-media-grid");
+      if (!grid || grid.dataset.ssrHydrated === "1") return;
       const listings = (await fetch("/api/listings").then((response) => response.json())) as Listing[];
       if (cancelled || !Array.isArray(listings) || !listings.length) return;
       grid.innerHTML = listings.slice(0, 3).map((item, index) => homeCard(item, index)).join("");
@@ -487,15 +504,22 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
     async function hydrateCart() {
       const list = document.getElementById("cart-items-list");
       if (!list) return [] as CartItem[];
-      const response = await fetch("/api/cart");
+      const [response, mastersPayload, cmsPayload] = await Promise.all([
+        fetch("/api/cart"),
+        fetch("/api/public/master-data?groups=duration_months").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch("/api/public/cms?slugs=global").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
       if (response.status === 401) {
         window.location.href = "/login?next=/cart";
         return [];
       }
+      if (!response.ok) return [];
       const items = (await response.json()) as CartItem[];
+      const durations: DurationOption[] = mastersPayload?.byGroup?.duration_months || [];
+      const fallbackImg = String(cmsPayload?.branding?.config?.defaultListingImage || "");
       if (cancelled) return items;
       list.innerHTML = items.length
-        ? items.map(cartCard).join("")
+        ? items.map((item) => cartCard(item, durations, fallbackImg)).join("")
         : `<div class="bg-surface border border-border rounded-xl p-8 text-center shadow-sm"><p class="font-headline text-headline-md text-on-surface">Your campaign bag is empty.</p><p class="font-body text-body-sm text-on-surface-muted mt-2">Add verified media options to start a campaign.</p><a href="/services" class="inline-flex mt-4 h-10 px-4 items-center rounded-lg bg-adpinz-yellow font-button text-label-md text-on-adpinz-yellow">Explore Media</a></div>`;
       const subtotal = items.reduce((sum, item) => sum + item.price * item.durationMonths, 0);
       const tax = Math.round(subtotal * (gstRate / 100));
@@ -525,6 +549,7 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
         window.location.href = `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
         return;
       }
+      if (!response.ok) return;
       const campaigns = (await response.json()) as Campaign[];
       if (cancelled || !Array.isArray(campaigns)) return;
       const hasActive = campaigns.length > 0;
@@ -586,8 +611,10 @@ export function MarketplaceHydrator({ listing, gstRate = 18 }: { listing?: Detai
           const query = new URLSearchParams();
           const q = String(data.get("q") || "").trim();
           const city = String(data.get("city") || "").trim();
+          const category = String(data.get("category") || "").trim();
           if (q) query.set("q", q);
           if (city) query.set("city", city);
+          if (category) query.set("category", category);
           router.push(`/services${query.toString() ? `?${query.toString()}` : ""}`);
         });
       });

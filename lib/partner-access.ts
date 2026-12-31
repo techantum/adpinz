@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { isPartnerAuthorized, isPartnerSuspendedOrInactive } from "@/lib/partner-onboarding";
 
 export type PartnerAccessKind = "staff" | "agent";
 
@@ -63,20 +64,32 @@ export async function listActiveAgentPartners(userId: string) {
   });
   if (!agent || agent.status !== "ACTIVE") return [];
   return agent.relationships
-    .filter((item) => item.partner.kycStatus !== "SUSPENDED" && item.partner.onboardingStatus !== "SUSPENDED")
+    .filter((item) => isPartnerAuthorized(item.partner))
     .map((item) => item.partner);
 }
 
 export function partnerIsPubliclyAvailable(partner: {
   kycStatus: string;
   onboardingStatus: string;
+  accountStatus?: string | null;
+  loginEnabled?: boolean;
+  isDraft?: boolean;
 }) {
-  return partner.kycStatus === "APPROVED" && partner.onboardingStatus === "APPROVED";
+  return isPartnerAuthorized(partner);
 }
 
 export function partnerIsOperational(partner: {
   kycStatus: string;
   onboardingStatus: string;
+  accountStatus?: string | null;
+  loginEnabled?: boolean;
+  isDraft?: boolean;
 }) {
-  return partner.kycStatus !== "SUSPENDED" && partner.onboardingStatus !== "SUSPENDED" && partner.onboardingStatus !== "INACTIVE";
+  return isPartnerAuthorized(partner) && !isPartnerSuspendedOrInactive(partner);
 }
+
+export const authorizedMarketplaceProviderWhere = {
+  kycStatus: "APPROVED" as const,
+  onboardingStatus: "APPROVED" as const,
+  accountStatus: "ACTIVE",
+};

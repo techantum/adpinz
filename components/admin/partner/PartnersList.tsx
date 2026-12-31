@@ -6,7 +6,7 @@ import { ScreenPage } from "@/components/stitch/ScreenPage";
 import { PartnerBanner } from "@/components/admin/partner/PartnerBanner";
 import { StatusToggle } from "@/components/admin/category/CategoryBanner";
 import { btnIcon, btnPrimary, btnSecondary, cardClass, fieldClass, tableHeadClass } from "@/components/portal/buttons";
-import { PARTNER_SERVICES, PARTNER_TYPES } from "@/lib/partner-catalog";
+import { SecondaryNav } from "@/components/portal/SecondaryNav";
 
 type PartnerRow = {
   id: string;
@@ -22,6 +22,10 @@ type PartnerRow = {
   email: string;
   enabled: boolean;
   isDraft: boolean;
+  onboardingStatus?: string;
+  onboardingStatusLabel?: string;
+  accountStatus?: string;
+  applicationId?: string;
 };
 
 function partnerTypeClass(type: string) {
@@ -62,8 +66,8 @@ export function PartnersList() {
   const [rows, setRows] = useState<PartnerRow[]>([]);
   const [total, setTotal] = useState(0);
   const [locations, setLocations] = useState<string[]>([]);
-  const [partnerTypes, setPartnerTypes] = useState<string[]>([...PARTNER_TYPES]);
-  const [categories, setCategories] = useState<string[]>([...PARTNER_SERVICES]);
+  const [partnerTypes, setPartnerTypes] = useState<string[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -138,6 +142,26 @@ export function PartnersList() {
       >
         <PartnerBanner title="Partner Management" subtitle="View, search, and manage all advertising partners." />
 
+        <SecondaryNav
+          title="Partner onboarding status"
+          active={status || "All"}
+          onChange={(id) => {
+            const next = id === "All" ? "" : id;
+            setStatus(next);
+            void load(1, { q, partnerType, location, status: next, category, pageSize });
+          }}
+          items={[
+            { id: "All", label: "All" },
+            { id: "Incomplete", label: "Incomplete" },
+            { id: "Under Review", label: "Under Review" },
+            { id: "Changes Required", label: "Changes Required" },
+            { id: "Resubmitted", label: "Resubmitted" },
+            { id: "Approved", label: "Approved" },
+            { id: "Rejected", label: "Rejected" },
+            { id: "Suspended", label: "Suspended" },
+          ]}
+        />
+
         <section className={`${cardClass} p-4 flex flex-wrap xl:flex-nowrap gap-3 items-end`}>
           <label className="relative min-w-[220px] flex-1">
             <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-muted">search</span>
@@ -163,6 +187,13 @@ export function PartnersList() {
               <option value="">All Status</option>
               <option value="Active">Active</option>
               <option value="Inactive">Inactive</option>
+              <option value="Incomplete">Incomplete</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Changes Required">Changes Required</option>
+              <option value="Resubmitted">Resubmitted</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Suspended">Suspended</option>
             </select>
           </label>
           <label className="space-y-1 shrink-0">
@@ -216,12 +247,13 @@ export function PartnersList() {
                       <td className="px-3 py-3 whitespace-nowrap">
                         <div className="inline-flex items-center gap-2">
                           <StatusToggle checked={active} onChange={(checked) => toggle(row.id, checked)} label={active ? "Disable Partner" : "Enable Partner"} />
-                          <span className="font-label text-label-sm">{row.isDraft ? "Draft" : active ? "Active" : "Inactive"}</span>
+                          <span className="font-label text-label-sm">{row.onboardingStatusLabel || (row.isDraft ? "Draft" : active ? "Active" : "Inactive")}</span>
                         </div>
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
                           <a href={`/admin/providers/${row.id}`} className={btnIcon} aria-label="View Partner"><span className="material-symbols-outlined text-[18px]">visibility</span></a>
+                          <a href={`/admin/providers/${row.id}/review`} className={btnIcon} aria-label="Review Application"><span className="material-symbols-outlined text-[18px]">fact_check</span></a>
                           <a href={`/admin/providers/${row.id}/edit`} className={btnIcon} aria-label="Edit Partner"><span className="material-symbols-outlined text-[18px]">edit</span></a>
                           <button type="button" onClick={() => remove(row.id)} className={btnIcon} aria-label="Delete Partner"><span className="material-symbols-outlined text-[18px]">delete</span></button>
                         </div>

@@ -55,6 +55,12 @@ type Portal = {
   quotations: Quotation[];
   payments: Payment[];
   masters: Master[];
+  masterGroups?: Record<string, { id: string; label: string; value: string; parentValue?: string }[]>;
+  citiesByState?: Record<string, string[]>;
+  catalog?: {
+    categories: { id: string; slug: string; name: string; icon: string; subcategories: { id: string; slug: string; name: string; icon: string }[] }[];
+    subcategories: { id: string; slug: string; name: string; categorySlug: string; icon: string }[];
+  };
   genres: Genre[];
   slots: Slot[];
   proofs: Proof[];
@@ -352,6 +358,24 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
         if (text.includes("Enquiries")) badge.textContent = String(data.stats.enquiries).padStart(2, "0");
         if (text.includes("Master Data")) badge.textContent = String(data.masters.length);
       });
+      void fetch("/api/public/cms?slugs=global")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((cms) => {
+          const b = cms?.branding;
+          if (!b) return;
+          const raw = b.logoDarkPath || b.logoLightPath || "";
+          const logoUrl = raw && !raw.startsWith("/images/welcome_skyline") ? raw : "";
+          const wm = b.config?.wordmark || "adpinz";
+          const brandAnchor = document.querySelector<HTMLAnchorElement>("#app-sidebar > div:first-child a");
+          if (!brandAnchor) return;
+          if (logoUrl) {
+            brandAnchor.innerHTML = `<img src="${logoUrl}" alt="${wm}" style="min-height:60px;height:60px;max-height:68px;max-width:100%;width:auto;object-fit:contain;" />`;
+          } else {
+            const span = brandAnchor.querySelector("span");
+            if (span) span.textContent = wm;
+          }
+        })
+        .catch(() => undefined);
       const nav = document.querySelector("#app-sidebar nav");
       if (nav && !document.getElementById("partner-agents-nav")) {
         const agentsLink = document.createElement("a");
@@ -714,7 +738,6 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
         window.alert(error instanceof Error ? error.message : "Upload failed.");
         return;
       }
-      if (!imagePath) imagePath = "/images/hoarding_necklace_road.jpg";
       const payload = await requestJson("/api/provider/listings", {
         method: listing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -728,7 +751,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
           illumination,
           pricePerMonth: price,
           genreId: genre?.id || listing?.genreId,
-          imagePath,
+          imagePath: imagePath || undefined,
           status,
         }),
       });
@@ -989,8 +1012,8 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
           const active = name === tab;
           btn.setAttribute("aria-selected", String(active));
           btn.className =
-            "w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded font-label text-label-md transition-colors duration-state-change " +
-            (active ? "bg-adpinz-yellow text-on-adpinz-yellow" : "text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle");
+            "inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg font-label text-label-md transition-colors duration-state-change whitespace-nowrap " +
+            (active ? "bg-adpinz-yellow text-on-adpinz-yellow shadow-sm" : "text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle");
         });
       };
       document.getElementById("tab-enquiries")?.addEventListener("click", () => showTab("enquiries"), { signal });
@@ -1830,7 +1853,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
           const fileInput = document.querySelector<HTMLInputElement>('#proof-upload-form input[type="file"]');
           let imagePath = "";
           try {
-            imagePath = (await uploadFile(fileInput)) || "/images/hoarding_night_backlit.jpg";
+            imagePath = (await uploadFile(fileInput)) || "";
           } catch (error) {
             window.alert(error instanceof Error ? error.message : "Upload failed.");
             return;
@@ -1949,6 +1972,71 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
       return "payment";
     }
 
+    function fillSelect(
+      id: string,
+      options: { value: string; label: string }[],
+      placeholder?: string
+    ) {
+      const el = document.getElementById(id) as HTMLSelectElement | null;
+      if (!el || !options.length) return;
+      const current = el.value;
+      el.innerHTML = [
+        placeholder !== undefined ? `<option value="">${esc(placeholder)}</option>` : "",
+        ...options.map((opt) => `<option value="${esc(opt.value)}">${esc(opt.label)}</option>`),
+      ]
+        .filter(Boolean)
+        .join("");
+      if (current && options.some((opt) => opt.value === current)) {
+        el.value = current;
+      }
+    }
+
+    function hydrateDynamicDropdowns(data: Portal) {
+      const mg = data.masterGroups || {};
+      const byState = data.citiesByState || {};
+      const subcats = (data.catalog?.subcategories || []).map((s) => ({ value: s.name, label: s.name }));
+      const states = (mg.state || []).map((m) => ({ value: m.value, label: m.label }));
+      const cities = (mg.city || []).map((m) => ({ value: m.value, label: m.label }));
+
+      fillSelect("filter-state", states, "All States");
+      fillSelect("loc-state", states, "Select State");
+      fillSelect("filter-location", cities, "All Cities");
+      fillSelect("loc-city", cities, "Select City");
+      fillSelect("filter-size", (mg.hoarding_size || []).map((m) => ({ value: m.value, label: m.label })), "All Sizes");
+      fillSelect("spec-size", (mg.hoarding_size || []).map((m) => ({ value: m.value, label: m.label })));
+      fillSelect("filter-type", subcats, "All Types");
+      fillSelect("ad-type", subcats);
+      fillSelect("spec-media", subcats);
+      fillSelect("filter-availability", (mg.availability_status || []).map((m) => ({ value: m.value, label: m.label })), "All Availability");
+      fillSelect("filter-price", (mg.price_band || []).map((m) => ({ value: m.value, label: m.label })), "All Prices");
+      fillSelect("sort-properties", (mg.sort_option || []).map((m) => ({ value: m.value, label: m.label })));
+      fillSelect("spec-facing", (mg.facing || []).map((m) => ({ value: m.value, label: m.label })));
+      fillSelect("spec-illumination", (mg.illumination || []).map((m) => ({ value: m.value, label: m.label })));
+      fillSelect("pr-type", (mg.proof_type || []).map((m) => ({ value: m.value, label: m.label })));
+      fillSelect("pr-cond", (mg.proof_condition || []).map((m) => ({ value: m.value, label: m.label })));
+      fillSelect("rp-mode", (mg.payment_method || []).map((m) => ({ value: m.value, label: m.label })));
+      fillSelect("partner-filter", (mg.partner_role || []).map((m) => ({ value: m.value, label: m.label })), "All Partner Types");
+      fillSelect("p-type", (mg.partner_role || []).map((m) => ({ value: m.value, label: m.label })));
+      fillSelect("p-scope", (mg.partner_scope || []).map((m) => ({ value: m.value, label: m.label })));
+      fillSelect("p-commission", (mg.commission_type || []).map((m) => ({ value: m.value, label: m.label })));
+
+      const locState = document.getElementById("loc-state") as HTMLSelectElement | null;
+      if (locState) {
+        locState.addEventListener(
+          "change",
+          () => {
+            const scoped = byState[locState.value] || cities.map((c) => c.value);
+            fillSelect(
+              "loc-city",
+              scoped.map((c) => ({ value: c, label: c })),
+              "Select City"
+            );
+          },
+          { signal }
+        );
+      }
+    }
+
     async function boot() {
       ensureCatalogServiceNav();
       alignInventoryNav();
@@ -1964,6 +2052,7 @@ export function ProviderHydrator({ recordId }: { recordId?: string }) {
       if (cancelled) return;
       portalRef.current = data;
       hydrateChrome(data);
+      hydrateDynamicDropdowns(data);
       if (pathname === "/provider/dashboard") hydrateDashboard(data);
       if (pathname === "/provider/hoardings") hydrateHoardings(data);
       if (pathname === "/provider/hoardings/new") populateListingForm(data);

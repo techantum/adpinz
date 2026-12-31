@@ -1020,39 +1020,43 @@ export function EnquiriesScreen() {
 
 
 
-            <div className={"flex flex-col lg:flex-row gap-6 items-start"}>
+            <div className={"space-y-5"}>
 
 
-              <div className={"flex flex-col gap-1 w-full lg:w-[232px] shrink-0 bg-surface border border-border rounded-xl p-2 lg:sticky lg:top-[96px]"} role={"tablist"} aria-label={"Pipeline Views"}>
+              <div className={"bg-surface border border-border rounded-xl p-1.5 shadow-sm flex flex-wrap items-center justify-between gap-2"}>
 
 
-                  <button type={"button"} id={"tab-enquiries"} data-tab={"enquiries"} role={"tab"} aria-selected={"true"} className={"w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-md transition-colors duration-state-change"}>
+                <div className={"flex items-center gap-1 overflow-x-auto"} role={"tablist"} aria-label={"Pipeline Views"}>
+
+
+                  <button type={"button"} id={"tab-enquiries"} data-tab={"enquiries"} role={"tab"} aria-selected={"true"} className={"inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-adpinz-yellow text-on-adpinz-yellow font-label text-label-md shadow-sm transition-colors duration-state-change whitespace-nowrap"}>
                     Enquiries (05)
                   </button>
 
 
-                  <button type={"button"} id={"tab-quotations"} data-tab={"quotations"} role={"tab"} aria-selected={"false"} className={"w-full inline-flex items-center justify-start gap-2 h-10 px-3 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors duration-state-change"}>
+                  <button type={"button"} id={"tab-quotations"} data-tab={"quotations"} role={"tab"} aria-selected={"false"} className={"inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors duration-state-change whitespace-nowrap"}>
                     Quotations (04)
                   </button>
 
 
+                </div>
+
+
+                <div className={"flex items-center gap-2 shrink-0 px-1"}>
+
+
+                  <a href={"/provider/enquiries-quotations/new"} className={"inline-flex items-center justify-center gap-2 h-10 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md whitespace-nowrap"}>
+                    + New Quotation
+                  </a>
+
+
+                </div>
+
+
               </div>
 
 
-            <section className={"flex-1 min-w-0 w-full bg-surface border border-border rounded-md shadow-sm overflow-hidden"} aria-label={"Enquiries and Quotation Workspace"}>
-
-
-              <div className={"px-5 py-4 border-b border-border flex flex-wrap items-center justify-end gap-3"}>
-
-
-                <a href={"/provider/enquiries-quotations/new"} className={"inline-flex items-center justify-center gap-2 h-10 px-5 rounded bg-adpinz-yellow hover:bg-adpinz-yellow-hover text-on-adpinz-yellow font-button text-button-md whitespace-nowrap"}>
-                  + New Quotation
-                </a>
-
-
-              </div>
-
-
+            <section className={"min-w-0 w-full bg-surface border border-border rounded-md shadow-sm overflow-hidden"} aria-label={"Enquiries and Quotation Workspace"}>
 
 
               <div id={"panel-enquiries"} className={"overflow-x-auto"}>

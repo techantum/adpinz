@@ -1,12 +1,5 @@
-import { ScreenPage } from "@/components/stitch/ScreenPage";
-import { AdminInventoryScreen } from "@/components/screens/admin-inventory";
-import { AdminHydrator } from "@/components/admin/AdminHydrator";
+import { ListingsModeration } from "@/components/admin/ListingsModeration";
 
 export default function Page() {
-  return (
-    <ScreenPage>
-      <AdminInventoryScreen />
-      <AdminHydrator />
-    </ScreenPage>
-  );
+  return <ListingsModeration />;
 }

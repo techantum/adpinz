@@ -13,7 +13,7 @@ const nav = [
   ["/admin/bookings", "Reports & Analytics"],
   ["/admin/roles", "Users & Access"],
   ["/admin/agents", "Agents"],
-  ["/admin/catalog/genres", "Master Data"],
+  ["/admin/master-data", "Master Data"],
   ["/admin/cms", "Website CMS"],
   ["/admin/settings", "Settings"],
 ];

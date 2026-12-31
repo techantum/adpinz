@@ -1,46 +1,74 @@
-import { ServiceCategoryNav } from "@/components/public/ServiceCategoryNav";
+import { PublicHeader } from "@/components/public/PublicHeader";
+import { PublicFooter } from "@/components/public/PublicFooter";
 import { ContactForm } from "@/components/public/ContactForm";
+import { Icon } from "@/components/ui/Icon";
+import { getPublicCms, resolveOgImage, sectionText } from "@/lib/cms";
+import { MarketplaceHydrator } from "@/components/marketplace/MarketplaceHydrator";
 
-export const metadata = {
-  title: "Contact Us · Adpinz",
-  description: "Contact the Adpinz media desk for inventory, bookings, and campaign support.",
-};
+export async function generateMetadata() {
+  const cms = await getPublicCms(["contact"]);
+  const page = cms.pages.contact;
+  const ogImage = resolveOgImage(page?.ogImagePath, cms.branding.ogImagePath);
+  return {
+    title: page?.metaTitle || `Contact Us · ${cms.branding.config.wordmark || "Adpinz"}`,
+    description: page?.metaDescription || sectionText(page, "subtitle"),
+    openGraph: ogImage ? { images: [ogImage] } : undefined,
+    twitter: ogImage ? { card: "summary_large_image" as const, images: [ogImage] } : undefined,
+  };
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const cms = await getPublicCms(["contact"]);
+  const page = cms.pages.contact;
+  const branding = cms.branding;
+  const bannerImage = sectionText(page, "bannerImage");
+
   return (
-    <div className="min-h-screen bg-canvas-bg font-body text-on-surface">
-      <header className="border-b border-border bg-surface">
-        <div className="site-width mx-auto flex h-[72px] max-w-[960px] items-center justify-between px-4 sm:px-6">
-          <a href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded bg-adpinz-yellow text-on-adpinz-yellow">
-              <span className="material-symbols-outlined text-[20px]">campaign</span>
-            </span>
-            <span className="font-display text-headline-md tracking-tight text-on-surface">
-              adpinz
-              <sup className="ml-0.5 text-caption font-bold">®</sup>
-            </span>
-          </a>
-          <a href="/" className="font-label text-label-md text-info hover:underline">
-            Back to marketplace
-          </a>
-        </div>
-        <ServiceCategoryNav />
-      </header>
-      <main className="site-width mx-auto grid max-w-[960px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
-        <section className="space-y-4">
-          <p className="font-label text-label-sm text-on-surface-muted">Media desk</p>
-          <h1 className="font-display text-headline-lg text-on-surface">Contact Us</h1>
-          <p className="font-body text-body-md text-on-surface">
-            Write to the Adpinz team for inventory availability, campaign planning, GST invoices, and booking support.
-          </p>
-          <div className="space-y-2 font-body text-body-sm text-on-surface">
-            <p>+91 800-555-0192</p>
-            <p>hello@adpinz.com</p>
-            <p>Level 8, Trendz Orbit, Hitech City Main Road, Hyderabad, Telangana 500081</p>
+    <div className="min-h-screen flex flex-col bg-canvas-bg font-body text-on-surface">
+      <PublicHeader showCategoryBar />
+      <main className="site-width flex-1 mx-auto grid max-w-[1040px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
+        <section className="space-y-5">
+          <div>
+            <p className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">
+              {sectionText(page, "eyebrow", "Media Desk")}
+            </p>
+            <h1 className="font-display text-headline-lg text-on-surface mt-1">
+              {sectionText(page, "heading", "Contact Us")}
+            </h1>
+            <p className="font-body text-body-md text-on-surface-muted mt-2">
+              {sectionText(page, "description")}
+            </p>
+          </div>
+
+          {bannerImage ? (
+            <img src={bannerImage} alt={sectionText(page, "heading", "Contact")} className="w-full h-44 object-cover rounded-xl border border-border" />
+          ) : null}
+
+          <div className="rounded-xl border border-border bg-surface p-5 space-y-3 font-body text-body-sm text-on-surface">
+            <p className="flex items-center gap-3">
+              <span className="h-9 w-9 rounded-lg bg-adpinz-yellow-soft text-on-adpinz-yellow flex items-center justify-center shrink-0">
+                <Icon name={sectionText(page, "phoneIcon", "call")} className="text-[18px]" />
+              </span>
+              <span>{branding.phone}</span>
+            </p>
+            <p className="flex items-center gap-3">
+              <span className="h-9 w-9 rounded-lg bg-adpinz-yellow-soft text-on-adpinz-yellow flex items-center justify-center shrink-0">
+                <Icon name={sectionText(page, "emailIcon", "mail")} className="text-[18px]" />
+              </span>
+              <span>{branding.email}</span>
+            </p>
+            <p className="flex items-start gap-3">
+              <span className="h-9 w-9 rounded-lg bg-adpinz-yellow-soft text-on-adpinz-yellow flex items-center justify-center shrink-0">
+                <Icon name={sectionText(page, "addressIcon", "location_on")} className="text-[18px]" />
+              </span>
+              <span>{branding.address}</span>
+            </p>
           </div>
         </section>
         <ContactForm />
       </main>
+      <PublicFooter />
+      <MarketplaceHydrator />
     </div>
   );
 }

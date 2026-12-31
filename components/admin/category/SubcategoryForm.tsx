@@ -45,6 +45,7 @@ export function SubcategoryForm({ subcategoryId, presetCategoryId, readOnly = fa
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [materials, setMaterials] = useState<Master[]>([]);
   const [inclusions, setInclusions] = useState<Master[]>([]);
+  const [iconOptions, setIconOptions] = useState<{ id: string; label: string; value: string }[]>([]);
   const [categoryId, setCategoryId] = useState(presetCategoryId || "");
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
@@ -73,6 +74,12 @@ export function SubcategoryForm({ subcategoryId, presetCategoryId, readOnly = fa
           setCategoryId((current) => current || presetCategoryId || payload.categories?.[0]?.id || "");
         }
       });
+    void fetch("/api/public/master-data?groups=icon")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.byGroup?.icon) setIconOptions(data.byGroup.icon);
+      })
+      .catch(() => null);
   }, []);
 
   useEffect(() => {
@@ -221,8 +228,18 @@ export function SubcategoryForm({ subcategoryId, presetCategoryId, readOnly = fa
                 <span className="font-label text-label-sm text-on-surface-muted">{description.length} / 300</span>
               </label>
               <div className="grid md:grid-cols-2 gap-4">
-                <label className="space-y-1"><span className="font-label text-label-sm">Icon</span>
-                  <input disabled={readOnly} value={icon} onChange={(event) => setIcon(event.target.value)} className={fieldClass} />
+                <label className="space-y-1"><span className="font-label text-label-sm">Icon (from Master Data)</span>
+                  <div className="flex items-center gap-2">
+                    <span className="h-10 w-10 rounded border border-border bg-adpinz-yellow-soft text-on-adpinz-yellow inline-flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-[20px]">{icon || "category"}</span>
+                    </span>
+                    <select disabled={readOnly} value={icon} onChange={(event) => setIcon(event.target.value)} className={fieldClass}>
+                      {!iconOptions.some((opt) => opt.value === icon) && icon ? <option value={icon}>{icon}</option> : null}
+                      {iconOptions.map((opt) => (
+                        <option key={opt.id} value={opt.value}>{opt.label} ({opt.value})</option>
+                      ))}
+                    </select>
+                  </div>
                 </label>
                 <label className="space-y-1"><span className="font-label text-label-sm">Cover Image</span>
                   <input disabled={readOnly} type="file" accept="image/*" className={fieldClass} onChange={(event) => {
@@ -231,6 +248,7 @@ export function SubcategoryForm({ subcategoryId, presetCategoryId, readOnly = fa
                   }} />
                 </label>
               </div>
+              {coverImagePath ? <img src={coverImagePath} alt="" className="h-20 rounded border border-border object-cover" /> : null}
               <div className="flex flex-wrap gap-3">
                 {SECTION_LABELS.map((section) => (
                   <label key={section.key} className="inline-flex items-center gap-2 font-body text-body-sm">
@@ -430,7 +448,13 @@ export function SubcategoryForm({ subcategoryId, presetCategoryId, readOnly = fa
                 </div>
                 {activePanel ? (
                   <div className="space-y-2">
-                    <img src={activePanel.previewImage || activePanel.images[0] || coverImagePath || "/images/welcome_skyline_billboard.jpg"} alt={activePanel.name} className="w-full h-48 object-cover rounded" />
+                    {activePanel.previewImage || activePanel.images[0] || coverImagePath ? (
+                      <img src={activePanel.previewImage || activePanel.images[0] || coverImagePath} alt={activePanel.name} className="w-full h-48 object-cover rounded" />
+                    ) : (
+                      <div className="w-full h-48 rounded border border-dashed border-border bg-surface-subtle flex items-center justify-center text-on-surface-muted font-body text-body-sm">
+                        Upload a panel preview or cover image
+                      </div>
+                    )}
                     <p className="font-label text-label-md">{activePanel.name}</p>
                     <p className="font-body text-body-sm text-on-surface-muted">{activePanel.description}</p>
                     <p className="font-body text-body-sm">Sizes: {previewSizes.map((size) => `${size.name} (${size.length ?? "—"} × ${size.height ?? "—"} ${unitLabel(size.unit)})`).join(", ") || "—"}</p>

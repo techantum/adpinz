@@ -13,7 +13,9 @@ import {
 } from "@/lib/catalog-config";
 import { resolveRequestPartnerFromHttp } from "@/lib/partner-context";
 import { detectPortal } from "@/lib/portal";
-import { partnerIsPubliclyAvailable } from "@/lib/partner-access";
+import { authorizedMarketplaceProviderWhere, partnerIsPubliclyAvailable } from "@/lib/partner-access";
+import { getPublicCms } from "@/lib/cms";
+import { getMasterDropdowns } from "@/lib/master-data";
 
 export type SearchQuery = {
   q: string;
@@ -160,8 +162,8 @@ export function parseSearchQuery(searchParams: URLSearchParams): SearchQuery {
   };
 }
 
-function listingImage(imagesJson: unknown) {
-  return Array.isArray(imagesJson) && imagesJson[0] ? String(imagesJson[0]) : "/images/hoarding_necklace_road.jpg";
+function listingImage(imagesJson: unknown, fallback = "") {
+  return Array.isArray(imagesJson) && imagesJson[0] ? String(imagesJson[0]) : fallback;
 }
 
 function snapshotOf(listing: {
@@ -388,7 +390,7 @@ export async function runPublicSearch(request: Request) {
     return emptyPayload(query);
   }
 
-  const [categories, subcategories, materials, inclusions, listings] = await Promise.all([
+  const [categories, subcategories, materials, inclusions, listings, cms, masters] = await Promise.all([
     db.serviceCategory.findMany({
       where: { isActive: true, status: "ACTIVE" },
       orderBy: { displayOrder: "asc" },
@@ -404,12 +406,15 @@ export async function runPublicSearch(request: Request) {
       where: {
         approvalStatus: "APPROVED",
         status: "ACTIVE",
-        ...(partner ? { providerId: partner.id } : { provider: { kycStatus: "APPROVED", onboardingStatus: "APPROVED" } }),
+        ...(partner ? { providerId: partner.id } : { provider: authorizedMarketplaceProviderWhere }),
       },
       include: { category: true, genre: true, provider: true, availability: true, subcategory: true },
       orderBy: { createdAt: "desc" },
     }),
+    getPublicCms(["global"]),
+    getMasterDropdowns({ groups: ["sort_option"] }),
   ]);
+  const defaultFallbackImg = cms.branding.config.defaultListingImage || "";
 
   const catalog: CatalogSub[] = subcategories.map((item) => ({
     id: item.id,
@@ -453,7 +458,10 @@ export async function runPublicSearch(request: Request) {
         subcategoryName: listing.subcategory?.name || "",
         provider: listing.provider.companyName,
         providerId: listing.providerId,
-        image: listingImage(listing.imagesJson),
+        image: listingImage(
+          listing.imagesJson,
+          listing.subcategory?.coverImagePath || listing.category.imagePath || defaultFallbackImg
+        ),
         available: listing.availability.some((slot) => slot.status === "AVAILABLE"),
         createdAt: listing.createdAt.toISOString(),
         ...snap,
@@ -752,12 +760,10 @@ export async function runPublicSearch(request: Request) {
     filters.splice(0, filters.length, ...merged);
   }
 
-  const sortOptions = [
-    { id: "relevant", label: "Most Relevant" },
-    { id: "price-asc", label: "Price: Low to High" },
-    { id: "price-desc", label: "Price: High to Low" },
-    { id: "recent", label: "Recently Added" },
-  ];
+  const sortOptions = (masters.byGroup.sort_option || []).map((item) => ({
+    id: item.value,
+    label: item.label,
+  }));
   if (selectedSubs.length === 1) {
     const numericSpecs = [...selectedSubs[0].config.specifications, ...selectedSubs[0].config.additionalSpecifications].filter(
       (spec) => spec.isActive && ["number", "decimal", "measurement", "currency"].includes(spec.fieldType)

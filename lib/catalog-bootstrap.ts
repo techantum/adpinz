@@ -9,10 +9,28 @@ import {
   busBrandingConfig,
 } from "@/lib/catalog-defaults";
 
-const CATEGORY_META: Record<string, { code: string; description: string; order: number }> = {
-  indoor: { code: "IN", description: "Indoor advertising opportunities across malls, cinema, retail and offices.", order: 1 },
-  outdoor: { code: "OUT", description: "Outdoor advertising opportunities across multiple locations and formats.", order: 2 },
-  digital: { code: "DIG", description: "Digital advertising opportunities across social, search, video and web.", order: 3 },
+const CATEGORY_META: Record<string, { code: string; description: string; order: number; icon: string; imagePath: string }> = {
+  indoor: {
+    code: "IN",
+    description: "Indoor advertising opportunities across malls, cinema, retail and offices.",
+    order: 1,
+    icon: "storefront",
+    imagePath: "/images/category_indoor_mall.jpg",
+  },
+  outdoor: {
+    code: "OUT",
+    description: "Outdoor advertising opportunities across multiple locations and formats.",
+    order: 2,
+    icon: "signpost",
+    imagePath: "/images/hoarding_necklace_road.jpg",
+  },
+  digital: {
+    code: "DIG",
+    description: "Digital advertising opportunities across social, search, video and web.",
+    order: 3,
+    icon: "tv",
+    imagePath: "/images/service_social_media.jpg",
+  },
 };
 
 export async function ensureCatalogMasters() {
@@ -20,13 +38,20 @@ export async function ensureCatalogMasters() {
   for (const category of categories) {
     const meta = CATEGORY_META[category.slug];
     const code = category.code || meta?.code || category.slug.slice(0, 3).toUpperCase();
-    if (category.code !== code || (!category.description && meta?.description)) {
+    if (
+      category.code !== code ||
+      (!category.description && meta?.description) ||
+      (!category.imagePath && meta?.imagePath) ||
+      (!category.icon && meta?.icon)
+    ) {
       await db.serviceCategory.update({
         where: { id: category.id },
         data: {
           code,
           description: category.description || meta?.description || "",
           displayOrder: category.displayOrder || meta?.order || 0,
+          icon: category.icon || meta?.icon || "category",
+          imagePath: category.imagePath || meta?.imagePath || null,
           status: category.status || (category.isActive ? "ACTIVE" : "INACTIVE"),
         },
       });
@@ -55,13 +80,28 @@ export async function ensureCatalogMasters() {
     const existing = await db.subcategory.findFirst({
       where: { OR: [{ slug: item.slug }, { code: item.code }, { name: item.name, categoryId: category.id }] },
     });
-    if (existing) continue;
+    if (existing) {
+      if (!existing.coverImagePath || !existing.description || existing.icon === "category") {
+        await db.subcategory.update({
+          where: { id: existing.id },
+          data: {
+            coverImagePath: existing.coverImagePath || item.coverImagePath,
+            description: existing.description || item.description,
+            icon: existing.icon && existing.icon !== "category" ? existing.icon : item.icon,
+          },
+        });
+      }
+      continue;
+    }
     await db.subcategory.create({
       data: {
         categoryId: category.id,
         name: item.name,
         slug: item.slug,
         code: item.code,
+        icon: item.icon,
+        coverImagePath: item.coverImagePath,
+        description: item.description,
         displayOrder: item.order,
         status: "ACTIVE",
         usesDynamicListingForm: false,
@@ -79,6 +119,8 @@ export async function ensureCatalogMasters() {
       name: "Bus Branding",
       slug: "bus-branding",
       code: "OUT-BUS",
+      icon: "directions_bus",
+      coverImagePath: "/images/home_transit_bus_shelter.jpg",
       description: "Branding on city and intercity buses for high-visibility mass reach.",
       displayOrder: 7,
       config: busBrandingConfig(materials, inclusions),
@@ -88,6 +130,8 @@ export async function ensureCatalogMasters() {
       name: "Auto Branding",
       slug: "auto-branding",
       code: "OUT-AUTO",
+      icon: "commute",
+      coverImagePath: "/images/service_metro_transit.jpg",
       description: "Branding on auto-rickshaws for high visibility, local reach and cost-effective business promotions.",
       displayOrder: 8,
       config: autoBrandingConfig(materials, inclusions),
@@ -102,6 +146,8 @@ async function upsertConfiguredSubcategory(input: {
   name: string;
   slug: string;
   code: string;
+  icon: string;
+  coverImagePath: string;
   description: string;
   displayOrder: number;
   config: ReturnType<typeof busBrandingConfig>;
@@ -114,12 +160,14 @@ async function upsertConfiguredSubcategory(input: {
     const rawSpecs = [...(Array.isArray(raw.specifications) ? raw.specifications : []), ...(Array.isArray(raw.additionalSpecifications) ? raw.additionalSpecifications : [])];
     const needsFilterUpgrade = rawSpecs.some((spec) => spec && typeof spec === "object" && !("filterExpanded" in spec));
     const nextConfig = needsFilterUpgrade ? mergePublicFilterDefaults(parseConfig(existing.configJson), parseConfig(input.config)) : null;
-    if (!existing.usesDynamicListingForm || nextConfig) {
+    if (!existing.usesDynamicListingForm || nextConfig || !existing.coverImagePath || existing.icon === "category") {
       await db.subcategory.update({
         where: { id: existing.id },
         data: {
           usesDynamicListingForm: true,
           description: existing.description || input.description,
+          icon: existing.icon && existing.icon !== "category" ? existing.icon : input.icon,
+          coverImagePath: existing.coverImagePath || input.coverImagePath,
           configJson: (nextConfig || (Object.keys((existing.configJson as object) || {}).length ? parseConfig(existing.configJson) : input.config)) as InputJsonValue,
         },
       });
@@ -132,6 +180,8 @@ async function upsertConfiguredSubcategory(input: {
       name: input.name,
       slug: input.slug,
       code: input.code,
+      icon: input.icon,
+      coverImagePath: input.coverImagePath,
       description: input.description,
       displayOrder: input.displayOrder,
       status: "ACTIVE",

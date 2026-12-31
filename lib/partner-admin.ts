@@ -2,7 +2,8 @@ import { db, Decimal } from "@/lib/db";
 import { decimal } from "@/lib/format";
 import { nextPartnerCode } from "@/lib/codes";
 import { isReservedPartnerSlug, uniqueProviderSlug } from "@/lib/provider-slug";
-import { partnerEnabled, servicesFromValue } from "@/lib/partner-catalog";
+import { servicesFromValue } from "@/lib/partner-catalog";
+import { isPartnerAuthorized, nextApplicationId, onboardingStatusLabel } from "@/lib/partner-onboarding";
 import { logAudit } from "@/lib/audit";
 import { sendNoticeEmail } from "@/lib/mail";
 import { partnerPortalUrls } from "@/lib/partner-urls";
@@ -46,6 +47,10 @@ export function serializePartner(provider: {
   gstNumber: string;
   panNumber: string;
   kycStatus: string;
+  onboardingStatus?: string;
+  accountStatus?: string;
+  applicationId?: string | null;
+  submittedAt?: Date | string | null;
   commissionRate: unknown;
   address: string;
   state: string;
@@ -75,11 +80,22 @@ export function serializePartner(provider: {
     services,
     primaryCategory: services.join(", ") || provider.primaryCategory,
     kycStatus: provider.kycStatus,
+    onboardingStatus: provider.onboardingStatus || "",
+    onboardingStatusLabel: onboardingStatusLabel(provider.onboardingStatus || ""),
+    accountStatus: provider.accountStatus || "",
+    applicationId: provider.applicationId || "",
+    submittedAt: provider.submittedAt ? new Date(provider.submittedAt).toISOString() : "",
     commissionRate: decimal(provider.commissionRate),
     loginEnabled: provider.loginEnabled,
     manageOrdersViewOnly: provider.manageOrdersViewOnly,
     isDraft: provider.isDraft,
-    enabled: partnerEnabled(provider.kycStatus, provider.loginEnabled, provider.isDraft),
+    enabled: isPartnerAuthorized({
+      kycStatus: provider.kycStatus,
+      onboardingStatus: provider.onboardingStatus || "",
+      accountStatus: provider.accountStatus,
+      loginEnabled: provider.loginEnabled,
+      isDraft: provider.isDraft,
+    }),
   };
 }
 
@@ -165,6 +181,11 @@ export async function createManagedPartner(adminId: string, input: PartnerWriteI
       isDraft: draft,
       kycStatus: draft ? "PENDING" : "APPROVED",
       onboardingStatus: draft ? "PROFILE_INCOMPLETE" : "APPROVED",
+      accountStatus: draft ? "INACTIVE" : "ACTIVE",
+      applicationId: await nextApplicationId(),
+      approvedServicesJson: draft ? [] : services,
+      approvedAt: draft ? null : new Date(),
+      approvalWelcomeSeenAt: draft ? null : new Date(),
       isVerified: !draft,
     },
     include: { user: true },
@@ -206,6 +227,7 @@ export async function updateManagedPartner(adminId: string, id: string, input: P
         loginEnabled: input.enabled,
         kycStatus: input.enabled ? "APPROVED" : "SUSPENDED",
         onboardingStatus: input.enabled ? "APPROVED" : "SUSPENDED",
+        accountStatus: input.enabled ? "ACTIVE" : "SUSPENDED",
         isVerified: input.enabled,
         isDraft: input.enabled ? false : provider.isDraft,
       },
@@ -268,6 +290,8 @@ export async function updateManagedPartner(adminId: string, id: string, input: P
       isDraft: draft,
       kycStatus: draft ? provider.kycStatus : input.draft === false ? "APPROVED" : provider.kycStatus,
       onboardingStatus: draft ? provider.onboardingStatus : input.draft === false ? "APPROVED" : provider.onboardingStatus,
+      accountStatus: draft ? provider.accountStatus : input.draft === false ? "ACTIVE" : provider.accountStatus,
+      approvedServicesJson: services ?? undefined,
       isVerified: draft ? provider.isVerified : input.draft === false ? true : provider.isVerified,
       commissionRate:
         typeof input.commissionRate === "number" ? new Decimal(input.commissionRate) : provider.commissionRate,

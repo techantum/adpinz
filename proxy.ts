@@ -183,13 +183,9 @@ export function proxy(request: NextRequest) {
     return rewriteWithHeaders(request, "/partner-site/missing");
   }
 
-  if (isSharedPath(pathname) && pathname !== "/login") {
+  if (isSharedPath(pathname)) {
     if (needsAuth(pathname) && !hasSession(request)) return loginRedirect();
     return NextResponse.next();
-  }
-
-  if (pathname === "/login") {
-    return rewriteWithHeaders(request, "/access-denied");
   }
 
   const slug = workspaceSlugFromPath(pathname);

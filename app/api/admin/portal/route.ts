@@ -19,7 +19,7 @@ export async function GET() {
           orderBy: { companyName: "asc" },
         }),
         db.mediaListing.findMany({
-          include: { provider: true, genre: true, category: true },
+          include: { provider: true, genre: true, category: true, subcategory: true },
           orderBy: { createdAt: "desc" },
         }),
         db.booking.findMany({
@@ -52,7 +52,18 @@ export async function GET() {
     const gmv = paid.reduce((sum, payment) => sum + decimal(payment.amount), 0);
     const commissionRate = decimal(settings?.defaultCommission || 12);
     const commission = Math.round(gmv * (commissionRate / 100));
-    const pendingKyc = providers.filter((provider) => provider.kycStatus === "PENDING").length;
+    const pendingKyc = providers.filter((provider) =>
+      ["UNDER_REVIEW", "SUBMITTED_FOR_APPROVAL", "RESUBMITTED", "CHANGES_REQUIRED"].includes(provider.onboardingStatus) ||
+      (provider.kycStatus === "PENDING" && provider.onboardingStatus !== "APPROVED")
+    ).length;
+    const onboardingQueue = {
+      applications: providers.filter((provider) => provider.onboardingStatus !== "APPROVED" || provider.accountStatus !== "ACTIVE").length,
+      pendingReview: providers.filter((provider) => ["UNDER_REVIEW", "SUBMITTED_FOR_APPROVAL"].includes(provider.onboardingStatus)).length,
+      corrections: providers.filter((provider) => provider.onboardingStatus === "CHANGES_REQUIRED").length,
+      resubmitted: providers.filter((provider) => provider.onboardingStatus === "RESUBMITTED").length,
+      approved: providers.filter((provider) => provider.onboardingStatus === "APPROVED" && provider.accountStatus === "ACTIVE").length,
+      rejected: providers.filter((provider) => provider.onboardingStatus === "REJECTED").length,
+    };
     const pendingListings = listings.filter((listing) => listing.approvalStatus === "PENDING").length;
     const cities = new Set(listings.map((listing) => listing.city).filter(Boolean));
     const categoryTotals = new Map<string, number>();
@@ -83,8 +94,9 @@ export async function GET() {
       stats: {
         providers: providers.length,
         pendingKyc,
-        verifiedProviders: providers.filter((provider) => provider.kycStatus === "APPROVED").length,
-        suspendedProviders: providers.filter((provider) => provider.kycStatus === "SUSPENDED").length,
+        verifiedProviders: providers.filter((provider) => provider.kycStatus === "APPROVED" && provider.onboardingStatus === "APPROVED" && provider.accountStatus === "ACTIVE").length,
+        suspendedProviders: providers.filter((provider) => provider.kycStatus === "SUSPENDED" || provider.accountStatus === "SUSPENDED").length,
+        onboardingQueue,
         listings: listings.length,
         pendingListings,
         liveListings: listings.filter((listing) => listing.approvalStatus === "APPROVED").length,
@@ -119,6 +131,9 @@ export async function GET() {
         city: provider.city,
         primaryCategory: provider.primaryCategory,
         kycStatus: provider.kycStatus,
+        onboardingStatus: provider.onboardingStatus,
+        accountStatus: provider.accountStatus,
+        applicationId: provider.applicationId || "",
         listings: provider.listings.length,
         bookings: provider.bookings.length,
         agents: provider.agentLinks.filter((item) => item.status !== "REMOVED").length,
@@ -126,18 +141,28 @@ export async function GET() {
       })),
       listings: listings.map((listing) => ({
         id: listing.id,
+        slug: listing.slug,
         title: listing.title,
         city: listing.city,
         area: listing.area,
+        address: listing.address || "",
         dimensions: listing.dimensions,
         illumination: listing.illumination,
         price: decimal(listing.pricePerMonth),
         approvalStatus: listing.approvalStatus,
         status: listing.status,
+        providerId: listing.providerId,
         provider: listing.provider.companyName,
+        providerCode: listing.provider.partnerCode || "",
+        providerCity: listing.provider.city || "",
+        categoryId: listing.categoryId,
         genre: listing.genre.name,
         category: listing.category.name,
-        image: imagesOf(listing.imagesJson)[0] || "/images/service_led_dooh.jpg",
+        subcategory: listing.subcategory?.name || "",
+        image: imagesOf(listing.imagesJson)[0] || listing.subcategory?.coverImagePath || listing.category.imagePath || "",
+        images: imagesOf(listing.imagesJson),
+        attributes: listing.attributesJson && typeof listing.attributesJson === "object" ? listing.attributesJson : {},
+        createdAt: listing.createdAt.toISOString(),
       })),
       bookings: bookings.map((booking) => {
         const payment = booking.payments[0];

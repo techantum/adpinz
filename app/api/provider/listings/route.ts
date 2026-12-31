@@ -3,6 +3,7 @@ import { db, type InputJsonValue } from "@/lib/db";
 import { jsonError, requireProvider } from "@/lib/guards";
 import { canPublishInventory } from "@/lib/provider-onboarding";
 import { hasValidStepUp } from "@/lib/step-up";
+import { isServiceAuthorizedForPartner } from "@/lib/partner-onboarding";
 
 const schema = z.object({
   id: z.string().optional(),
@@ -26,9 +27,10 @@ async function saveListing(request: Request, mode: "create" | "update") {
   if (!provider) return Response.json({ error: "Provider profile missing." }, { status: 400 });
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return Response.json({ error: "Complete all listing fields and upload an image." }, { status: 400 });
-  const genre = await db.genre.findUnique({ where: { id: parsed.data.genreId } });
+  const genre = await db.genre.findUnique({ where: { id: parsed.data.genreId }, include: { category: true } });
   if (!genre) return Response.json({ error: "Unknown genre." }, { status: 400 });
   let subcategoryId = parsed.data.subcategoryId || null;
+  let subcategoryName: string | null = null;
   if (subcategoryId) {
     const subcategory = await db.subcategory.findUnique({
       where: { id: subcategoryId },
@@ -39,6 +41,22 @@ async function saveListing(request: Request, mode: "create" | "update") {
       return Response.json({ error: "This subcategory is not available for new listings." }, { status: 403 });
     }
     subcategoryId = subcategory.id;
+    subcategoryName = subcategory.name;
+  }
+  if (
+    !isServiceAuthorizedForPartner(provider, {
+      categoryId: genre.categoryId,
+      categoryName: genre.category.name,
+      categorySlug: genre.category.slug,
+      subcategoryId,
+      subcategoryName,
+      genreName: genre.name,
+    })
+  ) {
+    return Response.json(
+      { error: "This advertising service is not authorized for your Partner account. Request additional services from Business Profile." },
+      { status: 403 }
+    );
   }
 
   if (mode === "update") {
@@ -67,6 +85,7 @@ async function saveListing(request: Request, mode: "create" | "update") {
         illumination: parsed.data.illumination,
         pricePerMonth: parsed.data.pricePerMonth,
         status: nextStatus === "ACTIVE" && !canPublishInventory(provider) ? "DRAFT" : nextStatus,
+        ...(existing.approvalStatus === "REJECTED" ? { approvalStatus: "PENDING" } : {}),
         imagesJson: [parsed.data.imagePath],
         ...(subcategoryId ? { subcategoryId } : {}),
         ...(parsed.data.attributesJson ? { attributesJson: parsed.data.attributesJson as InputJsonValue } : {}),

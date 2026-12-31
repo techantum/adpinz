@@ -5,7 +5,6 @@ import { ScreenPage } from "@/components/stitch/ScreenPage";
 import { PartnerBanner } from "@/components/admin/partner/PartnerBanner";
 import { AdminChrome } from "@/components/portal/AdminChrome";
 import { btnPrimary, btnSecondary, cardClass, fieldClass } from "@/components/portal/buttons";
-import { INDIAN_STATES, PARTNER_SERVICES, PARTNER_TYPES, STATE_CITIES } from "@/lib/partner-catalog";
 import { partnerPortalUrls } from "@/lib/partner-urls";
 
 type PartnerFormState = {
@@ -53,9 +52,13 @@ export function PartnerForm({ partnerId }: { partnerId?: string }) {
   const [host, setHost] = useState("localhost:3001");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [states, setStates] = useState<string[]>([]);
+  const [citiesByState, setCitiesByState] = useState<Record<string, string[]>>({});
+  const [partnerTypes, setPartnerTypes] = useState<string[]>([]);
+  const [partnerServices, setPartnerServices] = useState<string[]>([]);
 
   const urls = useMemo(() => partnerPortalUrls(slug || "partner", host), [slug, host]);
-  const cities = STATE_CITIES[form.state] || [];
+  const cities = citiesByState[form.state] || [];
   const editing = Boolean(partnerId || id);
 
   function patch<K extends keyof PartnerFormState>(key: K, value: PartnerFormState[K]) {
@@ -92,16 +95,24 @@ export function PartnerForm({ partnerId }: { partnerId?: string }) {
 
   useEffect(() => {
     setHost(window.location.host);
-    if (partnerId) {
-      void loadDetail(partnerId);
-      return;
-    }
     void fetch("/api/admin/partners?pageSize=1")
       .then((response) => response.json())
       .then((payload) => {
-        if (payload.nextPartnerCode) patch("partnerCode", payload.nextPartnerCode);
+        if (!partnerId && payload.nextPartnerCode) patch("partnerCode", payload.nextPartnerCode);
+        if (payload.filters?.states) setStates(payload.filters.states);
+        if (payload.filters?.citiesByState) setCitiesByState(payload.filters.citiesByState);
+        if (payload.filters?.partnerTypes) {
+          setPartnerTypes(payload.filters.partnerTypes);
+          if (!partnerId && payload.filters.partnerTypes.length) {
+            setForm((cur) => (cur.partnerType ? cur : { ...cur, partnerType: payload.filters.partnerTypes[0] }));
+          }
+        }
+        if (payload.filters?.services) setPartnerServices(payload.filters.services);
       })
       .catch(() => undefined);
+    if (partnerId) {
+      void loadDetail(partnerId);
+    }
   }, [partnerId]);
 
   async function save(draft: boolean) {
@@ -151,7 +162,7 @@ export function PartnerForm({ partnerId }: { partnerId?: string }) {
                 <label className="space-y-1"><span className="font-label text-label-sm">Partner Name *</span><input required value={form.companyName} onChange={(event) => patch("companyName", event.target.value)} className={fieldClass} /></label>
                 <label className="space-y-1"><span className="font-label text-label-sm">Partner Type *</span>
                   <select value={form.partnerType} onChange={(event) => patch("partnerType", event.target.value)} className={fieldClass}>
-                    {PARTNER_TYPES.map((item) => <option key={item}>{item}</option>)}
+                    {partnerTypes.map((item) => <option key={item}>{item}</option>)}
                   </select>
                 </label>
                 <label className="space-y-1"><span className="font-label text-label-sm">Contact Person *</span><input required value={form.contactName} onChange={(event) => patch("contactName", event.target.value)} className={fieldClass} /></label>
@@ -170,7 +181,7 @@ export function PartnerForm({ partnerId }: { partnerId?: string }) {
                 <label className="space-y-1"><span className="font-label text-label-sm">State *</span>
                   <select required value={form.state} onChange={(event) => { patch("state", event.target.value); patch("city", ""); }} className={fieldClass}>
                     <option value="">Select State</option>
-                    {INDIAN_STATES.map((item) => <option key={item}>{item}</option>)}
+                    {states.map((item) => <option key={item}>{item}</option>)}
                   </select>
                 </label>
                 <label className="space-y-1"><span className="font-label text-label-sm">City *</span>
@@ -187,7 +198,7 @@ export function PartnerForm({ partnerId }: { partnerId?: string }) {
               <h3 className="font-label text-label-lg inline-flex items-center gap-2"><span className="material-symbols-outlined text-adpinz-yellow">layers</span>Services & Categories</h3>
               <p className="font-label text-label-sm">Services Offered *</p>
               <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                {PARTNER_SERVICES.map((item) => (
+                {partnerServices.map((item) => (
                   <label key={item} className="inline-flex items-center gap-2 font-body text-body-sm">
                     <input
                       type="checkbox"

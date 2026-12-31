@@ -637,7 +637,11 @@ async function main() {
   console.log("  Advertiser   uma.s@example.org");
   console.log("  Agency       tina.r@example.net");
   const { ensureCatalogMasters } = await import("../lib/catalog-bootstrap");
+  const { ensureMasterData } = await import("../lib/master-data");
+  const { ensureCmsPages } = await import("../lib/cms");
   await ensureCatalogMasters();
+  await ensureMasterData();
+  await ensureCmsPages();
 
   console.log("  Dev OTP      246810");
   console.log({ admin: admin.id, quotation: quotation.id, agency: agency.id });

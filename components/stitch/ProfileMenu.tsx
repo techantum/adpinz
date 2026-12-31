@@ -5,13 +5,21 @@ import { useEffect } from "react";
 const MENU_ID = "adpinz-profile-menu";
 
 function chevronControl(root: ParentNode) {
-  return Array.from(root.querySelectorAll<HTMLElement>("header button, header a")).filter((node) =>
-    Array.from(node.querySelectorAll(".material-symbols-outlined")).some((icon) => icon.textContent?.trim() === "keyboard_arrow_down")
+  return Array.from(root.querySelectorAll<HTMLElement>("header button, header a")).filter(
+    (node) =>
+      !node.closest('[data-react-profile-menu="1"]') &&
+      Array.from(node.querySelectorAll(".material-symbols-outlined")).some(
+        (icon) => icon.textContent?.trim() === "keyboard_arrow_down"
+      )
   );
 }
 
 function customerControl() {
-  return document.querySelector<HTMLElement>('header a[href="/account"], header a[href="/profile"], header a[href="/login"], header a[href="/onboarding/role"]');
+  const el = document.querySelector<HTMLElement>(
+    'header a[href="/account"], header a[href="/profile"], header a[href="/login"], header a[href="/onboarding/role"]'
+  );
+  if (el?.closest('[data-react-profile-menu="1"]')) return null;
+  return el;
 }
 
 function closeMenu() {
@@ -28,7 +36,7 @@ async function logout() {
   window.location.href = payload.href || "/login";
 }
 
-function openMenu(trigger: HTMLElement, items: { label: string; href?: string; logout?: boolean }[]) {
+function openMenu(trigger: HTMLElement, items: { label: string; icon: string; href?: string; logout?: boolean }[]) {
   closeMenu();
   const host = trigger.parentElement;
   if (host) host.style.position = "relative";
@@ -39,15 +47,16 @@ function openMenu(trigger: HTMLElement, items: { label: string; href?: string; l
   const menu = document.createElement("div");
   menu.id = MENU_ID;
   menu.setAttribute("role", "menu");
-  menu.className = "absolute right-0 top-full z-50 mt-2 w-48 rounded-lg border border-border bg-surface py-1 shadow-md";
+  menu.className = "absolute right-0 top-full z-50 mt-2 w-52 rounded-lg border border-border bg-surface py-1.5 shadow-md";
 
   items.forEach((item) => {
     if (item.logout) {
       const button = document.createElement("button");
       button.type = "button";
       button.setAttribute("role", "menuitem");
-      button.className = "flex w-full items-center gap-2 px-3 py-2 text-left font-label text-label-md text-on-surface hover:bg-surface-subtle";
-      button.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span><span>Logout</span>';
+      button.className =
+        "mt-1 border-t border-border-subtle flex w-full items-center gap-2.5 px-3.5 py-2 text-left font-label text-label-md text-danger hover:bg-surface-subtle";
+      button.innerHTML = `<span class="material-symbols-outlined text-[18px]" aria-hidden="true">${item.icon}</span><span>${item.label}</span>`;
       button.addEventListener("click", () => {
         void logout();
       });
@@ -55,10 +64,11 @@ function openMenu(trigger: HTMLElement, items: { label: string; href?: string; l
       return;
     }
     const link = document.createElement("a");
-    link.href = item.href || "/account";
+    link.href = item.href || "/";
     link.setAttribute("role", "menuitem");
-    link.className = "flex items-center gap-2 px-3 py-2 font-label text-label-md text-on-surface hover:bg-surface-subtle";
-    link.textContent = item.label;
+    link.className =
+      "flex items-center gap-2.5 px-3.5 py-2 font-label text-label-md text-on-surface hover:bg-surface-subtle";
+    link.innerHTML = `<span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">${item.icon}</span><span>${item.label}</span>`;
     menu.appendChild(link);
   });
 
@@ -68,34 +78,42 @@ function openMenu(trigger: HTMLElement, items: { label: string; href?: string; l
 export function ProfileMenu() {
   useEffect(() => {
     let signedIn = false;
-    let customer = false;
+    let roleSlug = "";
 
     const itemsFor = () => {
       const host = window.location.hostname;
-      if (host.startsWith("provider.")) {
+      const pathname = window.location.pathname;
+      if (host.startsWith("admin.") || pathname.startsWith("/admin") || roleSlug === "superadmin") {
         return [
-          { label: "Business Profile", href: "/provider/business-profile" },
-          { label: "Logout", logout: true },
+          { label: "My Dashboard", icon: "dashboard", href: "/admin/dashboard" },
+          { label: "My Profile", icon: "person", href: "/admin/profile" },
+          { label: "Settings", icon: "settings", href: "/admin/settings" },
+          { label: "Logout", icon: "logout", logout: true },
         ];
       }
-      if (host.startsWith("admin.")) {
+      if (host.startsWith("provider.") || pathname.startsWith("/provider") || roleSlug === "provider" || roleSlug === "agent") {
         return [
-          { label: "Settings", href: "/admin/settings" },
-          { label: "Logout", logout: true },
+          { label: "My Dashboard", icon: "dashboard", href: "/provider/dashboard" },
+          { label: "My Profile", icon: "person", href: "/provider/profile" },
+          ...(roleSlug !== "agent"
+            ? [{ label: "Business Profile", icon: "business", href: "/provider/business-profile" }]
+            : []),
+          { label: "Logout", icon: "logout", logout: true },
         ];
       }
       return [
-        { label: "Account", href: "/account" },
-        { label: "Logout", logout: true },
+        { label: "My Dashboard", icon: "dashboard", href: "/campaigns" },
+        { label: "My Profile", icon: "person", href: "/campaigns?tab=profile" },
+        { label: "Logout", icon: "logout", logout: true },
       ];
     };
 
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest(`#${MENU_ID}`)) return;
+      if (target?.closest(`#${MENU_ID}`) || target?.closest('[data-react-profile-menu="1"]')) return;
       const trigger = target?.closest<HTMLElement>("header button, header a");
       const chevrons = chevronControl(document);
-      const account = customer ? customerControl() : null;
+      const account = signedIn ? customerControl() : null;
       const matched = trigger && (chevrons.includes(trigger) || trigger === account);
       if (!matched || !trigger) {
         closeMenu();
@@ -114,9 +132,9 @@ export function ProfileMenu() {
 
     void fetch("/api/auth/session")
       .then((response) => response.json())
-      .then((session: { user?: { email?: string } } | null) => {
+      .then((session: { user?: { email?: string; roleSlug?: string } } | null) => {
         signedIn = Boolean(session?.user?.email);
-        customer = signedIn && !window.location.hostname.startsWith("provider.") && !window.location.hostname.startsWith("admin.");
+        roleSlug = session?.user?.roleSlug || "";
       })
       .catch(() => {
         signedIn = false;

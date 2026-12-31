@@ -6,6 +6,7 @@ import { findAgentBySlug } from "@/lib/agent-slug";
 import { resolvePartnerAccess } from "@/lib/partner-access";
 import { userCanAccessProvider } from "@/lib/workspace";
 import { canonicalAuthOrigin, safeAuthOrigin } from "@/lib/google-auth";
+import { ensurePartnerApplication, onboardingDestinationForPartner } from "@/lib/partner-onboarding";
 
 function safeNext(next?: string | null, _host?: string | null) {
   if (!next) return null;
@@ -34,6 +35,31 @@ function wantsDashboard(next?: string | null) {
   if (!next) return false;
   const path = next.startsWith("http") ? new URL(next).pathname : next.split("?")[0];
   return /\/dashboard(?:\/|$)/.test(path) || path.includes("/provider/");
+}
+
+function originlessPartnerFallback(host: string | null | undefined, proto: string) {
+  return portalOrigin("partner", host || "localhost:3000", proto);
+}
+
+function partnerDestinationUrl(
+  partner: {
+    slug: string;
+    kycStatus: string;
+    onboardingStatus: string;
+    accountStatus?: string | null;
+    loginEnabled?: boolean;
+    isDraft?: boolean;
+    approvalWelcomeSeenAt?: Date | string | null;
+  },
+  host: string | null | undefined,
+  proto: string
+) {
+  const dest = onboardingDestinationForPartner(partner);
+  if (dest.kind === "dashboard") return `${partnerOrigin(partner.slug, host, proto)}/dashboard`;
+  if (detectPortal(host) === "partner") {
+    return `${portalOrigin("partner", host || "localhost:3000", proto)}${dest.path}`;
+  }
+  return withHost(dest.path, host);
 }
 
 export async function resolvePostAuthPath(userId: string, next?: string | null, host?: string | null) {
@@ -67,7 +93,7 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
       return withHost("/access-denied?reason=agent-entry", host);
     }
     if (!partner) return withHost("/partner-site/missing", host);
-    if (partner.kycStatus === "SUSPENDED" || partner.onboardingStatus === "SUSPENDED" || partner.onboardingStatus === "INACTIVE" || !partner.loginEnabled) {
+    if (partner.kycStatus === "SUSPENDED" || partner.onboardingStatus === "SUSPENDED" || partner.onboardingStatus === "INACTIVE" || partner.accountStatus === "SUSPENDED" || partner.accountStatus === "ARCHIVED" || !partner.loginEnabled) {
       return `${partnerOrigin(partner.slug, host, proto)}/unavailable`;
     }
 
@@ -80,8 +106,9 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
 
     const access = await resolvePartnerAccess(user.id, partner.id);
     if (access?.kind === "staff") {
-      if (partner.onboardingStatus === "CHANGES_REQUIRED") {
-        return `${partnerOrigin(partner.slug, host, proto)}/business-profile`;
+      const dest = onboardingDestinationForPartner(partner);
+      if (dest.kind !== "dashboard") {
+        return partnerDestinationUrl(partner, host, proto);
       }
       if (wantsDashboard(intended) && intended && !intended.startsWith("http")) {
         return `${partnerOrigin(partner.slug, host, proto)}${intended.replace(`/${partner.slug}`, "") || "/dashboard"}`;
@@ -127,7 +154,14 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
     const wantsProvider = user.roles.some((item) => item.role.slug === "provider");
     const wantsAgent = user.roles.some((item) => item.role.slug === "agent") || Boolean(user.agent);
     if (wantsAgent && !wantsProvider) return withHost("/access-denied?reason=agent-public", host);
-    return withHost(wantsProvider ? "/onboarding/provider" : "/onboarding/customer", host);
+    if (wantsProvider) {
+      await ensurePartnerApplication(user.id);
+      await db.user.update({ where: { id: user.id }, data: { onboardingStatus: "COMPLETE" } });
+      const partner = await db.serviceProvider.findUnique({ where: { userId: user.id } });
+      if (partner) return partnerDestinationUrl(partner, host, proto);
+      return withHost("/onboarding", host);
+    }
+    return withHost("/onboarding/customer", host);
   }
 
   const workspaces = (await listWorkspaces(userId, host)).filter(({ roleSlug }) => {
@@ -147,6 +181,12 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
 
   if (portal !== "public" && !workspaces.length) return withHost("/access-denied", host);
 
+  const providerForGate = user.provider || user.memberships[0]?.provider;
+  if (providerForGate && user.roles.some((item) => item.role.slug === "provider")) {
+    const dest = onboardingDestinationForPartner(providerForGate);
+    if (dest.kind !== "dashboard") return partnerDestinationUrl(providerForGate, host, proto);
+  }
+
   if (intended) {
     if (intended.startsWith("http")) {
       if (portal !== "public" && new URL(intended).host !== host) return withHost("/access-denied", host);
@@ -159,12 +199,15 @@ export async function resolvePostAuthPath(userId: string, next?: string | null, 
   if (workspaces.length > 1) return withHost("/select-workspace", host);
 
   const provider = user.provider || user.memberships[0]?.provider;
-  if (provider?.onboardingStatus === "CHANGES_REQUIRED" && workspaces[0]?.roleSlug === "provider") {
-    return `${partnerOrigin(provider.slug, host, proto)}/business-profile`;
+  if (provider && workspaces[0]?.roleSlug === "provider") {
+    const dest = onboardingDestinationForPartner(provider);
+    if (dest.kind !== "dashboard") return partnerDestinationUrl(provider, host, proto);
   }
 
   if (workspaces.length === 1) {
-    if (workspaces[0].roleSlug === "provider") return partnerOrigin(provider?.slug || "", host, proto);
+    if (workspaces[0].roleSlug === "provider") {
+      return provider ? partnerDestinationUrl(provider, host, proto) : `${originlessPartnerFallback(host, proto)}`;
+    }
     return workspaces[0].href;
   }
   return dashboardForRole(user.activeRole?.slug, host);

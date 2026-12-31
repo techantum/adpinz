@@ -1,12 +1,10 @@
-import { ScreenPage } from "@/components/stitch/ScreenPage";
-import { BusinessProfileScreen } from "@/components/screens/business-profile";
-import { ProviderHydrator } from "@/components/provider/ProviderHydrator";
+import { PartnerChrome } from "@/components/portal/PartnerChrome";
+import { PartnerBusinessProfileManager } from "@/components/provider/PartnerBusinessProfileManager";
 
 export default function Page() {
   return (
-    <ScreenPage>
-      <BusinessProfileScreen />
-      <ProviderHydrator />
-    </ScreenPage>
+    <PartnerChrome title="Business Profile" subtitle="Update public details, request sensitive changes, and expand authorized services.">
+      <PartnerBusinessProfileManager />
+    </PartnerChrome>
   );
 }

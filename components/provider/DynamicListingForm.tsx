@@ -10,10 +10,11 @@ import { serviceInventoryHref } from "@/lib/service-catalog";
 export function DynamicListingForm({ serviceName }: { serviceName: string }) {
   const [payload, setPayload] = useState<any>(null);
   const [genres, setGenres] = useState<{ id: string; name: string; slug?: string; categorySlug: string }[]>([]);
+  const [cityOptions, setCityOptions] = useState<{ id: string; label: string; value: string }[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [title, setTitle] = useState("");
-  const [city, setCity] = useState("Hyderabad");
+  const [city, setCity] = useState("");
   const [area, setArea] = useState("");
   const [address, setAddress] = useState("");
   const [price, setPrice] = useState("");
@@ -31,6 +32,9 @@ export function DynamicListingForm({ serviceName }: { serviceName: string }) {
       if (sub.error) setError(sub.error);
       setPayload(sub);
       setGenres((portal.genres || []).map((genre: any) => ({ id: genre.id, name: genre.name, slug: genre.slug, categorySlug: genre.categorySlug || genre.category?.slug })));
+      const cities = portal.masterGroups?.city || [];
+      setCityOptions(cities);
+      if (cities.length) setCity((cur) => cur || cities[0].value);
       const config = parseConfig(sub.config);
       const defaults: Record<string, string> = {};
       [...config.specifications, ...config.additionalSpecifications].forEach((spec) => {
@@ -105,7 +109,7 @@ export function DynamicListingForm({ serviceName }: { serviceName: string }) {
         illumination: "Branding",
         pricePerMonth: Number(price),
         genreId,
-        imagePath: imagePath || "/images/home_transit_bus_shelter.jpg",
+        imagePath: imagePath || payload?.coverImagePath || payload?.category?.imagePath || "",
         status,
         subcategoryId: payload.id,
         attributesJson: snapshot,
@@ -146,7 +150,14 @@ export function DynamicListingForm({ serviceName }: { serviceName: string }) {
         <form className="space-y-6" onSubmit={(event: FormEvent) => { event.preventDefault(); void save("ACTIVE"); }}>
           <section className={`${cardClass} p-6 grid md:grid-cols-2 gap-4`}>
             <label className="space-y-1 md:col-span-2"><span className="font-label text-label-sm">Listing title *</span><input value={title} onChange={(event) => setTitle(event.target.value)} className={fieldClass} /></label>
-            <label className="space-y-1"><span className="font-label text-label-sm">City *</span><input value={city} onChange={(event) => setCity(event.target.value)} className={fieldClass} /></label>
+            <label className="space-y-1"><span className="font-label text-label-sm">City *</span>
+              <select required value={city} onChange={(event) => setCity(event.target.value)} className={fieldClass}>
+                <option value="">Select City</option>
+                {cityOptions.map((opt) => (
+                  <option key={opt.id} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </label>
             <label className="space-y-1"><span className="font-label text-label-sm">Area *</span><input value={area} onChange={(event) => setArea(event.target.value)} className={fieldClass} /></label>
             <label className="space-y-1 md:col-span-2"><span className="font-label text-label-sm">Address</span><input value={address} onChange={(event) => setAddress(event.target.value)} className={fieldClass} /></label>
             <label className="space-y-1"><span className="font-label text-label-sm">Monthly rate *</span><input type="number" value={price} onChange={(event) => setPrice(event.target.value)} className={fieldClass} /></label>

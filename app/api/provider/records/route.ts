@@ -17,8 +17,13 @@ const bodySchema = z.object({
   city: z.string().optional(),
   roleTitle: z.string().optional(),
   groupKey: z.string().optional(),
+  groupLabel: z.string().optional(),
+  moduleName: z.string().optional(),
   label: z.string().optional(),
   value: z.string().optional(),
+  parentValue: z.string().optional(),
+  displayOrder: z.number().int().optional(),
+  isActive: z.boolean().optional(),
   title: z.string().optional(),
   subtotal: z.union([z.string(), z.number()]).optional(),
   enquiryId: z.string().optional(),
@@ -106,11 +111,19 @@ export async function POST(request: Request) {
     }
 
     if (resource === "master") {
+      const groupKey = (body.groupKey || "custom").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      const label = (body.label || "").trim();
+      const value = (body.value || label).trim();
       const record = await db.masterDropdown.create({
         data: {
-          groupKey: body.groupKey || "custom",
-          label: body.label || "",
-          value: body.value || body.label || "",
+          groupKey,
+          groupLabel: body.groupLabel?.trim() || groupKey.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+          moduleName: body.moduleName?.trim() || "General",
+          label,
+          value,
+          parentValue: body.parentValue?.trim() || "",
+          displayOrder: body.displayOrder ?? 0,
+          isActive: body.isActive !== false,
         },
       });
       return Response.json(record);
@@ -221,28 +234,24 @@ export async function POST(request: Request) {
     }
 
     if (resource === "profile") {
-      const { user: actor } = await requireProvider();
+      await requireProvider();
       const existing = await db.serviceProvider.findUnique({ where: { id: providerId } });
-      const gstChanged = Boolean(body.gstNumber && existing?.gstNumber && body.gstNumber !== existing.gstNumber);
-      const bankChanged = Boolean(body.notes && existing?.bankAccount && body.notes !== existing.bankAccount);
-      if ((gstChanged || bankChanged) && !(await hasValidStepUp(actor.id))) {
-        return Response.json({ error: "Verify your mobile number to change tax or settlement details.", code: "STEP_UP_REQUIRED" }, { status: 403 });
+      const sensitiveChange =
+        (body.companyName && body.companyName !== existing?.companyName) ||
+        (body.gstNumber && body.gstNumber !== existing?.gstNumber) ||
+        (body.address && body.address !== existing?.address) ||
+        (body.notes && body.notes !== existing?.bankAccount);
+      if (sensitiveChange) {
+        return Response.json(
+          { error: "Sensitive business details require a change request from Business Profile.", code: "CHANGE_REQUEST_REQUIRED" },
+          { status: 403 }
+        );
       }
       const record = await db.serviceProvider.update({
         where: { id: providerId },
         data: {
-          companyName: body.companyName || "",
-          gstNumber: body.gstNumber || "",
-          address: body.address || "",
-          city: body.city || "",
-          bankAccount: body.notes || existing?.bankAccount || "",
+          city: body.city || existing?.city || "",
           logoPath: body.logoPath || undefined,
-          onboardingStatus:
-            existing?.kycStatus === "APPROVED"
-              ? "APPROVED"
-              : body.gstNumber && body.address
-                ? "VERIFICATION_PENDING"
-                : "PROFILE_INCOMPLETE",
         },
       });
       return Response.json(record);
@@ -316,8 +325,13 @@ export async function PATCH(request: Request) {
         where: { id: body.id },
         data: {
           groupKey: body.groupKey,
+          groupLabel: body.groupLabel,
+          moduleName: body.moduleName,
           label: body.label,
           value: body.value,
+          parentValue: body.parentValue,
+          displayOrder: body.displayOrder,
+          isActive: body.isActive,
         },
       });
       return Response.json(record);

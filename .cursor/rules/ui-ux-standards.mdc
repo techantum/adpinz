@@ -1,0 +1,55 @@
+---
+description: Locked global UI/UX design standards for Adpinz across website and all portals. Always apply and never override even when external reference designs are provided.
+alwaysApply: true
+---
+
+# Adpinz Global UI/UX Standards (Locked)
+
+## 1. Reference Design Policy (Non-Negotiable)
+- **Never copy** raw colors, shadows, fonts, or bespoke chrome from screenshots or external mockups.
+- Treat any user-provided design strictly as a **layout and information-architecture reference** and translate it into Adpinz's existing global design system below.
+- **Do not change** global CSS tokens, typography scales, button/input primitives, or portal shell architecture unless the user explicitly asks to alter the global standard itself.
+
+## 2. Semantic Color Tokens (No Hardcoded Hex)
+All colors are driven dynamically by CMS Branding (`lib/brand-theme.ts` + `:root` `--brand-*` CSS vars in `app/globals.css`, injected in `app/layout.tsx`). Never hardcode hex values in components or CSS:
+
+- **Primary / Accent**: `bg-adpinz-yellow`, `hover:bg-adpinz-yellow-hover`, `text-on-adpinz-yellow` (auto WCAG contrast), `bg-adpinz-yellow-soft`, `border-adpinz-yellow-tint`
+- **Dark Brand / Sidebars / Footer**: `bg-sidebar-bg`, `hover:bg-sidebar-surface`, `text-sidebar-text`, `text-sidebar-muted`, `border-sidebar-border`
+- **Canvas, Cards, Text, Borders**: `bg-canvas-bg`, `bg-surface`, `bg-surface-subtle`, `text-on-surface`, `text-on-surface-muted`, `border-border`, `border-border-subtle`
+- **Semantic Status**: `success` / `success-bg` / `on-success-bg`, `warning` / `warning-bg` / `on-warning-bg`, `danger` / `danger-bg` / `on-danger-bg`, `info` / `info-bg` / `on-info-bg`
+
+## 3. Typography & Icons
+- Use semantic typography utilities only:
+  - Headings: `font-display`, `font-headline` (`text-headline-lg`, `text-headline-md`), `font-title` (`text-title-md`)
+  - UI & Body: `font-button text-button-md`, `font-label` (`text-label-lg`, `text-label-md`, `text-label-sm`), `font-body` (`text-body-md`, `text-body-sm`), `font-caption text-caption`
+  - Always add `tabular-nums` to currency, counts, percentages, and dates.
+- Use `Material Symbols Outlined` (`material-symbols-outlined`) or `<Icon />` for all icons. Do not use emojis in UI chrome.
+
+## 4. Branding Logo Standard
+- Display the live CMS branding logo across the Public Website Header & Footer, Auth Header, Super Admin Sidebar, Partner Sidebar, and Agent Sidebar (`logoLightPath` on light surfaces, `logoDarkPath` on dark sidebars/footer, with cross-fallback).
+- Standard logo size: `min-h-[60px] h-[60px] max-h-[68px] w-auto object-contain` (use `max-w-full` inside sidebars; top headers `min-h-[84px] py-2`).
+
+## 5. Portal Shell & Navigation Rules
+- **Super Admin**: Persistent sidebar lives **only** in `app/admin/layout.tsx` (`AdminWorkspaceShell`). Never duplicate `<aside id="app-sidebar">` inside child pages or add "Quick Portals" blocks. Wrap screens with `<AdminChrome>`.
+- **Partner & Agent**: Use `<PartnerChrome>` and `<AgentWorkspace>`.
+- **Horizontal Secondary Tabs**: Always use `<SecondaryNav>` (`rounded-xl p-1.5`, active tab `bg-adpinz-yellow text-on-adpinz-yellow`) stacked **horizontally above full-width content**. Do not replace horizontal tabs with vertical left sub-navs (reserve sticky left rails strictly for searchable entity/page lists such as Website CMS pages).
+- **Clean Chrome**: Never add helper, preview, or "synced with database" info banners above page content.
+
+## 6. Shared Primitives & Component Patterns
+Always import and reuse from `components/portal/buttons.ts` and `components/portal/AdminChrome.tsx`:
+
+```tsx
+import {
+  btnPrimary, btnSecondary, btnTable, btnTablePrimary,
+  btnTableDanger, btnIcon, fieldClass, cardClass, tableHeadClass,
+} from "@/components/portal/buttons";
+import { statusChip } from "@/components/portal/AdminChrome";
+```
+
+- **Filters**: Place search, Status, Provider/Partner, Category, and Clear Filters controls in a single horizontal `flex flex-wrap items-end gap-3` card (`${cardClass} p-4`).
+- **Tables**: Wrap in `overflow-x-auto`, header row `bg-surface-subtle border-b border-border` with `tableHeadClass`, body `divide-y divide-border-subtle`, badges via `statusChip(status)`.
+- **Modals**: Centered `fixed inset-0 z-50 bg-sidebar-bg/60 backdrop-blur-[1px] p-4`, panel `bg-surface border border-border rounded-xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden` with distinct `bg-surface-subtle` header & footer and Escape/backdrop close.
+- **Structured Editors**: Group multi-section forms into collapsible `AccordionSection` cards with collapsed inline summaries, `RepeatableItemsTable` for list items, and `MediaAssetCard` for image uploads (`components/admin/cms/CmsPrimitives.tsx`).
+
+## 7. Dynamic Data Standard
+- Never hardcode dropdown options, categories, genres, services, branding, or static invoice header/footer details—always read dynamically from Master Data, Catalog, CMS, or Settings APIs.

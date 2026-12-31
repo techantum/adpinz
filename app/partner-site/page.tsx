@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { decimal, inr } from "@/lib/format";
 import { resolvePublicPartner } from "@/lib/partner-context";
+import { getPublicCms } from "@/lib/cms";
 import { PartnerSiteShell, PartnerUnavailable } from "@/components/partner/PartnerSiteShell";
 
 export default async function PartnerLandingPage() {
@@ -17,11 +18,15 @@ export default async function PartnerLandingPage() {
   }
 
   const partner = scoped.partner;
-  const listings = await db.mediaListing.findMany({
-    where: { providerId: partner.id, status: "ACTIVE", approvalStatus: "APPROVED" },
-    include: { category: true, genre: true, availability: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const [listings, cms] = await Promise.all([
+    db.mediaListing.findMany({
+      where: { providerId: partner.id, status: "ACTIVE", approvalStatus: "APPROVED" },
+      include: { category: true, subcategory: true, genre: true, availability: true },
+      orderBy: { createdAt: "desc" },
+    }),
+    getPublicCms(["global"]),
+  ]);
+  const defaultImg = cms.branding.config.defaultListingImage || "";
   const cities = [...new Set(listings.map((listing) => listing.city))];
   const categories = [...new Set(listings.map((listing) => listing.category.name))];
   const featured = listings.slice(0, 6);
@@ -45,11 +50,13 @@ export default async function PartnerLandingPage() {
               </Link>
             </div>
           </div>
-          <img
-            src={partner.heroPath || partner.logoPath || "/images/home_hero_billboard.jpg"}
-            alt=""
-            className="w-full h-72 object-cover rounded-xl border border-sidebar-border"
-          />
+          {partner.heroPath || partner.logoPath || defaultImg ? (
+            <img
+              src={partner.heroPath || partner.logoPath || defaultImg}
+              alt=""
+              className="w-full h-72 object-cover rounded-xl border border-sidebar-border"
+            />
+          ) : null}
         </div>
       </section>
 
@@ -77,7 +84,12 @@ export default async function PartnerLandingPage() {
             {featured.map((listing) => (
               <Link key={listing.id} href={`/${partner.slug}/listings/${listing.slug}`} className="rounded-xl border border-border bg-surface overflow-hidden hover:border-adpinz-yellow">
                 <img
-                  src={Array.isArray(listing.imagesJson) ? String(listing.imagesJson[0] || "/images/hoarding_necklace_road.jpg") : "/images/hoarding_necklace_road.jpg"}
+                  src={
+                    (Array.isArray(listing.imagesJson) && listing.imagesJson[0] ? String(listing.imagesJson[0]) : "") ||
+                    listing.subcategory?.coverImagePath ||
+                    listing.category.imagePath ||
+                    defaultImg
+                  }
                   alt=""
                   className="h-44 w-full object-cover"
                 />

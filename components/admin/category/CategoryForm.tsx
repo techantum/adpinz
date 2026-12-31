@@ -7,8 +7,6 @@ import { CategoryBanner, StatusToggle } from "@/components/admin/category/Catego
 import { btnPrimary, btnSecondary, cardClass, fieldClass } from "@/components/portal/buttons";
 import { slugify } from "@/lib/catalog-config";
 
-const ICONS = ["category", "storefront", "signpost", "tv", "layers", "campaign", "apartment"];
-
 type FormState = {
   name: string;
   code: string;
@@ -39,7 +37,17 @@ export function CategoryForm({ categoryId, readOnly = false }: { categoryId?: st
   const [busy, setBusy] = useState(false);
   const [listingCount, setListingCount] = useState(0);
   const [subcategories, setSubcategories] = useState<{ id: string; name: string; listingCount: number }[]>([]);
+  const [iconOptions, setIconOptions] = useState<{ id: string; label: string; value: string }[]>([]);
   const editing = Boolean(categoryId);
+
+  useEffect(() => {
+    void fetch("/api/public/master-data?groups=icon")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.byGroup?.icon) setIconOptions(data.byGroup.icon);
+      })
+      .catch(() => null);
+  }, []);
 
   useEffect(() => {
     if (!categoryId) return;
@@ -155,10 +163,22 @@ export function CategoryForm({ categoryId, readOnly = false }: { categoryId?: st
             </label>
             <div className="grid md:grid-cols-2 gap-4">
               <label className="block space-y-1">
-                <span className="font-label text-label-sm">Category Icon</span>
-                <select disabled={readOnly} value={form.icon} onChange={(event) => patch("icon", event.target.value)} className={fieldClass}>
-                  {ICONS.map((icon) => <option key={icon}>{icon}</option>)}
-                </select>
+                <span className="font-label text-label-sm">Category Icon (from Master Data)</span>
+                <div className="flex items-center gap-2">
+                  <span className="h-10 w-10 rounded border border-border bg-adpinz-yellow-soft text-on-adpinz-yellow inline-flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-[20px]">{form.icon || "category"}</span>
+                  </span>
+                  <select disabled={readOnly} value={form.icon} onChange={(event) => patch("icon", event.target.value)} className={fieldClass}>
+                    {!iconOptions.some((opt) => opt.value === form.icon) && form.icon ? (
+                      <option value={form.icon}>{form.icon}</option>
+                    ) : null}
+                    {iconOptions.map((opt) => (
+                      <option key={opt.id} value={opt.value}>
+                        {opt.label} ({opt.value})
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </label>
               <label className="block space-y-1">
                 <span className="font-label text-label-sm">Category Image</span>

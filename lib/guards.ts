@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { requireWorkspaceProviderId, resolveWorkspaceAccess } from "@/lib/workspace";
+import { ensurePartnerApplication, isPartnerAuthorized } from "@/lib/partner-onboarding";
 
 export async function requireUser() {
   const session = await auth();
@@ -13,6 +14,13 @@ export async function requireUser() {
   return session.user;
 }
 
+function unauthorizedPartnerError() {
+  return Object.assign(new Error("Partner authorization is required before operational access."), {
+    status: 403,
+    code: "PARTNER_NOT_AUTHORIZED",
+  });
+}
+
 export async function requireProvider() {
   const user = await requireUser();
   if (user.onboardingStatus && user.onboardingStatus !== "COMPLETE") {
@@ -22,7 +30,20 @@ export async function requireProvider() {
   if (!providerId) {
     throw Object.assign(new Error("You do not have access to this partner workspace."), { status: 403 });
   }
-  return { user, providerId };
+  const provider = await db.serviceProvider.findUnique({ where: { id: providerId } });
+  if (!provider || !isPartnerAuthorized(provider)) {
+    throw unauthorizedPartnerError();
+  }
+  return { user, providerId, provider };
+}
+
+export async function requireOnboardingPartner() {
+  const user = await requireUser();
+  if (!(await hasAssignedRole(user.id, ["provider"]))) {
+    throw Object.assign(new Error("Partner role required."), { status: 403 });
+  }
+  const provider = await ensurePartnerApplication(user.id);
+  return { user, provider, providerId: provider.id };
 }
 
 export async function hasAssignedRole(userId: string, slugs: string[]) {
@@ -42,7 +63,11 @@ export async function requirePartnerWorkspace() {
   if (!access) {
     throw Object.assign(new Error("You do not have access to this partner workspace."), { status: 403 });
   }
-  return { user, ...access, providerId: access.partnerId };
+  const provider = access.partner || (await db.serviceProvider.findUnique({ where: { id: access.partnerId } }));
+  if (!provider || !isPartnerAuthorized(provider)) {
+    throw unauthorizedPartnerError();
+  }
+  return { user, ...access, providerId: access.partnerId, provider };
 }
 
 export async function requireAgentWorkspace() {

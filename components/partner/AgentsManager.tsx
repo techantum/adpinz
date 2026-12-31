@@ -23,6 +23,7 @@ type AgentRow = {
 
 export function AgentsManager() {
   const [agents, setAgents] = useState<AgentRow[]>([]);
+  const [statusOptions, setStatusOptions] = useState<{ id: string; label: string; value: string }[]>([]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
 
@@ -34,6 +35,12 @@ export function AgentsManager() {
 
   useEffect(() => {
     void load();
+    void fetch("/api/public/master-data?groups=agent_status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.byGroup?.agent_status) setStatusOptions(data.byGroup.agent_status);
+      })
+      .catch(() => null);
   }, []);
 
   async function updateStatus(id: string, next: string) {
@@ -72,10 +79,9 @@ export function AgentsManager() {
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search Agent" className={`${fieldClass} max-w-sm !w-auto min-w-[240px]`} />
         <select value={status} onChange={(event) => setStatus(event.target.value)} className={`${fieldClass} !w-auto min-w-[160px]`}>
           <option value="all">All Statuses</option>
-          <option value="INVITED">Invited</option>
-          <option value="ACTIVE">Active</option>
-          <option value="INACTIVE">Inactive</option>
-          <option value="SUSPENDED">Suspended</option>
+          {statusOptions.map((opt) => (
+            <option key={opt.id} value={opt.value}>{opt.label}</option>
+          ))}
         </select>
       </div>
       <div className={`${cardClass} overflow-hidden`}>

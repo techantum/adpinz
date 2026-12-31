@@ -29,6 +29,7 @@ const schema = z.object({
   primaryCategory: z.string().optional(),
   commissionRate: z.number().optional(),
   categoryId: z.string().optional(),
+  icon: z.string().optional(),
   metaTitle: z.string().optional(),
   metaDescription: z.string().optional(),
   sectionsJson: z.unknown().optional(),
@@ -136,6 +137,14 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "kyc") {
+      const current = await db.serviceProvider.findUnique({ where: { id: String(body.id) } });
+      if (!current) return Response.json({ error: "Partner not found." }, { status: 404 });
+      if (body.status === "APPROVED" && current.onboardingStatus !== "APPROVED") {
+        return Response.json(
+          { error: "Review the Partner application and verify documents before approval." },
+          { status: 400 }
+        );
+      }
       const provider = await db.serviceProvider.update({
         where: { id: String(body.id) },
         data: {
@@ -145,10 +154,13 @@ export async function POST(request: Request) {
             body.status === "APPROVED"
               ? "APPROVED"
               : body.status === "REJECTED"
-                ? "CHANGES_REQUIRED"
+                ? "REJECTED"
                 : body.status === "SUSPENDED"
                   ? "SUSPENDED"
-                  : "UNDER_REVIEW",
+                  : current.onboardingStatus,
+          accountStatus:
+            body.status === "APPROVED" ? "ACTIVE" : body.status === "SUSPENDED" ? "SUSPENDED" : current.accountStatus,
+          loginEnabled: body.status === "SUSPENDED" ? false : body.status === "APPROVED" ? true : current.loginEnabled,
         },
       });
       await logAudit({
@@ -188,9 +200,23 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "inventory") {
+      const nextStatus = body.status as "PENDING" | "APPROVED" | "REJECTED";
+      if (!["PENDING", "APPROVED", "REJECTED"].includes(nextStatus)) {
+        return Response.json({ error: "Invalid approval status." }, { status: 400 });
+      }
       const listing = await db.mediaListing.update({
         where: { id: String(body.id) },
-        data: { approvalStatus: body.status as "PENDING" | "APPROVED" | "REJECTED" },
+        data: {
+          approvalStatus: nextStatus,
+          ...(nextStatus === "APPROVED" ? { status: "ACTIVE" } : {}),
+        },
+      });
+      await logAudit({
+        partnerId: listing.providerId,
+        action: `LISTING_${nextStatus}`,
+        entityType: "MediaListing",
+        entityId: listing.id,
+        detail: `${listing.title} marked ${nextStatus}`,
       });
       return Response.json(listing);
     }
@@ -212,6 +238,9 @@ export async function POST(request: Request) {
       const genre = await db.genre.update({
         where: { id: String(body.id) },
         data: {
+          name: body.name ?? undefined,
+          categoryId: body.categoryId ?? undefined,
+          icon: body.icon ?? undefined,
           isActive: body.isActive ?? undefined,
           webNav: body.webNav ?? undefined,
           providerEnabled: body.providerEnabled ?? undefined,
@@ -278,7 +307,7 @@ export async function POST(request: Request) {
           name: body.name,
           slug,
           categoryId,
-          icon: "category",
+          icon: body.icon || "category",
           filterSchemaJson: { city: true, budget: true, availability: true },
         },
       });

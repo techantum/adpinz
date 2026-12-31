@@ -588,6 +588,26 @@
       "panNumber",
       "kycStatus",
       "onboardingStatus",
+      "accountStatus",
+      "applicationId",
+      "businessType",
+      "brandName",
+      "designation",
+      "alternatePhone",
+      "gstStatus",
+      "onboardingDataJson",
+      "approvedServicesJson",
+      "submittedAt",
+      "submissionVersion",
+      "approvedAt",
+      "approvedById",
+      "approvalComments",
+      "rejectedAt",
+      "rejectedById",
+      "rejectionReason",
+      "rejectionNotes",
+      "resubmissionAllowed",
+      "approvalWelcomeSeenAt",
       "commissionRate",
       "address",
       "state",
@@ -606,12 +626,20 @@
     "id": [
       "id"
     ],
+    "dates": [
+      "submittedAt",
+      "approvedAt",
+      "rejectedAt",
+      "approvalWelcomeSeenAt"
+    ],
     "decimals": [
       "commissionRate"
     ],
     "json": [
       "servicesJson",
-      "preferencesJson"
+      "preferencesJson",
+      "onboardingDataJson",
+      "approvedServicesJson"
     ],
     "cuid": [
       "id"
@@ -691,6 +719,20 @@
         "target": "AuditEvent",
         "local": "id",
         "foreign": "partnerId",
+        "list": true,
+        "owner": false
+      },
+      "documents": {
+        "target": "PartnerDocument",
+        "local": "id",
+        "foreign": "providerId",
+        "list": true,
+        "owner": false
+      },
+      "changeRequests": {
+        "target": "PartnerChangeRequest",
+        "local": "id",
+        "foreign": "providerId",
         "list": true,
         "owner": false
       }
@@ -1214,12 +1256,20 @@
     "columns": [
       "id",
       "groupKey",
+      "groupLabel",
+      "moduleName",
       "label",
       "value",
+      "parentValue",
+      "displayOrder",
+      "metaJson",
       "isActive"
     ],
     "id": [
       "id"
+    ],
+    "json": [
+      "metaJson"
     ],
     "cuid": [
       "id"
@@ -1654,13 +1704,15 @@
       "phone",
       "email",
       "address",
-      "socialLinksJson"
+      "socialLinksJson",
+      "configJson"
     ],
     "id": [
       "id"
     ],
     "json": [
-      "socialLinksJson"
+      "socialLinksJson",
+      "configJson"
     ],
     "relations": {}
   },
@@ -1759,6 +1811,147 @@
       "user": {
         "target": "User",
         "local": "userId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "PartnerDocumentRequirement": {
+    "columns": [
+      "id",
+      "name",
+      "code",
+      "description",
+      "businessTypesJson",
+      "categoriesJson",
+      "subcategoriesJson",
+      "gstRequiredOnly",
+      "isMandatory",
+      "acceptedFormatsJson",
+      "maxFileSizeMb",
+      "expiryDateRequired",
+      "documentNumberRequired",
+      "acceptedAlternatives",
+      "displayOrder",
+      "isActive",
+      "createdAt",
+      "updatedAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt",
+      "updatedAt"
+    ],
+    "json": [
+      "businessTypesJson",
+      "categoriesJson",
+      "subcategoriesJson",
+      "acceptedFormatsJson"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "updatedAt": [
+      "updatedAt"
+    ],
+    "relations": {
+      "documents": {
+        "target": "PartnerDocument",
+        "local": "id",
+        "foreign": "requirementId",
+        "list": true,
+        "owner": false
+      }
+    }
+  },
+  "PartnerDocument": {
+    "columns": [
+      "id",
+      "providerId",
+      "requirementId",
+      "documentCode",
+      "documentName",
+      "fileName",
+      "storageKey",
+      "mimeType",
+      "fileSize",
+      "documentNumber",
+      "issueDate",
+      "expiryDate",
+      "status",
+      "reviewerId",
+      "reviewedAt",
+      "reviewerComments",
+      "correctionReason",
+      "version",
+      "isCurrent",
+      "uploadedById",
+      "uploadedAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "issueDate",
+      "expiryDate",
+      "reviewedAt",
+      "uploadedAt"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "provider": {
+        "target": "ServiceProvider",
+        "local": "providerId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      },
+      "requirement": {
+        "target": "PartnerDocumentRequirement",
+        "local": "requirementId",
+        "foreign": "id",
+        "list": false,
+        "owner": true
+      }
+    }
+  },
+  "PartnerChangeRequest": {
+    "columns": [
+      "id",
+      "providerId",
+      "requestType",
+      "status",
+      "payloadJson",
+      "supportingDocsJson",
+      "requestedById",
+      "reviewedById",
+      "reviewerComments",
+      "createdAt",
+      "reviewedAt"
+    ],
+    "id": [
+      "id"
+    ],
+    "dates": [
+      "createdAt",
+      "reviewedAt"
+    ],
+    "json": [
+      "payloadJson",
+      "supportingDocsJson"
+    ],
+    "cuid": [
+      "id"
+    ],
+    "relations": {
+      "provider": {
+        "target": "ServiceProvider",
+        "local": "providerId",
         "foreign": "id",
         "list": false,
         "owner": true

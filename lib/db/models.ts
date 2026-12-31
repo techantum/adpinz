@@ -12,7 +12,31 @@ export type EnquiryStatus = "NEW" | "QUOTED" | "CLOSED";
 export type QuotationStatus = "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED";
 export type AccountStatus = "ACTIVE" | "SUSPENDED" | "INACTIVE";
 export type OnboardingStatus = "PENDING_ROLE" | "PENDING_PROFILE" | "COMPLETE";
-export type ProviderOnboardingStatus = "PROFILE_INCOMPLETE" | "VERIFICATION_PENDING" | "SUBMITTED_FOR_APPROVAL" | "UNDER_REVIEW" | "APPROVED" | "CHANGES_REQUIRED" | "SUSPENDED" | "INACTIVE";
+export type ProviderOnboardingStatus =
+  | "PROFILE_INCOMPLETE"
+  | "DRAFT"
+  | "VERIFICATION_PENDING"
+  | "SUBMITTED_FOR_APPROVAL"
+  | "UNDER_REVIEW"
+  | "CHANGES_REQUIRED"
+  | "RESUBMITTED"
+  | "APPROVED"
+  | "REJECTED"
+  | "SUSPENDED"
+  | "INACTIVE"
+  | "ARCHIVED";
+export type PartnerAccountStatus = "ACTIVE" | "SUSPENDED" | "INACTIVE" | "ARCHIVED";
+export type PartnerDocumentStatus =
+  | "NOT_UPLOADED"
+  | "UPLOADED"
+  | "UNDER_REVIEW"
+  | "VERIFIED"
+  | "CORRECTION_REQUIRED"
+  | "REJECTED"
+  | "EXPIRED"
+  | "NOT_APPLICABLE";
+export type PartnerChangeRequestType = "ADDITIONAL_SERVICES" | "SENSITIVE_PROFILE_CHANGE" | "DOCUMENT_RENEWAL";
+export type PartnerChangeRequestStatus = "PENDING" | "APPROVED" | "REJECTED" | "CHANGES_REQUIRED";
 export type OtpPurpose = "EMAIL_LOGIN" | "MOBILE_VERIFY" | "EMAIL_CHANGE" | "MOBILE_CHANGE" | "STEP_UP" | "IDENTITY_CHECK";
 export type InvitationStatus = "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED";
 export type CatalogStatus = "DRAFT" | "ACTIVE" | "INACTIVE" | "ARCHIVED";
@@ -169,6 +193,26 @@ export type ServiceProvider = {
   panNumber: string;
   kycStatus: KycStatus;
   onboardingStatus: ProviderOnboardingStatus;
+  accountStatus: string;
+  applicationId: string | null;
+  businessType: string;
+  brandName: string;
+  designation: string;
+  alternatePhone: string;
+  gstStatus: string;
+  onboardingDataJson: JsonValue;
+  approvedServicesJson: JsonValue;
+  submittedAt: Date | null;
+  submissionVersion: number;
+  approvedAt: Date | null;
+  approvedById: string | null;
+  approvalComments: string;
+  rejectedAt: Date | null;
+  rejectedById: string | null;
+  rejectionReason: string;
+  rejectionNotes: string;
+  resubmissionAllowed: boolean;
+  approvalWelcomeSeenAt: Date | null;
   commissionRate: Decimal;
   address: string;
   state: string;
@@ -183,6 +227,65 @@ export type ServiceProvider = {
   description: string;
   isVerified: boolean;
   preferencesJson: JsonValue;
+};
+
+export type PartnerDocumentRequirement = {
+  id: string;
+  name: string;
+  code: string;
+  description: string;
+  businessTypesJson: JsonValue;
+  categoriesJson: JsonValue;
+  subcategoriesJson: JsonValue;
+  gstRequiredOnly: boolean;
+  isMandatory: boolean;
+  acceptedFormatsJson: JsonValue;
+  maxFileSizeMb: number;
+  expiryDateRequired: boolean;
+  documentNumberRequired: boolean;
+  acceptedAlternatives: string;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type PartnerDocument = {
+  id: string;
+  providerId: string;
+  requirementId: string | null;
+  documentCode: string;
+  documentName: string;
+  fileName: string;
+  storageKey: string;
+  mimeType: string;
+  fileSize: number;
+  documentNumber: string;
+  issueDate: Date | null;
+  expiryDate: Date | null;
+  status: string;
+  reviewerId: string | null;
+  reviewedAt: Date | null;
+  reviewerComments: string;
+  correctionReason: string;
+  version: number;
+  isCurrent: boolean;
+  uploadedById: string | null;
+  uploadedAt: Date;
+};
+
+export type PartnerChangeRequest = {
+  id: string;
+  providerId: string;
+  requestType: string;
+  status: string;
+  payloadJson: JsonValue;
+  supportingDocsJson: JsonValue;
+  requestedById: string;
+  reviewedById: string | null;
+  reviewerComments: string;
+  createdAt: Date;
+  reviewedAt: Date | null;
 };
 
 export type PartnerCommissionRule = {
@@ -345,8 +448,13 @@ export type AuditEvent = {
 export type MasterDropdown = {
   id: string;
   groupKey: string;
+  groupLabel: string;
+  moduleName: string;
   label: string;
   value: string;
+  parentValue: string;
+  displayOrder: number;
+  metaJson: JsonValue;
   isActive: boolean;
 };
 
@@ -466,6 +574,7 @@ export type SiteBranding = {
   email: string;
   address: string;
   socialLinksJson: JsonValue;
+  configJson: JsonValue;
 };
 
 export type CmsPage = {
@@ -891,6 +1000,8 @@ export type Models = {
       enquiries: { target: "Enquiry"; list: true; optional: false };
       payments: { target: "Payment"; list: true; optional: false };
       auditEvents: { target: "AuditEvent"; list: true; optional: false };
+      documents: { target: "PartnerDocument"; list: true; optional: false };
+      changeRequests: { target: "PartnerChangeRequest"; list: true; optional: false };
     };
     create: {
       id?: string;
@@ -907,6 +1018,26 @@ export type Models = {
       panNumber?: string;
       kycStatus?: KycStatus;
       onboardingStatus?: ProviderOnboardingStatus;
+      accountStatus?: string;
+      applicationId?: string | null;
+      businessType?: string;
+      brandName?: string;
+      designation?: string;
+      alternatePhone?: string;
+      gstStatus?: string;
+      onboardingDataJson?: InputJsonValue;
+      approvedServicesJson?: InputJsonValue;
+      submittedAt?: Date | string | null;
+      submissionVersion?: number;
+      approvedAt?: Date | string | null;
+      approvedById?: string | null;
+      approvalComments?: string;
+      rejectedAt?: Date | string | null;
+      rejectedById?: string | null;
+      rejectionReason?: string;
+      rejectionNotes?: string;
+      resubmissionAllowed?: boolean;
+      approvalWelcomeSeenAt?: Date | string | null;
       commissionRate: Decimal | number | string;
       address: string;
       state?: string;
@@ -937,6 +1068,26 @@ export type Models = {
       panNumber?: string;
       kycStatus?: KycStatus;
       onboardingStatus?: ProviderOnboardingStatus;
+      accountStatus?: string;
+      applicationId?: string | null;
+      businessType?: string;
+      brandName?: string;
+      designation?: string;
+      alternatePhone?: string;
+      gstStatus?: string;
+      onboardingDataJson?: InputJsonValue;
+      approvedServicesJson?: InputJsonValue;
+      submittedAt?: Date | string | null;
+      submissionVersion?: number | { increment: number } | { decrement: number };
+      approvedAt?: Date | string | null;
+      approvedById?: string | null;
+      approvalComments?: string;
+      rejectedAt?: Date | string | null;
+      rejectedById?: string | null;
+      rejectionReason?: string;
+      rejectionNotes?: string;
+      resubmissionAllowed?: boolean;
+      approvalWelcomeSeenAt?: Date | string | null;
       commissionRate?: Decimal | number | string | { increment: number } | { decrement: number };
       address?: string;
       state?: string;
@@ -1347,15 +1498,25 @@ export type Models = {
     create: {
       id?: string;
       groupKey: string;
+      groupLabel?: string;
+      moduleName?: string;
       label: string;
       value: string;
+      parentValue?: string;
+      displayOrder?: number;
+      metaJson?: InputJsonValue;
       isActive?: boolean;
     };
     update: {
       id?: string;
       groupKey?: string;
+      groupLabel?: string;
+      moduleName?: string;
       label?: string;
       value?: string;
+      parentValue?: string;
+      displayOrder?: number;
+      metaJson?: InputJsonValue;
       isActive?: boolean;
     };
     compound: {
@@ -1646,6 +1807,7 @@ export type Models = {
       email: string;
       address: string;
       socialLinksJson: InputJsonValue;
+      configJson?: InputJsonValue;
     };
     update: {
       id?: string;
@@ -1660,6 +1822,7 @@ export type Models = {
       email?: string;
       address?: string;
       socialLinksJson?: InputJsonValue;
+      configJson?: InputJsonValue;
     };
     compound: Record<never, never>;
   };
@@ -1762,6 +1925,140 @@ export type Models = {
       status?: string;
       resultJson?: InputJsonValue | null;
       createdAt?: Date | string;
+    };
+    compound: Record<never, never>;
+  };
+  PartnerDocumentRequirement: {
+    row: PartnerDocumentRequirement;
+    relations: {
+      documents: { target: "PartnerDocument"; list: true; optional: false };
+    };
+    create: {
+      id?: string;
+      name: string;
+      code: string;
+      description?: string;
+      businessTypesJson?: InputJsonValue;
+      categoriesJson?: InputJsonValue;
+      subcategoriesJson?: InputJsonValue;
+      gstRequiredOnly?: boolean;
+      isMandatory?: boolean;
+      acceptedFormatsJson?: InputJsonValue;
+      maxFileSizeMb?: number;
+      expiryDateRequired?: boolean;
+      documentNumberRequired?: boolean;
+      acceptedAlternatives?: string;
+      displayOrder?: number;
+      isActive?: boolean;
+      createdAt?: Date | string;
+      updatedAt?: Date | string;
+    };
+    update: {
+      id?: string;
+      name?: string;
+      code?: string;
+      description?: string;
+      businessTypesJson?: InputJsonValue;
+      categoriesJson?: InputJsonValue;
+      subcategoriesJson?: InputJsonValue;
+      gstRequiredOnly?: boolean;
+      isMandatory?: boolean;
+      acceptedFormatsJson?: InputJsonValue;
+      maxFileSizeMb?: number;
+      expiryDateRequired?: boolean;
+      documentNumberRequired?: boolean;
+      acceptedAlternatives?: string;
+      displayOrder?: number;
+      isActive?: boolean;
+      createdAt?: Date | string;
+      updatedAt?: Date | string;
+    };
+    compound: Record<never, never>;
+  };
+  PartnerDocument: {
+    row: PartnerDocument;
+    relations: {
+      provider: { target: "ServiceProvider"; list: false; optional: false };
+      requirement: { target: "PartnerDocumentRequirement"; list: false; optional: true };
+    };
+    create: {
+      id?: string;
+      providerId: string;
+      requirementId?: string | null;
+      documentCode: string;
+      documentName: string;
+      fileName: string;
+      storageKey: string;
+      mimeType: string;
+      fileSize?: number;
+      documentNumber?: string;
+      issueDate?: Date | string | null;
+      expiryDate?: Date | string | null;
+      status?: string;
+      reviewerId?: string | null;
+      reviewedAt?: Date | string | null;
+      reviewerComments?: string;
+      correctionReason?: string;
+      version?: number;
+      isCurrent?: boolean;
+      uploadedById?: string | null;
+      uploadedAt?: Date | string;
+    };
+    update: {
+      id?: string;
+      providerId?: string;
+      requirementId?: string | null;
+      documentCode?: string;
+      documentName?: string;
+      fileName?: string;
+      storageKey?: string;
+      mimeType?: string;
+      fileSize?: number;
+      documentNumber?: string;
+      issueDate?: Date | string | null;
+      expiryDate?: Date | string | null;
+      status?: string;
+      reviewerId?: string | null;
+      reviewedAt?: Date | string | null;
+      reviewerComments?: string;
+      correctionReason?: string;
+      version?: number;
+      isCurrent?: boolean;
+      uploadedById?: string | null;
+      uploadedAt?: Date | string;
+    };
+    compound: Record<never, never>;
+  };
+  PartnerChangeRequest: {
+    row: PartnerChangeRequest;
+    relations: {
+      provider: { target: "ServiceProvider"; list: false; optional: false };
+    };
+    create: {
+      id?: string;
+      providerId: string;
+      requestType: string;
+      status?: string;
+      payloadJson?: InputJsonValue;
+      supportingDocsJson?: InputJsonValue;
+      requestedById: string;
+      reviewedById?: string | null;
+      reviewerComments?: string;
+      createdAt?: Date | string;
+      reviewedAt?: Date | string | null;
+    };
+    update: {
+      id?: string;
+      providerId?: string;
+      requestType?: string;
+      status?: string;
+      payloadJson?: InputJsonValue;
+      supportingDocsJson?: InputJsonValue;
+      requestedById?: string;
+      reviewedById?: string | null;
+      reviewerComments?: string;
+      createdAt?: Date | string;
+      reviewedAt?: Date | string | null;
     };
     compound: Record<never, never>;
   };

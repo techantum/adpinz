@@ -4,6 +4,8 @@ import { jsonError, requireUser } from "@/lib/guards";
 import { decimal } from "@/lib/format";
 import { detectPortal } from "@/lib/portal";
 import { resolveRequestPartnerFromHttp } from "@/lib/partner-context";
+import { partnerIsPubliclyAvailable } from "@/lib/partner-access";
+import { isPartnerAuthorized } from "@/lib/partner-onboarding";
 
 const addSchema = z.object({
   listingId: z.string().min(1),
@@ -43,10 +45,16 @@ export async function POST(request: Request) {
     const user = await requireUser();
     const parsed = addSchema.safeParse(await request.json());
     if (!parsed.success) return Response.json({ error: "Invalid cart item." }, { status: 400 });
+    const listing = await db.mediaListing.findUnique({
+      where: { id: parsed.data.listingId },
+      include: { provider: true },
+    });
+    if (!listing || listing.status !== "ACTIVE" || listing.approvalStatus !== "APPROVED" || !isPartnerAuthorized(listing.provider)) {
+      return Response.json({ error: "This listing is not available for booking." }, { status: 403 });
+    }
     if (detectPortal(request.headers.get("host")) === "partner") {
       const partner = await resolveRequestPartnerFromHttp(request);
-      const listing = await db.mediaListing.findUnique({ where: { id: parsed.data.listingId } });
-      if (!partner || !listing || listing.providerId !== partner.id) {
+      if (!partner || !partnerIsPubliclyAvailable(partner) || listing.providerId !== partner.id) {
         return Response.json({ error: "This listing is not available on this Partner site." }, { status: 403 });
       }
     }

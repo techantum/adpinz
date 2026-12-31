@@ -80,7 +80,7 @@ export default function AddAgentPage() {
             <section className="bg-adpinz-yellow-soft border border-adpinz-yellow-tint rounded-md p-5 space-y-2">
               <h2 className="font-label text-label-lg">Existing Adpinz Agent Found</h2>
               <p className="font-body text-body-sm">{existing.name} · {existing.email} · {existing.phone || "—"} · {existing.agentCode || "Agent"}</p>
-              <p className="font-body text-body-sm text-on-surface-muted">Invite this Agent. A new Partner relationship will be created without a duplicate account.</p>
+              <p className="font-body text-body-sm text-on-surface-muted">Assign this existing Agent to your Partner workspace. Multiple partners can share the same Agent without creating duplicate accounts — your approved listings will appear immediately on their Agent Dashboard.</p>
             </section>
           ) : null}
           <section className={`${cardClass} p-5 space-y-2`}>
